@@ -1,0 +1,54 @@
+name: Generate NuGet lockfile patch
+
+on:
+  pull_request:
+    paths:
+      - global.json
+      - Directory.Packages.props
+      - externals/CheatEngine.Client
+      - externals/CheatEngine.SDK
+      - eng/Update-NuGetLocks.ps1
+      - .github/workflows/nuget-lock-refresh.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Checkout the branch being updated
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          submodules: recursive
+      - name: Install pinned .NET SDK
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Regenerate and verify locks
+        run: ./eng/Update-NuGetLocks.ps1
+
+      - name: Prepare lockfile-only patch
+        id: patch
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP 'nuget-lockfiles.patch'
+          git diff --binary --no-ext-diff "--output=$path" -- ':(glob)**/packages.lock.json' ':(glob)**/packages.aot.lock.json' ':(glob)eng/locks/**/*.lock.json'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not generate the lockfile patch.' }
+          if ((Test-Path -LiteralPath $path) -and (Get-Item -LiteralPath $path).Length -gt 0) {
+            'available=true' >> $env:GITHUB_OUTPUT
+            'Review and apply the nuget-lockfiles artifact to this PR. Required locked-restore checks are unchanged.' >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            'No tracked lockfiles changed.' >> $env:GITHUB_STEP_SUMMARY
+          }
+
+      - name: Upload lockfile patch
+        if: steps.patch.outputs.available == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-lockfiles
+          path: ${{ runner.temp }}/nuget-lockfiles.patch
+          if-no-files-found: error
