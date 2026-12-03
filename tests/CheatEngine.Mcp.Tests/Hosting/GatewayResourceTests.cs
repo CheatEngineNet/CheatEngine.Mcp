@@ -305,8 +305,9 @@ public sealed class GatewayResourceTests
 	[Fact]
 	public async Task ReadResource_IdentityDelayThenForward_UsesTheRemainingCallBudget()
 	{
+		ManualClock time = new();
 		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(TimeSpan.FromSeconds(6),
-			extraPrimitives: RoutedProbe);
+			extraPrimitives: RoutedProbe, timeProvider: time);
 		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "cumulative-budget");
 		await using McpClient client = await gateway.ConnectAsync();
 		backend.BlockIdentity();
@@ -316,12 +317,14 @@ public sealed class GatewayResourceTests
 		Task<ReadResourceResult> read = client.ReadResourceAsync(uri,
 			cancellationToken: TestContext.Current.CancellationToken).AsTask();
 		await backend.IdentityRequested.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-		await Task.Delay(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken);
+		time.Advance(TimeSpan.FromSeconds(4));
 		backend.ReleaseIdentity();
 		await backend.ReadRequested.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
+		Assert.False(read.IsCompleted);
+		time.Advance(TimeSpan.FromSeconds(2));
 		McpProtocolException failure = await Assert.ThrowsAsync<McpProtocolException>(async () =>
-			await read.WaitAsync(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken));
+			await read.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
 		Assert.Equal("timeout", failure.Data["kind"]);
 		Assert.Equal("unknown", failure.Data["hostEffect"]);
 		Assert.Single(backend.ReadUris);

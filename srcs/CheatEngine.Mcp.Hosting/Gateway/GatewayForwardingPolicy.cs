@@ -7,14 +7,6 @@ namespace CheatEngine.Mcp.Hosting.Gateway;
 /// <summary>Classifies a routed backend forward without choosing its tool or resource response shape.</summary>
 internal static class GatewayForwardingPolicy
 {
-	/// <summary>Creates the caller-linked deadline used for one backend operation.</summary>
-	internal static CancellationTokenSource CreateDeadline(TimeSpan timeout, CancellationToken callerCancellation)
-	{
-		CancellationTokenSource deadline = CancellationTokenSource.CreateLinkedTokenSource(callerCancellation);
-		deadline.CancelAfter(timeout);
-		return deadline;
-	}
-
 	/// <summary>
 	///     Classifies a failed backend operation. Caller cancellation wins when it races the deadline, so the SDK does
 	///     not emit a gateway response for a request the upstream already cancelled.

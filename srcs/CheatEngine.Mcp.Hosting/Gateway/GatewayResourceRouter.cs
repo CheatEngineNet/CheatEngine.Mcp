@@ -36,6 +36,7 @@ internal sealed partial class GatewayResourceRouter(
 	GatewayInstanceTool instances,
 	GatewayResourceCatalog catalog,
 	GatewayLiveInstances live,
+	TimeProvider time,
 	ILogger<GatewayResourceRouter> logger)
 {
 	/// <summary>
@@ -110,8 +111,9 @@ internal sealed partial class GatewayResourceRouter(
 				"such as ?offset=0&limit=10.", version);
 		}
 
-		using CancellationTokenSource deadline = GatewayForwardingPolicy.CreateDeadline(options.CallTimeout,
-			cancellationToken);
+		using CancellationTokenSource expiration = new(options.CallTimeout, time);
+		using CancellationTokenSource deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,
+			expiration.Token);
 		BackendConnectionPool.BackendLease lease;
 		try
 		{
