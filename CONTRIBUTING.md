@@ -95,6 +95,13 @@ Client's source-mode dependency locks live in `eng/locks/source`; the dependency
 Source projects use their own build settings and artifact folders. MCP explicitly imports the plugin consumer assets and generators through `eng/SourcePlugin.props`.
 The SDK's checked-in native bridge is used as-is; rebuilding it belongs to the SDK's native build workflow.
 
+For SDK or package updates, run `pwsh -File eng/Update-NuGetLocks.ps1` from the repository root on Windows.
+The **Generate NuGet lockfile patch** workflow runs automatically when a pull request changes the SDK pin,
+central NuGet versions, or either Client/SDK source submodule pin. Dispatch it manually for other dependency
+updates. If it produces a `nuget-lockfiles` artifact, download it, review
+the diff, apply `nuget-lockfiles.patch` to the same checkout with `git apply`, and commit the regenerated locks.
+The workflow only prepares an artifact; it has no repository write access and does not replace required checks.
+
 ### NativeLua tests
 
 The NativeLua tests run the fixed Lua scripts against a real Lua 5.3 DLL with Cheat Engine functions stubbed.
