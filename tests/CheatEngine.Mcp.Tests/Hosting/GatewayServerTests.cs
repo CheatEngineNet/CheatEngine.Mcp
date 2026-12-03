@@ -246,13 +246,20 @@ public sealed class GatewayServerTests
 	[Fact]
 	public async Task CallTool_BackendHang_ReturnsTimeoutUnknownAndNeverRetries()
 	{
-		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(TimeSpan.FromSeconds(1));
+		ManualClock time = new();
+		TimeSpan callBudget = TimeSpan.FromSeconds(1);
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(callBudget, timeProvider: time);
 		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "hanging");
 		await using McpClient client = await gateway.ConnectAsync();
 		backend.HangUntilCancelled = true;
 
-		CallToolResult result = await client.CallToolAsync("runtime_get_info", backend.RoutedArguments(),
-			cancellationToken: TestContext.Current.CancellationToken);
+		Task<CallToolResult> call = client.CallToolAsync("runtime_get_info", backend.RoutedArguments(),
+			cancellationToken: TestContext.Current.CancellationToken).AsTask();
+		await backend.WaitUntilForwardedAsync(TestContext.Current.CancellationToken)
+			.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+		Assert.False(call.IsCompleted);
+		time.Advance(callBudget);
+		CallToolResult result = await call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
 		ToolError error = AssertEnvelope(result, ToolErrorKind.Timeout, ToolHostEffect.Unknown);
 		Assert.False(error.Retryable);
@@ -273,7 +280,9 @@ public sealed class GatewayServerTests
 	[InlineData(false)]
 	public async Task CallTool_PreForwardIdentityOrInitializeDelay_ReturnsTimeoutNotStartedWithoutForwarding(bool identity)
 	{
-		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(TimeSpan.FromSeconds(1));
+		ManualClock time = new();
+		TimeSpan callBudget = TimeSpan.FromSeconds(1);
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(callBudget, timeProvider: time);
 		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "delayed");
 		await using McpClient client = await gateway.ConnectAsync();
 		if (identity)
@@ -290,6 +299,8 @@ public sealed class GatewayServerTests
 		await (identity ? backend.IdentityRequested : backend.InitializeRequested)
 			.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
+		Assert.False(call.IsCompleted);
+		time.Advance(callBudget);
 		CallToolResult result = await call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
 		ToolError error = AssertEnvelope(result, ToolErrorKind.Timeout, ToolHostEffect.NotStarted);
@@ -340,7 +351,8 @@ public sealed class GatewayServerTests
 	[Fact]
 	public async Task CallTool_CallerCancellationDuringIdentityVerification_DoesNotForward()
 	{
-		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(TimeSpan.FromSeconds(10));
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(TimeSpan.FromSeconds(10),
+			timeProvider: new ManualClock());
 		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "cancelled-before-forward");
 		await using McpClient client = await gateway.ConnectAsync();
 		backend.BlockIdentity();
@@ -351,7 +363,8 @@ public sealed class GatewayServerTests
 		await backend.IdentityRequested.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 		await cancellation.CancelAsync();
 
-		await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await call);
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+			await call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
 		Assert.Equal(0, backend.ForwardedCallCount);
 		backend.ReleaseIdentity();
 	}
