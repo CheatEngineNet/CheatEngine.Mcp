@@ -36,7 +36,7 @@ Each project's `README.md` states its role and dependencies, the [test project R
 | Tool | Why |
 |---|---|
 | Windows x64 | The plugin, the native Lua bridge and the live target are x64-only. |
-| .NET SDK 10.0.403, exactly | [`global.json`](global.json) pins it with `rollForward: disable` and `allowPrerelease: false`; `dotnet --version` in the repository root must print `10.0.403`. |
+| .NET SDK 10.0.404, exactly | [`global.json`](global.json) pins it with `rollForward: disable` and `allowPrerelease: false`; `dotnet --version` in the repository root must print `10.0.404`. |
 | PowerShell 7 (`pwsh`) | Runs [`eng/Publish.ps1`](eng/Publish.ps1). |
 | Visual Studio or the Visual Studio Build Tools with the C++ desktop workload and the Windows SDK | Required to publish the Windows x64 Native AOT gateway with the MSVC linker. |
 | A Lua 5.3 x64 DLL, such as Cheat Engine's `lua53-64.dll` | Only for the NativeLua tests. |
@@ -96,8 +96,9 @@ Source projects use their own build settings and artifact folders. MCP explicitl
 The SDK's checked-in native bridge is used as-is; rebuilding it belongs to the SDK's native build workflow.
 
 For SDK or package updates, run `pwsh -File eng/Update-NuGetLocks.ps1` from the repository root on Windows.
-The **Generate NuGet lockfile patch** workflow also runs on SDK-version pull requests and can be dispatched
-on a branch for other dependency updates. If it produces a `nuget-lockfiles` artifact, download it, review
+The **Generate NuGet lockfile patch** workflow runs automatically when a pull request changes the SDK pin,
+central NuGet versions, or either Client/SDK source submodule pin. Dispatch it manually for other dependency
+updates. If it produces a `nuget-lockfiles` artifact, download it, review
 the diff, apply `nuget-lockfiles.patch` to the same checkout with `git apply`, and commit the regenerated locks.
 The workflow only prepares an artifact; it has no repository write access and does not replace required checks.
 

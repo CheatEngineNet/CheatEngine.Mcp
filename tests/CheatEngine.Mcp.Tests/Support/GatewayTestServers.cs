@@ -57,8 +57,10 @@ internal sealed class GatewayTestHost : IAsyncDisposable
 	/// <param name="logs">A provider that receives every gateway log line at <paramref name="minimumLevel" />.</param>
 	/// <param name="minimumLevel">The gateway's minimum log level.</param>
 	/// <param name="extraPrimitives">Primitives composed after the production ones, such as a routed resource probe.</param>
+	/// <param name="timeProvider">An optional clock for gateway services.</param>
 	internal static async Task<GatewayTestHost> StartAsync(TimeSpan? callTimeout = null, ILoggerProvider? logs = null,
-		LogLevel minimumLevel = LogLevel.Information, IEnumerable<CheatEngineMcpPrimitive>? extraPrimitives = null)
+		LogLevel minimumLevel = LogLevel.Information, IEnumerable<CheatEngineMcpPrimitive>? extraPrimitives = null,
+		TimeProvider? timeProvider = null)
 	{
 		string directory = Path.Combine(Path.GetTempPath(), $"CheatEngine.Mcp.Gateway.{Guid.NewGuid():N}");
 		WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = [] });
@@ -69,6 +71,11 @@ internal sealed class GatewayTestHost : IAsyncDisposable
 		}
 
 		builder.Services.AddMcpServer().WithHttpTransport(transport => transport.Stateless = true);
+		if (timeProvider is not null)
+		{
+			builder.Services.AddSingleton(timeProvider);
+		}
+
 		builder.Services.AddCheatEngineGatewayRouting(
 			new GatewayOptions(directory, callTimeout ?? GatewayOptions.DefaultCallTimeout));
 		// The production floor: the stdio composition applies it too.
