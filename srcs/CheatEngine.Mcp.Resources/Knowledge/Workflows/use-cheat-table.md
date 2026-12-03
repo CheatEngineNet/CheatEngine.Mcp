@@ -11,7 +11,8 @@ from a source the user trusts, for single-player or offline games without anti-c
 1. No `{tablePath}`: `table_list_files(offset=0, limit=100)` lists each table's `path` under the `roots`; the user
    picks one. No roots: the user adds a folder to `CheatEngineClient:AllowedTableRoots` and re-enables the plugin.
 2. Ask where the table comes from and which game build it targets. A table's Lua runs with Cheat Engine's rights and
-   its scripts patch code: load only a table the user trusts, made for this game.
+   its scripts patch code: load only a table the user trusts, made for this game. Preview the file with
+   `table_inspect(path="<{tablePath} or the chosen path>")` and review its reported content and load requirements.
 3. `record_list(offset=0, limit=100)`: when records are already listed, ask, then
    `table_save(path="<new .CT under a table root>", overwrite=false)` so nothing is lost.
 4. Explain the switches the load may need: Mcp:EnableUnsafeLua for Lua or forms, Mcp:EnableAutoAssembler for

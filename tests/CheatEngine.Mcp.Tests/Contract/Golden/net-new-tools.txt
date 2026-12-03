@@ -74,6 +74,7 @@ structure_import
 structure_set_name
 symbol_add_module
 symbol_find
+table_inspect
 table_list_files
 util_calculate
 util_convert_value

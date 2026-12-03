@@ -3324,6 +3324,22 @@
       "remaining": "Native success, side effects and cleanup on the exact product bundle remain unverified."
     },
     {
+      "name": "table_inspect",
+      "cases": [
+        {
+          "suite": "portable",
+          "testMethod": "CheatEngine.Mcp.Tests.Tools.CodeTableQualificationTests.TableInspect_XmlWithScriptsAndAssets_ReportsMetadataWithoutDispatch",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/Tools/CodeTableQualificationTests.cs",
+          "scope": "adapter",
+          "oracle": "Reports XML flags, required feature names, counts and embedded file names. The file stays unchanged and Cheat Engine dispatch is unused.",
+          "requiredCases": [
+            "CheatEngine.Mcp.Tests.Tools.CodeTableQualificationTests.TableInspect_XmlWithScriptsAndAssets_ReportsMetadataWithoutDispatch"
+          ]
+        }
+      ],
+      "remaining": "The adapter reads local metadata without invoking native Cheat Engine operations."
+    },
+    {
       "name": "table_list_files",
       "cases": [
         {

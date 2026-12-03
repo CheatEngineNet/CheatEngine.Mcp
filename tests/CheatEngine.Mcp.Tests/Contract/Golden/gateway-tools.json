@@ -22366,6 +22366,113 @@
     }
   },
   {
+    "name": "table_inspect",
+    "title": "Inspect cheat table",
+    "description": "Read a .CT, .XML or .CETRAINER file under CheatEngineClient:AllowedTableRoots without loading it in Cheat Engine. Reports the format, record and script counts for inspectable XML, content flags, load requirements, and a bounded list of embedded file names. Opaque files report conservative load requirements.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "description": "Instance id from instance_list."
+        },
+        "path": {
+          "description": "The absolute local table path. CheatEngineClient:AllowedTableRoots must admit it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instanceId",
+        "path"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The absolute table path admitted by CheatEngine.Client\u0027s allowed table roots.",
+          "type": "string"
+        },
+        "size": {
+          "description": "The table file size in bytes.",
+          "type": "integer"
+        },
+        "inspection": {
+          "description": "The table format, content flags, counts and inferred load requirements.",
+          "type": "object",
+          "properties": {
+            "format": {
+              "description": "xml when completely inspected, or the opaque format that forced a conservative policy.",
+              "type": "string"
+            },
+            "containsLua": {
+              "description": "Whether a Lua script is present or the table could not be inspected.",
+              "type": "boolean"
+            },
+            "containsForms": {
+              "description": "Whether forms are present or the table could not be inspected.",
+              "type": "boolean"
+            },
+            "usesMono": {
+              "description": "Whether the table sets UsesMono or could not be inspected.",
+              "type": "boolean"
+            },
+            "recordCount": {
+              "description": "The CheatEntry count for an inspected XML table; zero for an opaque table.",
+              "type": "integer"
+            },
+            "assemblerScriptCount": {
+              "description": "The Auto Assembler script count for an inspected XML table; zero for an opaque table.",
+              "type": "integer"
+            },
+            "requires": {
+              "description": "The feature switches a load would require based on the saved file.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "format",
+            "containsLua",
+            "containsForms",
+            "usesMono",
+            "recordCount",
+            "assemblerScriptCount",
+            "requires"
+          ]
+        },
+        "embeddedFileCount": {
+          "description": "The number of embedded file entries in the XML table; omitted when the table is opaque.",
+          "type": "integer"
+        },
+        "embeddedFileNames": {
+          "description": "Up to 64 embedded file names of up to 256 characters, in table order; omitted when the table is opaque.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "inspection"
+      ]
+    },
+    "annotations": {
+      "title": "Inspect cheat table",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "_meta": {
+      "cheatengine/dispatchClass": "short"
+    }
+  },
+  {
     "name": "table_list_files",
     "title": "List table files",
     "description": "List .CT, .XML and .CETRAINER files below the configured CheatEngineClient:AllowedTableRoots. The enumeration skips inaccessible and reparse-pointed entries, considers at most 10000 files, and returns absolute paths suitable for table_load. An empty roots list means Client will refuse every table load and save.",
@@ -22531,7 +22638,7 @@
               "type": "integer"
             },
             "requires": {
-              "description": "The feature switches this particular table required and the tool enforced before loading it.",
+              "description": "The feature switches a load would require based on the saved file.",
               "type": "array",
               "items": {
                 "type": "string"

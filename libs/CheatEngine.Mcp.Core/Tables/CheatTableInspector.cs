@@ -48,6 +48,8 @@ public static class CheatTableInspector
 	/// <summary>The largest table inspected; open the file with this limit.</summary>
 	public const int MaximumTableBytes = 64 * 1024 * 1024;
 
+	private const int MaximumEmbeddedFileNames = 64;
+	private const int MaximumEmbeddedFileNameLength = 256;
 	private const string OpaqueSubject = "the table cannot be inspected";
 
 	/// <summary>Inspects a held table file.</summary>
@@ -124,6 +126,10 @@ public static class CheatTableInspector
 		int records = 0;
 		int scripts = 0;
 		bool root = true;
+		bool foundFiles = false;
+		bool inFiles = false;
+		int embeddedFileCount = 0;
+		List<string> embeddedFileNames = [];
 		try
 		{
 			using XmlReader reader = XmlReader.Create(OpenStream(content), settings);
@@ -149,6 +155,24 @@ public static class CheatTableInspector
 					{
 						return Opaque(CheatTableFormat.Obfuscated,
 							"it is obfuscated, and Cheat Engine decodes it with compiled code");
+					}
+				}
+
+				if (reader.Depth == 1)
+				{
+					inFiles = !foundFiles && reader.Name == "Files";
+					foundFiles |= inFiles;
+				}
+				else if (inFiles && reader.Depth == 2)
+				{
+					embeddedFileCount++;
+					if (embeddedFileNames.Count < MaximumEmbeddedFileNames)
+					{
+						string fileName = reader.GetAttribute("Name") ?? reader.Name;
+						if (fileName.Length is > 0 and <= MaximumEmbeddedFileNameLength)
+						{
+							embeddedFileNames.Add(fileName);
+						}
 					}
 				}
 
@@ -210,7 +234,7 @@ public static class CheatTableInspector
 		}
 
 		return new CheatTableInspection(CheatTableFormat.Xml, containsLua, containsForms, usesMono, records, scripts,
-			requirements.Build());
+			requirements.Build(), embeddedFileCount, embeddedFileNames.AsReadOnly());
 	}
 
 	private static CheatTableInspection Opaque(CheatTableFormat format, string why)
@@ -220,7 +244,7 @@ public static class CheatTableInspector
 		requirements.Add(McpFeature.UnsafeLua, reason);
 		requirements.Add(McpFeature.AutoAssembler, reason);
 		requirements.Add(McpFeature.TargetCodeExecution, reason);
-		return new CheatTableInspection(format, true, true, true, 0, 0, requirements.Build());
+		return new CheatTableInspection(format, true, true, true, 0, 0, requirements.Build(), null, []);
 	}
 
 	private static MemoryStream OpenStream(ReadOnlyMemory<byte> content)

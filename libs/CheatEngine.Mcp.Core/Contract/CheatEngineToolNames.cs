@@ -399,7 +399,10 @@ public static class CheatEngineToolNames
 	/// <summary>The <c>record_clear</c> tool.</summary>
 	public const string RecordClear = "record_clear";
 
-	// table (3)
+	// table (4)
+
+	/// <summary>The <c>table_inspect</c> tool.</summary>
+	public const string TableInspect = "table_inspect";
 
 	/// <summary>The <c>table_load</c> tool.</summary>
 	public const string TableLoad = "table_load";
@@ -806,6 +809,7 @@ public static class CheatEngineToolNames
 		RecordSetScript,
 		RecordSetDropdown,
 		RecordClear,
+		TableInspect,
 		TableLoad,
 		TableSave,
 		TableListFiles,

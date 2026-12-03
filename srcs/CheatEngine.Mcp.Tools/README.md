@@ -40,7 +40,7 @@ preserve the complete catalog and its ordering.
 
 ## Tool domains
 
-The current v2 catalog contains 206 backend tools in 23 domains.
+The current v2 catalog contains 207 backend tools in 23 domains.
 
 | Folder and registration | Tools | Scope |
 | --- | ---: | --- |
@@ -57,7 +57,7 @@ The current v2 catalog contains 206 backend tools in 23 domains.
 | `Code/` - `AddCodeTools()` | 14 | Disassembly, decoding, code analysis, graphs, comments, and jobs. |
 | `Asm/` - `AddAsmTools()` | 8 | Assembly, script checks, patches, injection, and API-hook templates. |
 | `Record/` - `AddRecordTools()` | 14 | Address-list records, grouping, scripts, dropdowns, and cleanup. |
-| `Table/` - `AddTableTools()` | 3 | Cheat-table loading, saving, and file listing. |
+| `Table/` - `AddTableTools()` | 4 | Cheat-table inspection, loading, saving, and file listing. |
 | `Structures/` - `AddStructureTools()` | 17 | Structure Dissect definitions, elements, values, comparison, C headers, and interchange. |
 | `Debugger/` - `AddDebuggerTools()` | 18 | Debugger sessions, breakpoints, threads, context, capture, traces, and stepping. |
 | `Exec/` - `AddExecTools()` | 7 | Native and managed injection, calls, and C/C# compilation. |

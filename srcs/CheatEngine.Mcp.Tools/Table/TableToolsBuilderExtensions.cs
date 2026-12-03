@@ -1,6 +1,6 @@
 namespace CheatEngine.Mcp.Tools.Table;
 
-/// <summary>The composition entry point of the <c>table</c> tool domain (3 tools in the v2 catalog).</summary>
+/// <summary>The composition entry point of the <c>table</c> tool domain.</summary>
 public static class TableToolsBuilderExtensions
 {
 	extension(ICheatEngineMcpBuilder builder)

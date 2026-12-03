@@ -202,6 +202,7 @@ symbol_reload | Reload symbols | false,false,true,false | short | -
 symbol_resolve | Resolve addresses and names | true,false,true,false | short | -
 symbol_set_module_preference | Set module preference | false,true,true,false | short | -
 symbol_unregister | Unregister a symbol | false,true,true,false | short | -
+table_inspect | Inspect cheat table | true,false,true,true | short | -
 table_list_files | List table files | true,false,true,true | short | -
 table_load | Load cheat table | false,true,false,true | may_prompt | -
 table_save | Save cheat table | false,true,false,true | may_prompt | -

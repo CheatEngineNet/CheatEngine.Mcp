@@ -16,12 +16,108 @@ using Microsoft.Extensions.Options;
 
 namespace CheatEngine.Mcp.Tests.Tools;
 
-/// <summary>Managed dispatch qualification for the table-save and code-view adapters.</summary>
+/// <summary>Managed qualification for the table and code-view adapters.</summary>
 public sealed class CodeTableQualificationTests : IDisposable
 {
 	private readonly McpFileScratch _scratch = new();
 
 	public void Dispose() => _scratch.Dispose();
+
+	[Fact]
+	public void TableInspect_XmlWithScriptsAndAssets_ReportsMetadataWithoutDispatch()
+	{
+		string root = _scratch.CreateFolder("tables");
+		string path = Path.Combine(root, "preview.ct");
+		const string content = """
+			<?xml version="1.0"?>
+			<CheatTable>
+			  <CheatEntries><CheatEntry><ID>1</ID></CheatEntry></CheatEntries>
+			  <Files><File0 Name="notes &amp; credits.txt" Encoding="Ascii85">payload</File0><legacy.dat /></Files>
+			  <LuaScript>error('inspection must not run this')</LuaScript>
+			</CheatTable>
+			""";
+		File.WriteAllText(path, content);
+		RecordingDispatcher dispatcher = new();
+		ITableClient tables = ClientTestDouble.Create<ITableClient>((method, _) =>
+			throw new Xunit.Sdk.XunitException($"Unexpected table call {method.Name}."));
+		TableTools tools = CreateTableTools(dispatcher, tables, root);
+
+		TableInspectResult result = tools.Inspect(path, TestContext.Current.CancellationToken);
+
+		Assert.Equal((path, new FileInfo(path).Length), (result.Path, result.Size));
+		Assert.Equal(("xml", true, false, false, 1, 0), (result.Inspection.Format, result.Inspection.ContainsLua,
+			result.Inspection.ContainsForms, result.Inspection.UsesMono, result.Inspection.RecordCount,
+			result.Inspection.AssemblerScriptCount));
+		Assert.Equal(["unsafe_lua"], result.Inspection.Requires);
+		Assert.Equal(2, result.EmbeddedFileCount);
+		Assert.NotNull(result.EmbeddedFileNames);
+		Assert.Equal(["notes & credits.txt", "legacy.dat"], result.EmbeddedFileNames);
+		Assert.Equal(0, dispatcher.Calls);
+		Assert.Equal(content, File.ReadAllText(path));
+	}
+
+	[Fact]
+	public void TableInspect_ManyEmbeddedFiles_ReturnsBoundedNamesAndExactCount()
+	{
+		string root = _scratch.CreateFolder("tables");
+		string path = Path.Combine(root, "many.xml");
+		string entries = string.Concat(Enumerable.Range(0, 66).Select(index => $"<File{index} />"));
+		string longName = new('x', 257);
+		File.WriteAllText(path,
+			$"""<CheatTable><Files><File Name="{longName}" />{entries}</Files><Files><Ignored /></Files></CheatTable>""");
+		RecordingDispatcher dispatcher = new();
+		ITableClient tables = ClientTestDouble.Create<ITableClient>((method, _) =>
+			throw new Xunit.Sdk.XunitException($"Unexpected table call {method.Name}."));
+		TableTools tools = CreateTableTools(dispatcher, tables, root);
+
+		TableInspectResult result = tools.Inspect(path, TestContext.Current.CancellationToken);
+
+		Assert.Equal(67, result.EmbeddedFileCount);
+		Assert.NotNull(result.EmbeddedFileNames);
+		Assert.Equal(Enumerable.Range(0, 64).Select(index => $"File{index}"), result.EmbeddedFileNames);
+		Assert.Equal(0, dispatcher.Calls);
+	}
+
+	[Fact]
+	public void TableInspect_OpaqueTable_ReportsUnknownEmbeddedFilesWithoutEnforcingLoadGates()
+	{
+		string root = _scratch.CreateFolder("tables");
+		string path = Path.Combine(root, "opaque.ct");
+		File.WriteAllText(path, "opaque table");
+		RecordingDispatcher dispatcher = new();
+		ITableClient tables = ClientTestDouble.Create<ITableClient>((method, _) =>
+			throw new Xunit.Sdk.XunitException($"Unexpected table call {method.Name}."));
+		TableTools tools = CreateTableTools(dispatcher, tables, root);
+
+		TableInspectResult result = tools.Inspect(path, TestContext.Current.CancellationToken);
+
+		Assert.Equal("protected", result.Inspection.Format);
+		Assert.Equal(["auto_assembler", "target_code_execution", "unsafe_lua"],
+			result.Inspection.Requires.Order(StringComparer.Ordinal));
+		Assert.Null(result.EmbeddedFileCount);
+		Assert.Null(result.EmbeddedFileNames);
+		Assert.Equal(0, dispatcher.Calls);
+	}
+
+	[Fact]
+	public void TableInspect_TableOutsideAllowedClientRoot_IsRefusedBeforeDispatch()
+	{
+		string root = _scratch.CreateFolder("tables");
+		string path = Path.Combine(_scratch.CreateFolder("outside"), "outside.xml");
+		File.WriteAllText(path, "<CheatTable />");
+		RecordingDispatcher dispatcher = new();
+		ITableClient tables = ClientTestDouble.Create<ITableClient>((method, _) =>
+			throw new Xunit.Sdk.XunitException($"Unexpected table call {method.Name}."));
+		TableTools tools = CreateTableTools(dispatcher, tables, root);
+
+		CheatEngineToolException exception = Assert.Throws<CheatEngineToolException>(() =>
+			tools.Inspect(path, TestContext.Current.CancellationToken));
+
+		Assert.Equal((ToolErrorKind.InvalidArgument, ToolHostEffect.NotStarted),
+			(exception.Error.Kind, exception.Error.HostEffect));
+		Assert.Contains("AllowedTableRoots", exception.Error.Message, StringComparison.Ordinal);
+		Assert.Equal(0, dispatcher.Calls);
+	}
 
 	[Theory]
 	[InlineData(false)]

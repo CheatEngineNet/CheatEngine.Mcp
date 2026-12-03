@@ -1,6 +1,6 @@
 # Full tool qualification
 
-The catalog contains 206 backend tools plus gateway `instance_list`. A verified native
+The current catalog contains 207 backend tools plus gateway `instance_list`. A verified native
 case needs exact candidate identity, successful operation receipts, an independent result
 or effect oracle, and cleanup evidence where applicable. Routing, refusals, portable tests
 and Lua adapter tests do not establish native tool success.
