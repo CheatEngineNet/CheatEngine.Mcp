@@ -36,7 +36,7 @@ Each project's `README.md` states its role and dependencies, the [test project R
 | Tool | Why |
 |---|---|
 | Windows x64 | The plugin, the native Lua bridge and the live target are x64-only. |
-| .NET SDK 10.0.403, exactly | [`global.json`](global.json) pins it with `rollForward: disable` and `allowPrerelease: false`; `dotnet --version` in the repository root must print `10.0.403`. |
+| .NET SDK 10.0.404, exactly | [`global.json`](global.json) pins it with `rollForward: disable` and `allowPrerelease: false`; `dotnet --version` in the repository root must print `10.0.404`. |
 | PowerShell 7 (`pwsh`) | Runs [`eng/Publish.ps1`](eng/Publish.ps1). |
 | Visual Studio or the Visual Studio Build Tools with the C++ desktop workload and the Windows SDK | Required to publish the Windows x64 Native AOT gateway with the MSVC linker. |
 | A Lua 5.3 x64 DLL, such as Cheat Engine's `lua53-64.dll` | Only for the NativeLua tests. |

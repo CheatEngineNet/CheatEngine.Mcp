@@ -12,7 +12,7 @@ Client and SDK are built from Git submodules, not restored as NuGet packages. Th
 | Component | Source commit | License | Copyright | Shipped in |
 |---|---|---|---|---|
 | CheatEngine.Client | bc60c2dfc906b22bb0d2185ca3775142377d03b2 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.Client contributors | Embedded plugin dependencies and gateway |
-| CheatEngine.SDK | 932203795483314603a5dc6557c80b7bf51f6f81 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.SDK contributors | Six SDK runtime assemblies in the plugin and gateway; native `cheatengine-sdk-lua-bridge.dll` in the plugin |
+| CheatEngine.SDK | 3622adf474666f79d52f31b65caaaa553505baa4 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.SDK contributors | Six SDK runtime assemblies in the plugin and gateway; native `cheatengine-sdk-lua-bridge.dll` in the plugin |
 
 ## NuGet packages
 
@@ -45,12 +45,12 @@ contains neither: Cheat Engine hosts the plugin on the .NET runtimes installed o
 
 | Framework | Version | License | Copyright | Shipped in | License text |
 |---|---|---|---|---|---|
-| Microsoft.NETCore.App | 10.0.14 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Gateway only | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
-| Microsoft.AspNetCore.App | 10.0.14 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Gateway only | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
+| Microsoft.NETCore.App | 10.0.15 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Gateway only | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
+| Microsoft.AspNetCore.App | 10.0.15 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Gateway only | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
 
 The component notices of the two frameworks are long and change with every servicing release. They are the
 `THIRD-PARTY-NOTICES.TXT` files of the `microsoft.netcore.app.runtime.win-x64` and
-`microsoft.aspnetcore.app.runtime.win-x64` 10.0.14 packages, found in the NuGet cache after a restore. When the pinned
+`microsoft.aspnetcore.app.runtime.win-x64` 10.0.15 packages, found in the NuGet cache after a restore. When the pinned
 SDK changes the runtime version, update this table.
 
 ## Not redistributed
@@ -65,10 +65,10 @@ SDK changes the runtime version, update this table.
 | Component | Upstream license file |
 |---|---|
 | CheatEngine.Client | <https://github.com/CheatEngineNet/CheatEngine.Client/blob/bc60c2dfc906b22bb0d2185ca3775142377d03b2/LICENSE> (the recorded submodule commit) |
-| CheatEngine.SDK | <https://github.com/CheatEngineNet/CheatEngine.SDK/blob/932203795483314603a5dc6557c80b7bf51f6f81/LICENSE> (the recorded submodule commit) |
+| CheatEngine.SDK | <https://github.com/CheatEngineNet/CheatEngine.SDK/blob/3622adf474666f79d52f31b65caaaa553505baa4/LICENSE> (the recorded submodule commit) |
 | Microsoft.Extensions.AI.Abstractions 10.10.1 | <https://github.com/dotnet/extensions/blob/59e1741f6fb45cf7ae08e2df088aef71537a7bc4/LICENSE> (the source commit of the package) |
 | ModelContextProtocol 2.2.0 | <https://github.com/modelcontextprotocol/csharp-sdk/blob/6fa3825973949a9c4f0cd8af344e15a8db09dc35/LICENSE> and <https://github.com/modelcontextprotocol/csharp-sdk/blob/6fa3825973949a9c4f0cd8af344e15a8db09dc35/THIRD-PARTY-NOTICES.txt> (the source commit of the packages) |
-| .NET runtime packs 10.0.14 | `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the runtime packs |
+| .NET runtime packs 10.0.15 | `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the runtime packs |
 
 ## MIT License
 
@@ -284,9 +284,9 @@ This text applies to the ModelContextProtocol packages.
 
 ## Runtime component notices
 
-The following upstream component notices accompany the 10.0.14 Windows x64 runtime packs used for the gateway.
+The following upstream component notices accompany the 10.0.15 Windows x64 runtime packs used for the gateway.
 
-### Microsoft.NETCore.App 10.0.14 component notices
+### Microsoft.NETCore.App 10.0.15 component notices
 
 ````````text
 .NET Runtime uses third-party libraries or other resources that may be
@@ -1708,7 +1708,7 @@ NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
 ````````
 
-### Microsoft.AspNetCore.App 10.0.14 component notices
+### Microsoft.AspNetCore.App 10.0.15 component notices
 
 ````````text
 .NET Core uses third-party libraries or other resources that may be
