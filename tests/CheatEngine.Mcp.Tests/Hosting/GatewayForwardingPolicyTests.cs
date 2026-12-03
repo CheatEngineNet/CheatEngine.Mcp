@@ -75,7 +75,8 @@ public sealed class GatewayForwardingPolicyTests
 	public void CreateDeadline_CallerCancellationCancelsLinkedDeadline()
 	{
 		using CancellationTokenSource caller = new();
-		using CancellationTokenSource deadline = GatewayForwardingPolicy.CreateDeadline(TimeSpan.FromDays(1), caller.Token);
+		using GatewayForwardingDeadline deadline = GatewayForwardingPolicy.CreateDeadline(TimeSpan.FromDays(1),
+			TimeProvider.System, caller.Token);
 		Assert.False(deadline.IsCancellationRequested);
 
 		caller.Cancel();

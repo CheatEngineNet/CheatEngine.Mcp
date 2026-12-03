@@ -8,11 +8,10 @@ namespace CheatEngine.Mcp.Hosting.Gateway;
 internal static class GatewayForwardingPolicy
 {
 	/// <summary>Creates the caller-linked deadline used for one backend operation.</summary>
-	internal static CancellationTokenSource CreateDeadline(TimeSpan timeout, CancellationToken callerCancellation)
+	internal static GatewayForwardingDeadline CreateDeadline(TimeSpan timeout, TimeProvider time,
+		CancellationToken callerCancellation)
 	{
-		CancellationTokenSource deadline = CancellationTokenSource.CreateLinkedTokenSource(callerCancellation);
-		deadline.CancelAfter(timeout);
-		return deadline;
+		return new GatewayForwardingDeadline(timeout, time, callerCancellation);
 	}
 
 	/// <summary>
@@ -43,6 +42,29 @@ internal static class GatewayForwardingPolicy
 			? ToolHostEffect.NotStarted
 			: ToolHostEffect.Unknown;
 		return new GatewayForwardingOutcome(GatewayForwardingFailureKind.TransportFailure, effect);
+	}
+}
+
+/// <summary>Owns the entire backend operation's timer and its link to upstream cancellation.</summary>
+internal sealed class GatewayForwardingDeadline : IDisposable
+{
+	private readonly CancellationTokenSource _expiration;
+	private readonly CancellationTokenSource _linked;
+
+	internal GatewayForwardingDeadline(TimeSpan timeout, TimeProvider time, CancellationToken callerCancellation)
+	{
+		_expiration = new CancellationTokenSource(timeout, time);
+		_linked = CancellationTokenSource.CreateLinkedTokenSource(callerCancellation, _expiration.Token);
+	}
+
+	internal CancellationToken Token => _linked.Token;
+
+	internal bool IsCancellationRequested => _linked.IsCancellationRequested;
+
+	public void Dispose()
+	{
+		_linked.Dispose();
+		_expiration.Dispose();
 	}
 }
 
