@@ -61,9 +61,8 @@ internal sealed partial class GatewayRouter(
 		}
 
 		string instanceId = routing.GetString()!;
-		using CancellationTokenSource expiration = new(options.CallTimeout, time);
-		using CancellationTokenSource deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,
-			expiration.Token);
+		using GatewayForwardingDeadline deadline = GatewayForwardingPolicy.CreateDeadline(options.CallTimeout,
+			time, cancellationToken);
 		BackendConnectionPool.BackendLease lease;
 		try
 		{
