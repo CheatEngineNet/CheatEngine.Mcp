@@ -257,8 +257,10 @@ public sealed class GatewayResourceTests
 	[InlineData(false)]
 	public async Task ReadResource_PreForwardIdentityOrInitializeDelay_ReturnsTimeoutNotStartedWithoutForwarding(bool identity)
 	{
-		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(TimeSpan.FromSeconds(1),
-			extraPrimitives: RoutedProbe);
+		ManualClock time = new();
+		TimeSpan callBudget = TimeSpan.FromSeconds(1);
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(callBudget,
+			extraPrimitives: RoutedProbe, timeProvider: time);
 		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "delayed");
 		await using McpClient client = await gateway.ConnectAsync();
 		if (identity)
@@ -276,6 +278,8 @@ public sealed class GatewayResourceTests
 		await (identity ? backend.IdentityRequested : backend.InitializeRequested)
 			.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
+		Assert.False(read.IsCompleted);
+		time.Advance(callBudget);
 		McpProtocolException failure = await Assert.ThrowsAsync<McpProtocolException>(async () =>
 			await read.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
 
