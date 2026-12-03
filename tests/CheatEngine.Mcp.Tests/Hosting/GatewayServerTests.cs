@@ -314,7 +314,9 @@ public sealed class GatewayServerTests
 	[Fact]
 	public async Task CallTool_IdentityDelayThenForward_UsesTheRemainingCallBudget()
 	{
-		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(TimeSpan.FromSeconds(6));
+		ManualClock time = new();
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(TimeSpan.FromSeconds(6),
+			timeProvider: time);
 		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "cumulative-budget");
 		await using McpClient client = await gateway.ConnectAsync();
 		backend.BlockIdentity();
@@ -323,12 +325,14 @@ public sealed class GatewayServerTests
 		Task<CallToolResult> call = client.CallToolAsync("runtime_get_info", backend.RoutedArguments(),
 			cancellationToken: TestContext.Current.CancellationToken).AsTask();
 		await backend.IdentityRequested.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-		await Task.Delay(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken);
+		time.Advance(TimeSpan.FromSeconds(4));
 		backend.ReleaseIdentity();
 		await backend.WaitUntilForwardedAsync(TestContext.Current.CancellationToken)
 			.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
-		CallToolResult result = await call.WaitAsync(TimeSpan.FromSeconds(4), TestContext.Current.CancellationToken);
+		Assert.False(call.IsCompleted);
+		time.Advance(TimeSpan.FromSeconds(2));
+		CallToolResult result = await call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 		AssertEnvelope(result, ToolErrorKind.Timeout, ToolHostEffect.Unknown);
 		Assert.Equal(1, backend.ForwardedCallCount);
 	}

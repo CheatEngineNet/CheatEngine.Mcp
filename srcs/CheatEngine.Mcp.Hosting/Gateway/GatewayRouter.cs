@@ -21,6 +21,7 @@ internal sealed partial class GatewayRouter(
 	GatewayBackendConnector connector,
 	GatewayInstanceTool instances,
 	GatewayToolCatalog catalog,
+	TimeProvider time,
 	ILogger<GatewayRouter> logger)
 {
 	/// <summary>How long clients may cache the listing: it is fixed for the life of the gateway process.</summary>
@@ -60,8 +61,8 @@ internal sealed partial class GatewayRouter(
 		}
 
 		string instanceId = routing.GetString()!;
-		using CancellationTokenSource deadline = GatewayForwardingPolicy.CreateDeadline(options.CallTimeout,
-			cancellationToken);
+		using GatewayForwardingDeadline deadline = GatewayForwardingPolicy.CreateDeadline(options.CallTimeout,
+			time, cancellationToken);
 		BackendConnectionPool.BackendLease lease;
 		try
 		{
