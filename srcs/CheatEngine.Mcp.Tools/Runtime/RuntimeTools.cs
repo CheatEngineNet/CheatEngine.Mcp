@@ -146,9 +146,9 @@ public sealed class RuntimeTools
 		McpFeatureSummary features = _dispatch.Features.Snapshot();
 		RuntimeGates gates = new(features.AutoAssembler, features.UnsafeLua, features.TargetCodeExecution,
 			features.KernelAccess);
-		return new RuntimeInfoResult(snapshot.Epoch, snapshot.Version.ToString(), snapshot.Platform.ToString(),
-			_runtime.Version, FileName(_runtime.Location), FileName(_runtime.RuntimeLocation), _runtime.ApplicationName,
-			capabilities, gates);
+		return new RuntimeInfoResult(snapshot.Epoch, snapshot.Version.CheatEngineVersion?.ToString(),
+			snapshot.Platform.ToString(), _runtime.Version, FileName(_runtime.Location), FileName(_runtime.RuntimeLocation),
+			_runtime.ApplicationName, capabilities, gates);
 	}
 
 	private static RuntimeCurrentProcess Current(ICheatEngineClient client, CancellationToken cancellationToken)

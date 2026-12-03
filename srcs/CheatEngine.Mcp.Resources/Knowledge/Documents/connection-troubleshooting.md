@@ -24,6 +24,10 @@ AI client --stdio--> CheatEngine.Mcp.Gateway.exe --HTTP on 127.0.0.1, bearer tok
   is not running. If the client can read `cheatengine://docs/connection-troubleshooting`, the client-gateway link
   works, and any remaining problem lies between the gateway and CE.
 
+Cheat Engine 7.7.3 includes a separate **AI Tools MCP** server that is off by default.
+For this integration, use the stdio gateway command and the verification calls below.
+The recorded live qualification for this integration covers Cheat Engine `7.7.0.10621` x64 on Windows.
+
 ## Set up once
 
 1. **Platform.** Use Windows x64 and Cheat Engine 7.7 x64. `dotnet --list-runtimes` must show the x64
@@ -47,8 +51,9 @@ AI client --stdio--> CheatEngine.Mcp.Gateway.exe --HTTP on 127.0.0.1, bearer tok
    `mcp__<key>__<tool>`), some model APIs cap a tool name at 64 characters, and this server's tool names may use up
    to 40.
 6. **Verify.** Call `instance_list()` and keep the `instanceId` of the intended CE. Then:
-   - `runtime_get_info(instanceId="<instanceId>")` returns `hostVersion` (CE), `pluginVersion`, `pluginFileName` and
-     `gates`, the four `Mcp:Enable...` switches of this activation as booleans;
+   - `runtime_get_info(instanceId="<instanceId>")` returns `pluginVersion`, `pluginFileName` and `gates`, the four
+     `Mcp:Enable...` switches of this activation as booleans.
+     When available, `hostVersion` is the complete CE executable file version, for example `7.7.3.10978`.
    - `runtime_get_overview(instanceId="<instanceId>")` returns the target (`process` with `isOpen`), `resourceCount`
      and `jobCount`.
 

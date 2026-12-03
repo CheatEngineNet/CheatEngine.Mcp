@@ -146,6 +146,9 @@ Restart the client session after changing MCP registration.
 The client launches the gateway; double-clicking the executable does not configure a client.
 A remote or browser-only client needs a Windows-local component capable of launching the gateway.
 
+Cheat Engine 7.7.3 includes its own **AI Tools MCP** server, which is off by default.
+See [connection setup and troubleshooting](srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/connection-troubleshooting.md#set-up-once) to verify this plugin and gateway connection.
+
 ## First use
 
 Ask the client to **list Cheat Engine instances and inspect the selected target without changing memory**.

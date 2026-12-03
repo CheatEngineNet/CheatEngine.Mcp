@@ -29,6 +29,21 @@ public sealed class RuntimeToolsTests
 	private static CancellationToken Token => TestContext.Current.CancellationToken;
 
 	[Theory]
+	[InlineData(10978, "7.7.3.10978")]
+	[InlineData(null, null)]
+	public void GetInfo_ReportsOnlyTheObservedHostFileVersion(int? build, string? expected)
+	{
+		CheatEngineVersion? observed = build is int number ? new CheatEngineVersion(7, 7, 3, number) : null;
+		RuntimeTools tools = CreateTools(new McpFeatureOptions(), observed);
+
+		JsonElement info = JsonSerializer.SerializeToElement(tools.GetInfo(Token), RuntimeJsonContext.Default.RuntimeInfoResult);
+		bool hasHostVersion = info.TryGetProperty("hostVersion", out JsonElement hostVersion);
+		Assert.Equal(expected is not null, hasHostVersion);
+		Assert.Equal(expected, hasHostVersion ? hostVersion.GetString() : null);
+		Assert.Equal(expected, tools.GetOverview(Token).Runtime.HostVersion);
+	}
+
+	[Theory]
 	[InlineData(true, true, true, true)]
 	[InlineData(false, true, false, true)]
 	[InlineData(true, false, true, false)]
@@ -98,9 +113,14 @@ public sealed class RuntimeToolsTests
 
 	private static RuntimeTools CreateTools(McpFeatureOptions features)
 	{
-		CheatEngineVersion version = new(7, 7, 0, 0);
+		return CreateTools(features, CheatEngineVersion.Ce77010621);
+	}
+
+	private static RuntimeTools CreateTools(McpFeatureOptions features, CheatEngineVersion? observedVersion)
+	{
 		CheatEngineRuntimeSnapshot snapshot = new(7,
-			new CheatEngineRuntimeVersionInfo(version, version, new Version(1, 0), new Version(2, 0), "2.0.0", true),
+			new CheatEngineRuntimeVersionInfo(observedVersion, CheatEngineVersion.Ce77010621,
+				new Version(1, 0), new Version(2, 0), "2.0.0", true),
 			new CheatEngineRuntimePlatformInfo(default, CheatEngineArchitecture.X64, PointerSize.Bit64,
 				TargetBackend.LocalProcess, CheatEngineArchitecture.X64, PointerSize.Bit64, default, false, 8),
 			CheatEngine.Client.Runtime.ClientCapabilities.Empty);
