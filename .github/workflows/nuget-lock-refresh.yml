@@ -33,7 +33,7 @@ jobs:
         id: patch
         run: |
           $path = Join-Path $env:RUNNER_TEMP 'nuget-lockfiles.patch'
-          git diff --binary --no-ext-diff "--output=$path" -- ':(glob)**/packages.lock.json' ':(glob)eng/locks/**/*.lock.json'
+          git diff --binary --no-ext-diff "--output=$path" -- ':(glob)**/packages.lock.json' ':(glob)**/packages.aot.lock.json' ':(glob)eng/locks/**/*.lock.json'
           if ($LASTEXITCODE -ne 0) { throw 'Could not generate the lockfile patch.' }
           if ((Test-Path -LiteralPath $path) -and (Get-Item -LiteralPath $path).Length -gt 0) {
             'available=true' >> $env:GITHUB_OUTPUT
