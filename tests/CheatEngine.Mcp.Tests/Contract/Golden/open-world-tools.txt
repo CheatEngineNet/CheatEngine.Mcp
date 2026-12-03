@@ -28,6 +28,7 @@ structure_export
 structure_import
 symbol_add_module
 symbol_enable_sources
+table_inspect
 table_list_files
 table_load
 table_save

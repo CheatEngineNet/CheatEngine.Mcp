@@ -222,19 +222,17 @@ not target memory, and needs no switch.
 
 ## Load a table
 
-- Table files must lie under a folder listed in `CheatEngineClient:AllowedTableRoots` in `appsettings.json` (empty by
-  default, which refuses every load and save; a change applies after the plugin is disabled and re-enabled). This is
-  not `Mcp:Files:AllowedRoots`, which governs other file writes. Paths are absolute, local and fixed and end in `.CT`,
-  `.XML` or `.CETRAINER`; UNC, device and linked paths are refused. See [configuration](configuration.md).
-- `table_list_files(offset=0, limit=100)` returns the `roots` and the table files below them (`path`, `size`,
-  `lastWriteUtc`). `exact` is false when a root is missing, linked or unreadable, or past 10000 files.
-- `table_load(path="<absolute path from table_list_files>", merge=false)` replaces the current address list, and
-  `table_load(path="<absolute path>", merge=true)` adds to it. By Cheat Engine's source a replace removes every record
-  without running any `[DISABLE]`, as a delete does, and also clears the table's comments, forms, Lua files and every
-  global structure, MCP-made ones included: deactivate active scripts and save unsaved work first.
-- Before Cheat Engine sees the file, the tool inspects it, keeps it open against writers until the load ends, and
-  requires the switches its content reaches. A disabled switch fails with `capability_disabled` before anything runs.
-  The scan also reads comments, so a `name (` in a comment can add switches:
+- Use an absolute local `.CT`, `.XML` or `.CETRAINER` path under `CheatEngineClient:AllowedTableRoots`.
+  The list starts empty. Changes apply after re-enabling the plugin. See [configuration](configuration.md).
+- `table_list_files(offset=0, limit=100)` lists `roots` and files with `path`, `size` and `lastWriteUtc`.
+  `exact` is false when a root is skipped or the file limit is exceeded.
+- `table_inspect(path="<absolute path>")` previews file metadata and load requirements. XML includes an embedded
+  file count and up to 64 names. Opaque files report conservative requirements.
+- `table_load(path="<absolute path>", merge=false)` replaces the current table. It clears records without running
+  `[DISABLE]` and removes comments, forms, Lua files and global structures. Deactivate scripts and save work first.
+  Use `merge=true` to add to the table.
+- The tool pins the inspected file through loading. A disabled switch fails with `capability_disabled` before
+  loading. Script comments can add requirements.
 
 | The table has | Required |
 |---|---|

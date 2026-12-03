@@ -36,7 +36,7 @@ internal static partial class McpContractRules
 		"add", "allocate", "apply", "assemble", "attach", "autoguess", "break", "calculate", "call", "check", "clear",
 		"compare", "compile", "continue", "convert", "copy", "create", "decode", "delete", "detach", "disassemble",
 		"dump", "enable", "execute", "export", "fill", "find", "first", "free", "generate", "get", "group", "hash", "import", "initialize",
-		"inject",
+		"inject", "inspect",
 		"invoke", "list", "load", "move", "next", "open", "poll", "read", "register", "release", "reload", "remove",
 		"rescan", "reset", "resolve", "run", "save", "search", "select", "set", "start", "step", "stop", "translate",
 		"unregister", "update", "write");

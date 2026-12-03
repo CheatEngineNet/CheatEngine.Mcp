@@ -7,7 +7,8 @@ namespace CheatEngine.Mcp.Core.Tables;
 public sealed class CheatTableInspection
 {
 	internal CheatTableInspection(CheatTableFormat format, bool containsLua, bool containsForms, bool usesMono,
-		int recordCount, int assemblerScriptCount, McpFeatureRequirements requirements)
+		int recordCount, int assemblerScriptCount, McpFeatureRequirements requirements, int? embeddedFileCount,
+		IReadOnlyList<string> embeddedFileNames)
 	{
 		Format = format;
 		ContainsLua = containsLua;
@@ -16,6 +17,8 @@ public sealed class CheatTableInspection
 		RecordCount = recordCount;
 		AssemblerScriptCount = assemblerScriptCount;
 		Requirements = requirements;
+		EmbeddedFileCount = embeddedFileCount;
+		EmbeddedFileNames = embeddedFileNames;
 	}
 
 	/// <summary>How the file could be read.</summary>
@@ -56,6 +59,18 @@ public sealed class CheatTableInspection
 
 	/// <summary>The number of Auto Assembler scripts (<c>AssemblerScript</c>) found; zero when the table was not inspected.</summary>
 	public int AssemblerScriptCount
+	{
+		get;
+	}
+
+	/// <summary>The number of entries in the XML table's Files section, or null when the table is opaque.</summary>
+	public int? EmbeddedFileCount
+	{
+		get;
+	}
+
+	/// <summary>A bounded list of embedded file names in document order.</summary>
+	public IReadOnlyList<string> EmbeddedFileNames
 	{
 		get;
 	}

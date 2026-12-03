@@ -26,7 +26,7 @@ public sealed class AllToolGatewayQualificationTests(AllToolGatewayFixture fixtu
 	{
 		string[] names = BackendToolNames();
 
-		Assert.Equal(206, names.Length);
+		Assert.Equal(CheatEngineToolNames.Backend.Count, names.Length);
 		Assert.Equal(names.Distinct(StringComparer.Ordinal).Count(), names.Length);
 		Assert.Equal(names, TestComposition.GatewayTools.Skip(1).Select(static tool => tool.Name));
 	}

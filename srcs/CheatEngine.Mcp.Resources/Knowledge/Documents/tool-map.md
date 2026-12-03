@@ -255,6 +255,7 @@ protected, binary or unparseable table needs UL, AA and TCE.
 
 | Tool | Gate | Purpose |
 |---|---|---|
+| `table_inspect` | | Inspect a saved table for counts, embedded file names and load requirements. |
 | `table_list_files` | | List table files under `CheatEngineClient:AllowedTableRoots`. |
 | `table_load` | →UL/AA/TCE/KA | Inspect a table, enforce its gates, then load or merge it. `may_prompt` |
 | `table_save` | | Save the current table under `CheatEngineClient:AllowedTableRoots`. `may_prompt` |

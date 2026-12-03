@@ -13,7 +13,7 @@ using ModelContextProtocol.Server;
 
 namespace CheatEngine.Mcp.Tools.Table;
 
-/// <summary>Inspected trusted-table loading, explicit saves and bounded file discovery for the <c>table_*</c> domain.</summary>
+/// <summary>Table inspection, trusted loading, explicit saves and bounded file discovery.</summary>
 [McpServerToolType]
 public sealed class TableTools
 {
@@ -35,6 +35,25 @@ public sealed class TableTools
 		_clientOptions = clientOptions.Value;
 	}
 
+	/// <summary>Inspects a table file without opening it in Cheat Engine.</summary>
+	[McpServerTool(Name = CheatEngineToolNames.TableInspect, Title = "Inspect cheat table", ReadOnly = true,
+		Destructive = false, Idempotent = true, OpenWorld = true, UseStructuredContent = true)]
+	[McpMeta(McpDispatchClass.MetaKey, McpDispatchClass.Short)]
+	[Description(
+		"Read a .CT, .XML or .CETRAINER file under CheatEngineClient:AllowedTableRoots without loading it in Cheat Engine. Reports the format, record and script counts for inspectable XML, content flags, load requirements, and a bounded list of embedded file names. Opaque files report conservative load requirements.")]
+	public TableInspectResult Inspect(
+		[Description("The absolute local table path. CheatEngineClient:AllowedTableRoots must admit it.")]
+		string path,
+		CancellationToken cancellationToken = default)
+	{
+		cancellationToken.ThrowIfCancellationRequested();
+		using HeldFile file = OpenAllowedTable(path, CheatEngineToolNames.TableInspect);
+		CheatTableInspection inspection = CheatTableInspector.Inspect(file);
+		cancellationToken.ThrowIfCancellationRequested();
+		return new TableInspectResult(file.FullPath, file.Length, Describe(inspection), inspection.EmbeddedFileCount,
+			inspection.IsInspected ? [.. inspection.EmbeddedFileNames] : null);
+	}
+
 	/// <summary>Inspects and loads a table while its source file remains pinned.</summary>
 	[McpServerTool(Name = CheatEngineToolNames.TableLoad, Title = "Load cheat table", ReadOnly = false,
 		Destructive = true, Idempotent = false, OpenWorld = true, UseStructuredContent = true)]
@@ -48,9 +67,7 @@ public sealed class TableTools
 		bool merge = false,
 		CancellationToken cancellationToken = default)
 	{
-		string fullPath = RequireAllowedTablePath(path, CheatEngineToolNames.TableLoad);
-		using HeldFile file =
-			_files.OpenRead(fullPath, CheatEngineToolNames.TableLoad, CheatTableInspector.MaximumTableBytes);
+		using HeldFile file = OpenAllowedTable(path, CheatEngineToolNames.TableLoad);
 		CheatTableInspection inspection = CheatTableInspector.Inspect(file);
 		inspection.Requirements.Enforce(_dispatch.Features, CheatEngineToolNames.TableLoad);
 		TableInspectionResult described = Describe(inspection);
@@ -211,6 +228,12 @@ public sealed class TableTools
 		return new TableInspectionResult(Format(inspection.Format), inspection.ContainsLua, inspection.ContainsForms,
 			inspection.UsesMono, inspection.RecordCount, inspection.AssemblerScriptCount,
 			[.. inspection.Requirements.ContractNames]);
+	}
+
+	private HeldFile OpenAllowedTable(string path, string operation)
+	{
+		string fullPath = RequireAllowedTablePath(path, operation);
+		return _files.OpenRead(fullPath, operation, CheatTableInspector.MaximumTableBytes);
 	}
 
 	private string RequireAllowedTablePath(string? path, string operation)

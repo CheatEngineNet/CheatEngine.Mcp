@@ -234,7 +234,7 @@ completion is not an error: list instead.
 | [emulator_memory](../Workflows/emulator-memory.md) | Values in an emulated console | `memory_list_regions`, `symbol_register`, `aob_find` | [emulators](emulators.md), [value-types](value-types.md) |
 | [speedhack](../Workflows/speedhack.md) | Change the game speed and restore it | `speedhack_get_state`, `speedhack_set_speed` | [speedhack](speedhack.md), [safety](safety.md) |
 | [write_lua_script](../Workflows/write-lua-script.md) | No tool covers a CE feature | `lua_find_api`, `lua_execute` | [lua](lua.md), [lua-api](lua-api.md), [safety](safety.md), [tool-map](tool-map.md) |
-| [use_cheat_table](../Workflows/use-cheat-table.md) | Use an existing table | `table_load`, `asm_check`, `record_set_active` | [cheat-tables](cheat-tables.md), [safety](safety.md), [auto-assembler](auto-assembler.md) |
+| [use_cheat_table](../Workflows/use-cheat-table.md) | Use an existing table | `table_inspect`, `table_load`, `asm_check`, `record_set_active` | [cheat-tables](cheat-tables.md), [safety](safety.md), [auto-assembler](auto-assembler.md) |
 | [build_robust_table](../Workflows/build-robust-table.md) | A table that survives restarts | `record_set_script`, `table_save` | [cheat-tables](cheat-tables.md), [aob-signatures](aob-signatures.md), [auto-assembler](auto-assembler.md) |
 | [repair_after_update](../Workflows/repair-after-update.md) | An update broke a table | `table_load`, `aob_find`, `record_set_script` | [aob-signatures](aob-signatures.md), [cheat-tables](cheat-tables.md) |
 | [session_report](../Workflows/session-report.md) | A read-only session report | `runtime_list_resources`, `record_list` | [workflows](workflows.md), [cheat-tables](cheat-tables.md), [errors-and-recovery](errors-and-recovery.md) |

@@ -34,7 +34,7 @@ public sealed partial class KnowledgeResourceTests
 {
 	private const int DocumentBudgetBytes = 24 * 1024;
 	private const int PointerDocumentBudgetBytes = 28 * 1024;
-	// The 207-tool catalog includes the notebook, offline metadata and interchange domains.
+	// The catalog includes notebook, offline metadata and interchange workflows.
 	private const int ToolMapDocumentBudgetBytes = 27 * 1024;
 	private const int TotalBudgetBytes = 704 * 1024;
 

@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace CheatEngine.Mcp.Tools.Table;
 
-/// <summary>What the table inspection found before Cheat Engine was allowed to load it.</summary>
+/// <summary>What the table inspection found in the saved file.</summary>
 public sealed record TableInspectionResult(
 	[property: Description("xml when completely inspected, or the opaque format that forced a conservative policy.")]
 	string Format,
@@ -16,9 +16,21 @@ public sealed record TableInspectionResult(
 	int RecordCount,
 	[property: Description("The Auto Assembler script count for an inspected XML table; zero for an opaque table.")]
 	int AssemblerScriptCount,
-	[property:
-		Description("The feature switches this particular table required and the tool enforced before loading it.")]
+	[property: Description("The feature switches a load would require based on the saved file.")]
 	string[] Requires);
+
+/// <summary>A summary of a table file read without loading it in Cheat Engine.</summary>
+public sealed record TableInspectResult(
+	[property: Description("The absolute table path admitted by CheatEngine.Client's allowed table roots.")]
+	string Path,
+	[property: Description("The table file size in bytes.")]
+	long Size,
+	[property: Description("The table format, content flags, counts and inferred load requirements.")]
+	TableInspectionResult Inspection,
+	[property: Description("The number of embedded file entries in the XML table; omitted when the table is opaque.")]
+	int? EmbeddedFileCount,
+	[property: Description("Up to 64 embedded file names of up to 256 characters, in table order; omitted when the table is opaque.")]
+	string[]? EmbeddedFileNames);
 
 /// <summary>The result of loading an inspected trusted table.</summary>
 public sealed record TableLoadResult(

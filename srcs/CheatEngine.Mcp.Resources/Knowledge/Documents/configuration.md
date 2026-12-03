@@ -181,13 +181,14 @@ removable or virtual drive); symbolic links, junctions and other reparse points,
 segments ending in a space or a period are refused. The MCP data directory (settings and logs) and the instance registry
 are always refused, even under a root.
 
-**`CheatEngineClient:AllowedTableRoots`** (default `[]`) lists the folders for `table_load`, `table_save` and
-`table_list_files`; an empty list refuses every table file. CheatEngine.Client validates the entries at enable (each
+**`CheatEngineClient:AllowedTableRoots`** (default `[]`) lists the folders for `table_inspect`, `table_load`,
+`table_save` and `table_list_files`; an empty list refuses every table file. CheatEngine.Client validates the entries at enable (each
 absolute, not blank and distinct, or the enable fails) and enforces the list on its own; the MCP tools check it too and
 apply the path rules above to each root and table path, so a root that breaks them makes these tools answer
 `invalid_argument`. A table path must end in `.CT`, `.XML` or `.CETRAINER`. `table_list_files` considers at most 10000
 files and skips a root that is missing, linked or unreadable (`table_list_files.exact` is then false). Its paths are
-ready for `table_load`, which also checks the gates the table's content needs. See [cheat tables](cheat-tables.md).
+ready for `table_inspect` and `table_load`. Inspection reports the requirements inferred from the file, and loading
+checks the gates before dispatch. See [cheat tables](cheat-tables.md).
 
 Suggest dedicated folders such as `C:\CheatEngine\Files`; never a drive root, a system folder or a folder of unrelated
 user data.
