@@ -13,12 +13,14 @@ using ModelContextProtocol.Server;
 
 namespace CheatEngine.Mcp.Tools.Table;
 
-/// <summary>Table inspection, trusted loading, explicit saves and bounded file discovery.</summary>
+/// <summary>Table inspection, saved record browsing, trusted loading, explicit saves and bounded file discovery.</summary>
 [McpServerToolType]
 public sealed class TableTools
 {
 	internal const int MaximumListedFiles = 10000;
 	internal const int MaximumPage = 1000;
+	private const int MaximumRecordPage = 100;
+	private const int MaximumDescriptionFilter = 256;
 	private readonly CheatEngineClientOptions _clientOptions;
 
 	private readonly ToolDispatch _dispatch;
@@ -52,6 +54,52 @@ public sealed class TableTools
 		cancellationToken.ThrowIfCancellationRequested();
 		return new TableInspectResult(file.FullPath, file.Length, Describe(inspection), inspection.EmbeddedFileCount,
 			inspection.IsInspected ? [.. inspection.EmbeddedFileNames] : null);
+	}
+
+	/// <summary>Lists record metadata from a saved XML table in file order.</summary>
+	[McpServerTool(Name = CheatEngineToolNames.TableListRecords, Title = "List saved table records", ReadOnly = true,
+		Destructive = false, Idempotent = true, OpenWorld = true, UseStructuredContent = true)]
+	[McpMeta(McpDispatchClass.MetaKey, McpDispatchClass.Short)]
+	[Description(
+		"Browse record descriptions, types and parent groups in a saved XML table under CheatEngineClient:AllowedTableRoots. An optional literal description filter applies before paging. Opaque tables report their format without record metadata. The file is not loaded in Cheat Engine.")]
+	public TableRecordPage ListRecords(
+		[Description("The absolute local table path. CheatEngineClient:AllowedTableRoots must admit it.")]
+		string path,
+		[Description("The zero-based first matching record in saved order.")]
+		int offset = 0,
+		[Description("The maximum returned records, 1 to 100.")]
+		int limit = 50,
+		[Description("Optional literal description substring, 1 to 256 characters, matched without regard to case.")]
+		string? descriptionContains = null,
+		CancellationToken cancellationToken = default)
+	{
+		if (offset < 0)
+		{
+			throw CheatEngineToolException.InvalidArgument("offset", "must be zero or greater.");
+		}
+
+		if (limit is < 1 or > MaximumRecordPage)
+		{
+			throw CheatEngineToolException.InvalidArgument("limit", $"must be between 1 and {MaximumRecordPage}.");
+		}
+
+		if (descriptionContains is not null &&
+			(string.IsNullOrWhiteSpace(descriptionContains) || descriptionContains.Length > MaximumDescriptionFilter))
+		{
+			throw CheatEngineToolException.InvalidArgument("descriptionContains",
+				$"must be nonblank and at most {MaximumDescriptionFilter} characters.");
+		}
+
+		cancellationToken.ThrowIfCancellationRequested();
+		using HeldFile file = OpenAllowedTable(path, CheatEngineToolNames.TableListRecords);
+		CheatTableRecordPage page = CheatTableRecordReader.Read(file, offset, limit, descriptionContains,
+			cancellationToken);
+		TableRecordEntry[] records =
+		[
+			.. page.Records.Select(static item => new TableRecordEntry(item.Index, item.ParentIndex, item.Depth,
+				item.Description, item.VariableType, [.. item.AncestorDescriptions]))
+		];
+		return new TableRecordPage(file.FullPath, Format(page.Format), page.Total, offset, records, page.NextOffset);
 	}
 
 	/// <summary>Inspects and loads a table while its source file remains pinned.</summary>

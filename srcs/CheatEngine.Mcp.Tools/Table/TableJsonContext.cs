@@ -9,6 +9,7 @@ namespace CheatEngine.Mcp.Tools.Table;
 [JsonSerializable(typeof(TableLoadResult))]
 [JsonSerializable(typeof(TableSaveResult))]
 [JsonSerializable(typeof(TableFilePage))]
+[JsonSerializable(typeof(TableRecordPage))]
 [JsonSerializable(typeof(TableInspectionResult))]
 [JsonSerializable(typeof(TableFileEntry))]
 [JsonSerializable(typeof(string[]))]

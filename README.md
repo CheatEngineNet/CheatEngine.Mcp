@@ -11,7 +11,7 @@ A plugin runs inside Cheat Engine; one standalone stdio gateway connects your cl
 
 ## Capabilities
 
-The current source exposes **207 Cheat Engine tools**, plus the gateway's `instance_list` tool.
+The current source exposes **208 Cheat Engine tools**, plus the gateway's `instance_list` tool.
 
 | Area | Supported workflows |
 | --- | --- |
@@ -20,7 +20,7 @@ The current source exposes **207 Cheat Engine tools**, plus the gateway's `insta
 | Search | Run value scans and AOB searches; discover UTF-8 and UTF-16LE strings with filtering and pagination. |
 | Pointers | Follow and validate chains with per-hop evidence; scan, rescan, and manage pointer maps. |
 | Code analysis | Disassemble and decode instructions; inspect references, function graphs, and explicitly addressed vtable slots. |
-| Structures and records | Define, compare, import, and export layouts; manage address-list records and freezes; inspect saved tables before loading. |
+| Structures and records | Define, compare, import, and export layouts. Manage address-list records and freezes. Browse and search saved tables before loading. |
 | Symbols and managed runtimes | Resolve and manage symbols; inspect supported Mono and .NET targets. |
 | Investigation | Preserve versioned notes with observations, confidence, and module-relative bindings; search imported offline IL2CPP metadata. |
 | Debugging and execution | Use supported debugger operations, patches, assembly, Lua, and compiled-code workflows subject to capability settings. |

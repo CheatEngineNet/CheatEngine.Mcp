@@ -228,6 +228,8 @@ not target memory, and needs no switch.
   `exact` is false when a root is skipped or the file limit is exceeded.
 - `table_inspect(path="<absolute path>")` previews file metadata and load requirements. XML includes an embedded
   file count and up to 64 names. Opaque files report conservative requirements.
+- `table_list_records(path="<absolute path>", descriptionContains="capacity")` pages saved XML records with parent
+  paths. Omit the filter to browse. An omitted `total` signals an opaque file.
 - `table_load(path="<absolute path>", merge=false)` replaces the current table. It clears records without running
   `[DISABLE]` and removes comments, forms, Lua files and global structures. Deactivate scripts and save work first.
   Use `merge=true` to add to the table.

@@ -21330,6 +21330,121 @@
     }
   },
   {
+    "name": "table_list_records",
+    "title": "List saved table records",
+    "description": "Browse record descriptions, types and parent groups in a saved XML table under CheatEngineClient:AllowedTableRoots. An optional literal description filter applies before paging. Opaque tables report their format without record metadata. The file is not loaded in Cheat Engine.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The absolute local table path. CheatEngineClient:AllowedTableRoots must admit it.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "The zero-based first matching record in saved order.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "The maximum returned records, 1 to 100.",
+          "type": "integer",
+          "default": 50
+        },
+        "descriptionContains": {
+          "description": "Optional literal description substring, 1 to 256 characters, matched without regard to case.",
+          "type": "string",
+          "default": null
+        }
+      },
+      "required": [
+        "path"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The absolute source path admitted by the allowed table roots.",
+          "type": "string"
+        },
+        "format": {
+          "description": "xml for a readable table, or the opaque file format.",
+          "type": "string"
+        },
+        "total": {
+          "description": "The number of matching saved records, omitted when the table is opaque.",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "The requested zero-based offset into the matching records.",
+          "type": "integer"
+        },
+        "records": {
+          "description": "The page of record metadata. Opaque files return an empty array.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "index": {
+                "description": "The zero-based index in saved order before filtering, local to the file.",
+                "type": "integer"
+              },
+              "parentIndex": {
+                "description": "The saved index of the parent record, omitted at the root.",
+                "type": "integer"
+              },
+              "depth": {
+                "description": "The nesting depth, with zero at the root.",
+                "type": "integer"
+              },
+              "description": {
+                "description": "The saved description, bounded to 256 characters.",
+                "type": "string"
+              },
+              "variableType": {
+                "description": "The saved record type, bounded to 64 characters and omitted when absent.",
+                "type": "string"
+              },
+              "ancestorDescriptions": {
+                "description": "Up to eight nearest ancestor descriptions in root-to-parent order, bounded to 128 characters each.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "index",
+              "depth",
+              "description",
+              "ancestorDescriptions"
+            ]
+          }
+        },
+        "nextOffset": {
+          "description": "The next offset for the same saved file and filter, omitted on the last page.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "format",
+        "offset",
+        "records"
+      ]
+    },
+    "annotations": {
+      "title": "List saved table records",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true,
+      "readOnlyHint": true
+    },
+    "_meta": {
+      "cheatengine/dispatchClass": "short"
+    }
+  },
+  {
     "name": "table_load",
     "title": "Load cheat table",
     "description": "Inspect and load a .CT, .XML or .CETRAINER file through CheatEngine.Client. The source is pinned while inspected and loaded, and Client independently enforces CheatEngineClient:AllowedTableRoots. The inspection derives and enforces capability gates before Cheat Engine can execute Lua, Auto Assembler records or a Mono auto attach. A native load failure can leave a partial table or script effect.",

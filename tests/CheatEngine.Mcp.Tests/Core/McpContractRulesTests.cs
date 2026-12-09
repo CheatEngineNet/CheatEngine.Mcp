@@ -52,7 +52,7 @@ public sealed class McpContractRulesTests
 		"record_list", "record_get", "record_find", "record_get_selected", "record_select", "record_create",
 		"record_update", "record_set_active", "record_delete", "record_move", "record_group", "record_set_script",
 		"record_clear",
-		"table_inspect", "table_load", "table_save", "table_list_files",
+		"table_inspect", "table_load", "table_save", "table_list_files", "table_list_records",
 		"structure_list", "structure_get", "structure_create", "structure_delete", "structure_add_elements",
 		"structure_update_elements", "structure_remove_elements", "structure_autoguess", "structure_fill_from_dotnet",
 		"structure_get_pdb_layout", "structure_read", "structure_write_element", "structure_compare",
@@ -80,10 +80,10 @@ public sealed class McpContractRulesTests
 		"il2cpp_import_dump", "il2cpp_find_types", "il2cpp_find_members", "il2cpp_resolve_method", "il2cpp_delete_dump");
 
 	[Fact]
-	public void PlanCatalogNames_Count_Is207()
+	public void PlanCatalogNames_Count_Is208()
 	{
-		Assert.Equal(207, PlanCatalogNames.Count);
-		Assert.Equal(207, PlanCatalogNames.Select(static row => row.Data).Distinct(StringComparer.Ordinal).Count());
+		Assert.Equal(208, PlanCatalogNames.Count);
+		Assert.Equal(208, PlanCatalogNames.Select(static row => row.Data).Distinct(StringComparer.Ordinal).Count());
 	}
 
 	[Fact]
