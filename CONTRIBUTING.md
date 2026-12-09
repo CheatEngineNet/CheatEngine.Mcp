@@ -84,23 +84,22 @@ To prepare a dependency update:
 
 ```powershell
 git submodule update --remote externals/CheatEngine.Client externals/CheatEngine.SDK
-dotnet restore CheatEngine.Mcp.slnx --force-evaluate
-dotnet restore srcs/CheatEngine.Mcp.Gateway -p:PublishProfile=Standalone --force-evaluate
+pwsh -File eng/Update-NuGetLocks.ps1
 ```
 
-Review the upstream changes and regenerated lock files, and update the source revisions in `THIRD-PARTY-NOTICES.md`.
+Review the upstream changes, regenerated lock files, and updated source revisions in `THIRD-PARTY-NOTICES.md`.
 Run the build, tests and distribution checks above, then commit the two Git pointers with the MCP changes.
 Normal restores and CI use `git submodule update --init --recursive`, which reproduces the recorded revisions.
 Client's source-mode dependency locks live in `eng/locks/source`; the dependency repositories retain their own package-build locks.
 Source projects use their own build settings and artifact folders. MCP explicitly imports the plugin consumer assets and generators through `eng/SourcePlugin.props`.
 The SDK's checked-in native bridge is used as-is; rebuilding it belongs to the SDK's native build workflow.
 
-For SDK or package updates, run `pwsh -File eng/Update-NuGetLocks.ps1` from the repository root on Windows.
+For package updates, run the same PowerShell helper from the repository root on Windows.
 The **Generate NuGet lockfile patch** workflow runs automatically when a pull request changes the SDK pin,
 central NuGet versions, or either Client/SDK source submodule pin. Dispatch it manually for other dependency
 updates. If it produces a `nuget-lockfiles` artifact, download it, review
-the diff, apply `nuget-lockfiles.patch` to the same checkout with `git apply`, and commit the regenerated locks.
-The workflow only prepares an artifact; it has no repository write access and does not replace required checks.
+the diff, apply `nuget-lockfiles.patch` to the same checkout with `git apply`, and commit the regenerated locks and
+source notice revisions included in the patch. The workflow prepares the artifact with read-only repository access.
 
 ### NativeLua tests
 

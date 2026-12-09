@@ -29,23 +29,23 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - name: Regenerate and verify locks
+      - name: Regenerate locks and source notices
         run: ./eng/Update-NuGetLocks.ps1
 
-      - name: Prepare lockfile-only patch
+      - name: Prepare dependency metadata patch
         id: patch
         run: |
           $path = Join-Path $env:RUNNER_TEMP 'nuget-lockfiles.patch'
-          git diff --binary --no-ext-diff "--output=$path" -- ':(glob)**/packages.lock.json' ':(glob)**/packages.aot.lock.json' ':(glob)eng/locks/**/*.lock.json'
-          if ($LASTEXITCODE -ne 0) { throw 'Could not generate the lockfile patch.' }
+          git diff --binary --no-ext-diff "--output=$path" -- ':(glob)**/packages.lock.json' ':(glob)**/packages.aot.lock.json' ':(glob)eng/locks/**/*.lock.json' 'THIRD-PARTY-NOTICES.md'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not generate the dependency metadata patch.' }
           if ((Test-Path -LiteralPath $path) -and (Get-Item -LiteralPath $path).Length -gt 0) {
             'available=true' >> $env:GITHUB_OUTPUT
-            'Review and apply the nuget-lockfiles artifact to this PR. Required locked-restore checks are unchanged.' >> $env:GITHUB_STEP_SUMMARY
+            'Review and apply the lockfile and source notice updates in the nuget-lockfiles artifact to this PR.' >> $env:GITHUB_STEP_SUMMARY
           } else {
-            'No tracked lockfiles changed.' >> $env:GITHUB_STEP_SUMMARY
+            'Tracked lockfiles and source notices already match.' >> $env:GITHUB_STEP_SUMMARY
           }
 
-      - name: Upload lockfile patch
+      - name: Upload dependency metadata patch
         if: steps.patch.outputs.available == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
