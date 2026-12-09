@@ -9,6 +9,45 @@ namespace CheatEngine.Mcp.Tests.Contract;
 /// <summary>Exercises cumulative live-evidence boundaries through the real report script and reviewed maps.</summary>
 public sealed class AllToolQualificationReportTests
 {
+	private const string GatewayTestPrefix = "CheatEngine.Mcp.Tests.Hosting.AllToolGatewayQualificationTests.";
+
+	[Fact]
+	public async Task Report_RoutingSelectors_PreserveExactPrefixAndDuplicateEvidence()
+	{
+		await using ReportFixture fixture = new();
+		const string empty = GatewayTestPrefix + "InstanceList_EmptyRegistry_ReturnsLocalEmptyDiscoveryResult";
+		const string published = GatewayTestPrefix + "InstanceList_PublishedDoubles_ReturnsBothVerifiedInstancesWithoutTokens";
+		const string missing = GatewayTestPrefix + "CallTool_MissingInstanceId_RejectsEveryBackendToolBeforeAnyBackendContact(tool: \"runtime_get_info\")";
+		const string unknown = GatewayTestPrefix + "CallTool_UnknownInstanceId_RejectsEveryBackendToolWithoutFallback(tool: \"runtime_get_info\")";
+		const string stale = GatewayTestPrefix + "CallTool_StaleIdentity_RejectsEveryBackendToolBeforeMutation(tool: \"runtime_get_info\")";
+		const string routes = GatewayTestPrefix + "CallTool_TwoInstances_RoutesEveryBackendToolWithOnlyInstanceIdRemoved(tool: \"runtime_get_info\")";
+		const string prefixes = GatewayTestPrefix + "CallTool_MissingInstanceId_RejectsEveryBackendToolBeforeAnyBackendContact(tool: \"table_inspect\")";
+
+		fixture.ReplaceGatewayCases(new Dictionary<string, string[]>(StringComparer.Ordinal)
+		{
+			[empty] = [empty + "(fixture)"],
+			[published] = [published.ToUpperInvariant()],
+			[missing] = [missing, missing + "(fixture)"],
+			[unknown] = [unknown, unknown],
+			[stale] = [stale.ToUpperInvariant() + "(fixture)"],
+			[routes] = [routes + "(fixture)"],
+			[prefixes] = [prefixes + "(first)", prefixes + "(second)"]
+		});
+
+		RunResult run = await fixture.RunAsync();
+
+		Assert.Equal(0, run.ExitCode);
+		JsonObject report = fixture.ReadReport();
+		Assert.False(report["routingComplete"]!.GetValue<bool>());
+		Assert.Equal(["Passed", "Passed"], Tool(report, "instance_list")["routingCases"]!.AsArray()
+			.Select(static row => row!["outcome"]!.GetValue<string>()));
+		Assert.Equal(["MissingOrDuplicate", "MissingOrDuplicate", "MissingOrDuplicate", "Passed"],
+			Tool(report, "runtime_get_info")["routingCases"]!.AsArray()
+				.Select(static row => row!["outcome"]!.GetValue<string>()));
+		Assert.Equal("MissingOrDuplicate",
+			Tool(report, "table_inspect")["routingCases"]![0]!["outcome"]!.GetValue<string>());
+	}
+
 	[Fact]
 	public async Task Report_PassingNativeGatewayDiscovery_VerifiesOnlyGatewayLocalEvidence()
 	{
@@ -280,6 +319,20 @@ public sealed class AllToolQualificationReportTests
 			File.WriteAllText(_liveEvidencePath, map.ToJsonString());
 		}
 
+		internal void ReplaceGatewayCases(IReadOnlyDictionary<string, string[]> replacements)
+		{
+			XDocument report = XDocument.Load(GatewayTrx);
+			XElement root = report.Root!;
+			XElement results = root.Element(root.Name.Namespace + "Results")!;
+			foreach ((string original, string[] replacementsForCase) in replacements)
+			{
+				XElement result = results.Elements().Single(row => (string?) row.Attribute("testName") == original);
+				result.ReplaceWith(replacementsForCase.Select(name =>
+					new XElement(result.Name, new XAttribute("testName", name), new XAttribute("outcome", "Passed"))));
+			}
+			report.Save(GatewayTrx);
+		}
+
 		internal string CreateSession(string runId, IReadOnlyList<string> receipts, bool passed = true,
 			bool? diagnosticOnly = false, string productVersion = "2.0.0", string? pluginSha256 = null,
 			string? gatewaySha256 = null, JsonObject? additionalSummaryFields = null)
@@ -392,17 +445,16 @@ public sealed class AllToolQualificationReportTests
 		{
 			JsonArray catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(RepositoryPaths.Root,
 				"tests", "CheatEngine.Mcp.Tests", "Contract", "Golden", "backend-tools.json")))!.AsArray();
-			const string prefix = "CheatEngine.Mcp.Tests.Hosting.AllToolGatewayQualificationTests.";
 			string[] methods = ["CallTool_MissingInstanceId_RejectsEveryBackendToolBeforeAnyBackendContact",
 				"CallTool_UnknownInstanceId_RejectsEveryBackendToolWithoutFallback", "CallTool_StaleIdentity_RejectsEveryBackendToolBeforeMutation",
 				"CallTool_TwoInstances_RoutesEveryBackendToolWithOnlyInstanceIdRemoved"];
 			IEnumerable<string> names = catalog.SelectMany(tool =>
 			{
 				string toolName = tool!["name"]!.GetValue<string>();
-				return methods.Select(method => $"{prefix}{method}(tool: \"{toolName}\")");
+				return methods.Select(method => $"{GatewayTestPrefix}{method}(tool: \"{toolName}\")");
 			}).Concat([
-				prefix + "InstanceList_EmptyRegistry_ReturnsLocalEmptyDiscoveryResult",
-				prefix + "InstanceList_PublishedDoubles_ReturnsBothVerifiedInstancesWithoutTokens"]);
+				GatewayTestPrefix + "InstanceList_EmptyRegistry_ReturnsLocalEmptyDiscoveryResult",
+				GatewayTestPrefix + "InstanceList_PublishedDoubles_ReturnsBothVerifiedInstancesWithoutTokens"]);
 			XNamespace test = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010";
 			return new XDocument(new XElement(test + "TestRun", new XElement(test + "Results", names.Select(name =>
 				new XElement(test + "UnitTestResult", new XAttribute("testName", name),

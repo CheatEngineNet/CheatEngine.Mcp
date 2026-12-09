@@ -37,9 +37,9 @@ public sealed class AllToolGatewayQualificationTests(AllToolGatewayFixture fixtu
 	{
 		BackendCounts firstBefore = BackendCounts.Capture(fixture.First);
 		BackendCounts secondBefore = BackendCounts.Capture(fixture.Second);
-		await using McpClient client = await fixture.Gateway.ConnectAsync();
 
-		CallToolResult result = await client.CallToolAsync(tool, new Dictionary<string, object?>(), cancellationToken: Token);
+		CallToolResult result = await fixture.Client.CallToolAsync(tool, new Dictionary<string, object?>(),
+			cancellationToken: Token);
 
 		AssertError(result, tool, ToolErrorKind.InvalidArgument);
 		AssertUnchanged(fixture.First, firstBefore);
@@ -52,9 +52,8 @@ public sealed class AllToolGatewayQualificationTests(AllToolGatewayFixture fixtu
 	{
 		BackendCounts firstBefore = BackendCounts.Capture(fixture.First);
 		BackendCounts secondBefore = BackendCounts.Capture(fixture.Second);
-		await using McpClient client = await fixture.Gateway.ConnectAsync();
 
-		CallToolResult result = await client.CallToolAsync(tool,
+		CallToolResult result = await fixture.Client.CallToolAsync(tool,
 			new Dictionary<string, object?>
 			{
 				[GatewayToolCatalog.InstanceIdArgumentName] = "ce-404-00000000000000000000000000000000"
@@ -77,8 +76,8 @@ public sealed class AllToolGatewayQualificationTests(AllToolGatewayFixture fixtu
 		};
 		try
 		{
-			await using McpClient client = await fixture.Gateway.ConnectAsync();
-			CallToolResult result = await client.CallToolAsync(tool, RoutedArguments(fixture.First, tool, "stale"), cancellationToken: Token);
+			CallToolResult result = await fixture.Client.CallToolAsync(tool, RoutedArguments(fixture.First, tool, "stale"),
+				cancellationToken: Token);
 
 			AssertError(result, tool, ToolErrorKind.InstanceUnavailable);
 			Assert.Equal(firstBefore.ForwardedCalls, fixture.First.ForwardedCallCount);
@@ -98,9 +97,9 @@ public sealed class AllToolGatewayQualificationTests(AllToolGatewayFixture fixtu
 	{
 		BackendCounts firstBefore = BackendCounts.Capture(fixture.First);
 		BackendCounts secondBefore = BackendCounts.Capture(fixture.Second);
-		await using McpClient client = await fixture.Gateway.ConnectAsync();
 
-		CallToolResult first = await client.CallToolAsync(tool, RoutedArguments(fixture.First, tool, "first"), cancellationToken: Token);
+		CallToolResult first = await fixture.Client.CallToolAsync(tool, RoutedArguments(fixture.First, tool, "first"),
+			cancellationToken: Token);
 		AssertForwarded(tool, fixture.First, "first", first);
 		Assert.Equal(firstBefore.ForwardedCalls + 1, fixture.First.ForwardedCallCount);
 		Assert.Equal(firstBefore.InitializeCalls + (firstBefore.InitializeCalls == 0 ? 1 : 0),
@@ -108,7 +107,8 @@ public sealed class AllToolGatewayQualificationTests(AllToolGatewayFixture fixtu
 		Assert.Equal(firstBefore.IdentityProbes + 1, fixture.First.IdentityProbeCount);
 		AssertUnchanged(fixture.Second, secondBefore);
 
-		CallToolResult second = await client.CallToolAsync(tool, RoutedArguments(fixture.Second, tool, "second"), cancellationToken: Token);
+		CallToolResult second = await fixture.Client.CallToolAsync(tool, RoutedArguments(fixture.Second, tool, "second"),
+			cancellationToken: Token);
 		AssertForwarded(tool, fixture.Second, "second", second);
 		Assert.Equal(secondBefore.ForwardedCalls + 1, fixture.Second.ForwardedCallCount);
 		Assert.Equal(secondBefore.InitializeCalls + (secondBefore.InitializeCalls == 0 ? 1 : 0),
@@ -134,9 +134,7 @@ public sealed class AllToolGatewayQualificationTests(AllToolGatewayFixture fixtu
 	[Fact]
 	public async Task InstanceList_PublishedDoubles_ReturnsBothVerifiedInstancesWithoutTokens()
 	{
-		await using McpClient client = await fixture.Gateway.ConnectAsync();
-
-		CallToolResult result = await client.CallToolAsync(GatewayToolCatalog.InstanceListToolName,
+		CallToolResult result = await fixture.Client.CallToolAsync(GatewayToolCatalog.InstanceListToolName,
 			new Dictionary<string, object?>(), cancellationToken: Token);
 
 		Assert.NotEqual(true, result.IsError);
@@ -218,7 +216,13 @@ public sealed class AllToolGatewayQualificationTests(AllToolGatewayFixture fixtu
 
 public sealed class AllToolGatewayFixture : IAsyncLifetime
 {
-	internal GatewayTestHost Gateway
+	private GatewayTestHost Gateway
+	{
+		get;
+		set;
+	} = null!;
+
+	internal McpClient Client
 	{
 		get;
 		private set;
@@ -238,26 +242,41 @@ public sealed class AllToolGatewayFixture : IAsyncLifetime
 
 	public async ValueTask InitializeAsync()
 	{
-		Gateway = await GatewayTestHost.StartAsync();
-		First = await FakeBackend.StartAsync(Gateway.Registry, "first");
-		Second = await FakeBackend.StartAsync(Gateway.Registry, "second");
+		try
+		{
+			Gateway = await GatewayTestHost.StartAsync();
+			First = await FakeBackend.StartAsync(Gateway.Registry, "first");
+			Second = await FakeBackend.StartAsync(Gateway.Registry, "second");
+			Client = await Gateway.ConnectAsync();
+			// The connection handshake is local to the gateway.
+			Assert.All(new[] { First, Second }, static backend =>
+				Assert.Equal((0, 0, 0), (backend.ForwardedCallCount, backend.InitializeCount, backend.IdentityProbeCount)));
+		}
+		catch (Exception setupException)
+		{
+			try
+			{
+				await DisposeAsync();
+			}
+			catch (Exception cleanupException)
+			{
+				throw new AggregateException(setupException, cleanupException);
+			}
+
+			throw;
+		}
 	}
 
 	public async ValueTask DisposeAsync()
 	{
-		if (Second is not null)
-		{
-			await Second.DisposeAsync();
-		}
+		await using GatewayTestHost? gateway = Gateway;
+		await using FakeBackend? first = First;
+		await using FakeBackend? second = Second;
+		await using McpClient? client = Client;
 
-		if (First is not null)
-		{
-			await First.DisposeAsync();
-		}
-
-		if (Gateway is not null)
-		{
-			await Gateway.DisposeAsync();
-		}
+		Gateway = null!;
+		First = null!;
+		Second = null!;
+		Client = null!;
 	}
 }
