@@ -98,12 +98,16 @@ function Get-TestOutcome($Report, $Case) {
 
 function Get-ExactTestOutcome($Report, [string] $Method) {
     if ($null -eq $Report) { return 'MissingOrDuplicate' }
-    $matches = @($Report.Cases.Keys | Where-Object {
-        $_ -eq $Method -or ($_.StartsWith($Method, [StringComparison]::Ordinal) -and
-            $_.Length -gt $Method.Length -and $_[$Method.Length] -eq '(')
-    })
-    if ($matches.Count -ne 1 -or $Report.Occurrences[$matches[0]] -ne 1) { return 'MissingOrDuplicate' }
-    return $Report.Cases[$matches[0]]
+    $exactMatch = $null
+    $prefixedMatch = $null
+    $hasExactMatch = $Report.ExactSelectors.TryGetValue($Method, [ref] $exactMatch)
+    $hasPrefixedMatch = $Report.PrefixedSelectors.TryGetValue($Method, [ref] $prefixedMatch)
+    if ($hasExactMatch -eq $hasPrefixedMatch) { return 'MissingOrDuplicate' }
+    $matchedName = if ($hasExactMatch) { $exactMatch } else { $prefixedMatch }
+    if ([string]::IsNullOrEmpty($matchedName) -or $Report.Occurrences[$matchedName] -ne 1) {
+        return 'MissingOrDuplicate'
+    }
+    return $Report.Cases[$matchedName]
 }
 
 function Assert-BehaviorEvidence($Evidence, $Catalog, [string] $Repository) {
@@ -245,6 +249,20 @@ function Read-LiveSession([string] $SummaryPath) {
 Assert-BehaviorEvidence $evidence $catalog $repository
 Assert-LiveEvidence -LiveMap $liveEvidence -Catalog $catalog -Repository $repository
 $gateway = Read-TestReport $GatewayTrx
+# Exact names use PowerShell's case-insensitive comparison. A suffix starts at an ordinal '(' boundary.
+$gateway.ExactSelectors = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::InvariantCultureIgnoreCase)
+$gateway.PrefixedSelectors = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+foreach ($testName in $gateway.Cases.Keys) {
+    if (-not $gateway.ExactSelectors.TryAdd($testName, $testName)) {
+        $gateway.ExactSelectors[$testName] = $null
+    }
+    for ($index = $testName.IndexOf([char] '('); $index -ge 0; $index = $testName.IndexOf([char] '(', $index + 1)) {
+        $prefix = $testName.Substring(0, $index)
+        if (-not $gateway.PrefixedSelectors.TryAdd($prefix, $testName)) {
+            $gateway.PrefixedSelectors[$prefix] = $null
+        }
+    }
+}
 $suiteReports = [ordered]@{ gateway = $gateway.Summary }
 $behaviorReports = @{}
 foreach ($entry in @(@{ Name = 'portable'; Path = $PortableTrx }, @{ Name = 'nativeLua'; Path = $NativeLuaTrx })) {
