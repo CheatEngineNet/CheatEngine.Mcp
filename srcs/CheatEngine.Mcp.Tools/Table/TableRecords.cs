@@ -32,6 +32,36 @@ public sealed record TableInspectResult(
 	[property: Description("Up to 64 embedded file names of up to 256 characters, in table order; omitted when the table is opaque.")]
 	string[]? EmbeddedFileNames);
 
+/// <summary>Metadata for one record in a saved table.</summary>
+public sealed record TableRecordEntry(
+	[property: Description("The zero-based index in saved order before filtering, local to the file.")]
+	int Index,
+	[property: Description("The saved index of the parent record, omitted at the root.")]
+	int? ParentIndex,
+	[property: Description("The nesting depth, with zero at the root.")]
+	int Depth,
+	[property: Description("The saved description, bounded to 256 characters.")]
+	string Description,
+	[property: Description("The saved record type, bounded to 64 characters and omitted when absent.")]
+	string? VariableType,
+	[property: Description("Up to eight nearest ancestor descriptions in root-to-parent order, bounded to 128 characters each.")]
+	string[] AncestorDescriptions);
+
+/// <summary>A bounded page of record metadata in saved order.</summary>
+public sealed record TableRecordPage(
+	[property: Description("The absolute source path admitted by the allowed table roots.")]
+	string Path,
+	[property: Description("xml for a readable table, or the opaque file format.")]
+	string Format,
+	[property: Description("The number of matching saved records, omitted when the table is opaque.")]
+	int? Total,
+	[property: Description("The requested zero-based offset into the matching records.")]
+	int Offset,
+	[property: Description("The page of record metadata. Opaque files return an empty array.")]
+	TableRecordEntry[] Records,
+	[property: Description("The next offset for the same saved file and filter, omitted on the last page.")]
+	int? NextOffset);
+
 /// <summary>The result of loading an inspected trusted table.</summary>
 public sealed record TableLoadResult(
 	[property: Description("The absolute table path admitted by CheatEngine.Client's allowed table roots.")]

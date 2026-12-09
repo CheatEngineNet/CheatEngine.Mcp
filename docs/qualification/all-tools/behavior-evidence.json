@@ -3356,6 +3356,22 @@
       "remaining": "Native success, side effects and cleanup on the exact product bundle remain unverified."
     },
     {
+      "name": "table_list_records",
+      "cases": [
+        {
+          "suite": "portable",
+          "testMethod": "CheatEngine.Mcp.Tests.Tools.CodeTableQualificationTests.TableListRecords_FilteredXml_PagesInSavedOrderWithAncestorNamesAndNoDispatch",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/Tools/CodeTableQualificationTests.cs",
+          "scope": "adapter",
+          "oracle": "Case-insensitive filtering precedes paging, saved order and ancestor descriptions are retained, and the file is unchanged with no Cheat Engine dispatch.",
+          "requiredCases": [
+            "CheatEngine.Mcp.Tests.Tools.CodeTableQualificationTests.TableListRecords_FilteredXml_PagesInSavedOrderWithAncestorNamesAndNoDispatch"
+          ]
+        }
+      ],
+      "remaining": "The adapter reads metadata from a file and performs no native Cheat Engine operations."
+    },
+    {
       "name": "table_load",
       "cases": [
         {

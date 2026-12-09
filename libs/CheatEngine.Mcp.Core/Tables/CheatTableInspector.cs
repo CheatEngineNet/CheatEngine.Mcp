@@ -61,8 +61,13 @@ public static class CheatTableInspector
 	/// </exception>
 	public static CheatTableInspection Inspect(HeldFile file)
 	{
+		return Inspect(file, null);
+	}
+
+	internal static CheatTableInspection Inspect(HeldFile file, Action<XmlReader>? observe)
+	{
 		ArgumentNullException.ThrowIfNull(file);
-		return Inspect(file.FullPath, file.Content, file.IsComplete && file.Length <= MaximumTableBytes);
+		return Inspect(file.FullPath, file.Content, file.IsComplete && file.Length <= MaximumTableBytes, observe);
 	}
 
 	/// <summary>Inspects table bytes read from <paramref name="fileName" />.</summary>
@@ -74,6 +79,12 @@ public static class CheatTableInspector
 	///     <c>invalid_argument</c> when the extension is not one Cheat Engine loads.
 	/// </exception>
 	public static CheatTableInspection Inspect(string fileName, ReadOnlyMemory<byte> content, bool isComplete)
+	{
+		return Inspect(fileName, content, isComplete, null);
+	}
+
+	private static CheatTableInspection Inspect(string fileName, ReadOnlyMemory<byte> content, bool isComplete,
+		Action<XmlReader>? observe)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
 		string extension = Path.GetExtension(fileName);
@@ -104,10 +115,10 @@ public static class CheatTableInspector
 				: Opaque(CheatTableFormat.Protected, "it is compressed or protected");
 		}
 
-		return InspectXml(content);
+		return InspectXml(content, observe);
 	}
 
-	private static CheatTableInspection InspectXml(ReadOnlyMemory<byte> content)
+	internal static XmlReader OpenXml(ReadOnlyMemory<byte> content)
 	{
 		XmlReaderSettings settings = new()
 		{
@@ -119,6 +130,11 @@ public static class CheatTableInspector
 			MaxCharactersInDocument = MaximumTableBytes,
 			CloseInput = true
 		};
+		return XmlReader.Create(OpenStream(content), settings);
+	}
+
+	private static CheatTableInspection InspectXml(ReadOnlyMemory<byte> content, Action<XmlReader>? observe)
+	{
 		McpFeatureRequirementsBuilder requirements = new();
 		bool containsLua = false;
 		bool containsForms = false;
@@ -132,10 +148,11 @@ public static class CheatTableInspector
 		List<string> embeddedFileNames = [];
 		try
 		{
-			using XmlReader reader = XmlReader.Create(OpenStream(content), settings);
+			using XmlReader reader = OpenXml(content);
 			reader.MoveToContent();
 			while (!reader.EOF)
 			{
+				observe?.Invoke(reader);
 				if (reader.NodeType is not XmlNodeType.Element)
 				{
 					reader.Read();

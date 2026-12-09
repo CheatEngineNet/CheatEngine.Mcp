@@ -399,7 +399,7 @@ public static class CheatEngineToolNames
 	/// <summary>The <c>record_clear</c> tool.</summary>
 	public const string RecordClear = "record_clear";
 
-	// table (4)
+	// table (5)
 
 	/// <summary>The <c>table_inspect</c> tool.</summary>
 	public const string TableInspect = "table_inspect";
@@ -412,6 +412,9 @@ public static class CheatEngineToolNames
 
 	/// <summary>The <c>table_list_files</c> tool.</summary>
 	public const string TableListFiles = "table_list_files";
+
+	/// <summary>The <c>table_list_records</c> tool.</summary>
+	public const string TableListRecords = "table_list_records";
 
 	// structure (15)
 
@@ -813,6 +816,7 @@ public static class CheatEngineToolNames
 		TableLoad,
 		TableSave,
 		TableListFiles,
+		TableListRecords,
 		StructureList,
 		StructureGet,
 		StructureCreate,

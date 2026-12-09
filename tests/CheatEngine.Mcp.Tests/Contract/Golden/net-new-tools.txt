@@ -76,5 +76,6 @@ symbol_add_module
 symbol_find
 table_inspect
 table_list_files
+table_list_records
 util_calculate
 util_convert_value

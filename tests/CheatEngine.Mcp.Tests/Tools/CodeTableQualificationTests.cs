@@ -24,6 +24,98 @@ public sealed class CodeTableQualificationTests : IDisposable
 	public void Dispose() => _scratch.Dispose();
 
 	[Fact]
+	public void TableListRecords_FilteredXml_PagesInSavedOrderWithAncestorNamesAndNoDispatch()
+	{
+		string root = _scratch.CreateFolder("tables");
+		string path = Path.Combine(root, "preview.xml");
+		const string content = """
+			<CheatTable>
+			  <CheatEntries>
+			    <CheatEntry>
+			      <Description>"Character"</Description>
+			      <CheatEntries>
+			        <CheatEntry>
+			          <Description>"Inventory"</Description>
+			          <CheatEntries>
+			            <CheatEntry><Description>"Belt capacity"</Description><VariableType>4 Bytes</VariableType></CheatEntry>
+			            <CheatEntry><Description>"Bag capacity"</Description><VariableType>2 Bytes</VariableType></CheatEntry>
+			          </CheatEntries>
+			        </CheatEntry>
+			      </CheatEntries>
+			    </CheatEntry>
+			  </CheatEntries>
+			</CheatTable>
+			""";
+		File.WriteAllText(path, content);
+		RecordingDispatcher dispatcher = new();
+		ITableClient tables = ClientTestDouble.Create<ITableClient>((method, _) =>
+			throw new Xunit.Sdk.XunitException($"Unexpected table call {method.Name}."));
+		TableTools tools = CreateTableTools(dispatcher, tables, root);
+		CancellationToken token = TestContext.Current.CancellationToken;
+
+		TableRecordPage first = tools.ListRecords(path, limit: 1, descriptionContains: "CAPACITY", cancellationToken: token);
+		TableRecordPage second = tools.ListRecords(path, offset: 1, limit: 1, descriptionContains: "capacity",
+			cancellationToken: token);
+
+		Assert.Equal((path, "xml", 2, 0, 1), (first.Path, first.Format, first.Total, first.Offset, first.NextOffset));
+		Assert.Equal("Belt capacity", Assert.Single(first.Records).Description);
+		Assert.Equal((2, 1), (second.Total, second.Offset));
+		Assert.Null(second.NextOffset);
+		TableRecordEntry bag = Assert.Single(second.Records);
+		Assert.Equal((3, 1, 2, "Bag capacity", "2 Bytes"),
+			(bag.Index, bag.ParentIndex, bag.Depth, bag.Description, bag.VariableType));
+		Assert.Equal(["Character", "Inventory"], bag.AncestorDescriptions);
+		Assert.Equal(0, dispatcher.Calls);
+		Assert.Equal(content, File.ReadAllText(path));
+	}
+
+	[Fact]
+	public void TableListRecords_OpaqueAndEmptyTables_DistinguishesUnavailableRecordsFromZero()
+	{
+		string root = _scratch.CreateFolder("tables");
+		string opaque = Path.Combine(root, "opaque.ct");
+		string empty = Path.Combine(root, "empty.xml");
+		File.WriteAllText(opaque, "opaque table");
+		File.WriteAllText(empty, "<CheatTable />");
+		RecordingDispatcher dispatcher = new();
+		ITableClient tables = ClientTestDouble.Create<ITableClient>((method, _) =>
+			throw new Xunit.Sdk.XunitException($"Unexpected table call {method.Name}."));
+		TableTools tools = CreateTableTools(dispatcher, tables, root);
+		CancellationToken token = TestContext.Current.CancellationToken;
+
+		TableRecordPage unavailable = tools.ListRecords(opaque, cancellationToken: token);
+		TableRecordPage available = tools.ListRecords(empty, cancellationToken: token);
+
+		Assert.Equal("protected", unavailable.Format);
+		Assert.Null(unavailable.Total);
+		Assert.Empty(unavailable.Records);
+		Assert.Equal("xml", available.Format);
+		Assert.Equal(0, available.Total);
+		Assert.Empty(available.Records);
+		Assert.Equal(0, dispatcher.Calls);
+	}
+
+	[Fact]
+	public void TableListRecords_TableOutsideAllowedClientRoot_IsRefusedBeforeDispatch()
+	{
+		string root = _scratch.CreateFolder("tables");
+		string path = Path.Combine(_scratch.CreateFolder("outside"), "outside.xml");
+		File.WriteAllText(path, "<CheatTable />");
+		RecordingDispatcher dispatcher = new();
+		ITableClient tables = ClientTestDouble.Create<ITableClient>((method, _) =>
+			throw new Xunit.Sdk.XunitException($"Unexpected table call {method.Name}."));
+		TableTools tools = CreateTableTools(dispatcher, tables, root);
+
+		CheatEngineToolException exception = Assert.Throws<CheatEngineToolException>(() =>
+			tools.ListRecords(path, cancellationToken: TestContext.Current.CancellationToken));
+
+		Assert.Equal((ToolErrorKind.InvalidArgument, ToolHostEffect.NotStarted),
+			(exception.Error.Kind, exception.Error.HostEffect));
+		Assert.Contains("AllowedTableRoots", exception.Error.Message, StringComparison.Ordinal);
+		Assert.Equal(0, dispatcher.Calls);
+	}
+
+	[Fact]
 	public void TableInspect_XmlWithScriptsAndAssets_ReportsMetadataWithoutDispatch()
 	{
 		string root = _scratch.CreateFolder("tables");

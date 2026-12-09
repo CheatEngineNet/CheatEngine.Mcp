@@ -66,7 +66,8 @@ setting; the user does. Every key, default and refusal: [configuration](configur
   watches), the kernel debugger, `symbol_enable_sources(kernel=true)` and `exec_compile_c(kernelMode=true)`.
 - `Mcp:Files:AllowedRoots` (empty): folders that `memory_dump_to_file` and `process_save_file` may write to; empty
   refuses every write.
-- `CheatEngineClient:AllowedTableRoots` (empty): folders for `table_inspect`, `table_load`, `table_save` and `table_list_files`; empty
+- `CheatEngineClient:AllowedTableRoots` (empty): folders for `table_inspect`, `table_list_records`, `table_load`,
+  `table_save` and `table_list_files`; empty
   refuses every table load and save.
 
 Rules for the switches:
