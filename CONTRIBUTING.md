@@ -90,6 +90,9 @@ pwsh -File eng/Update-NuGetLocks.ps1
 Review the upstream changes, regenerated lock files, and updated source revisions in `THIRD-PARTY-NOTICES.md`.
 Run the build, tests and distribution checks above, then commit the two Git pointers with the MCP changes.
 Normal restores and CI use `git submodule update --init --recursive`, which reproduces the recorded revisions.
+The SDK Git revision at the MCP root is used by both the plugin and Client's source projects. Client's separate
+SDK NuGet pin applies to Client package releases. An SDK API can be used in MCP after its source commit has been
+reviewed and pinned, and MCP's source build and tests pass.
 Client's source-mode dependency locks live in `eng/locks/source`; the dependency repositories retain their own package-build locks.
 Source projects use their own build settings and artifact folders. MCP explicitly imports the plugin consumer assets and generators through `eng/SourcePlugin.props`.
 The SDK's checked-in native bridge is used as-is; rebuilding it belongs to the SDK's native build workflow.
