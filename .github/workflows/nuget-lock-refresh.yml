@@ -7,6 +7,7 @@ on:
       - Directory.Packages.props
       - externals/CheatEngine.Client
       - externals/CheatEngine.SDK
+      - '**/*.csproj'
       - eng/Update-NuGetLocks.ps1
       - .github/workflows/nuget-lock-refresh.yml
   workflow_dispatch:

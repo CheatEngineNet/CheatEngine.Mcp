@@ -12,8 +12,8 @@ namespace CheatEngine.Mcp.Core.Composition;
 public static class CheatEngineMcpJson
 {
 	/// <summary>
-	///     Creates read-only options from <see cref="McpJsonUtilities.DefaultOptions" /> (web defaults, omitted nulls,
-	///     numbers readable from strings). The Core contract context and the manifest's resolvers come first, the SDK's
+	///     Creates read-only options from <see cref="McpJsonUtilities.DefaultOptions" /> and preserves the composed
+	///     contract's null omission. The Core contract context and the manifest's resolvers come first, the SDK's
 	///     catch-all enum converter is removed and no reflection metadata resolver remains.
 	/// </summary>
 	/// <param name="manifest">The composition, whose <see cref="CheatEngineMcpPrimitiveOptions.JsonResolvers" /> are used.</param>
@@ -21,7 +21,10 @@ public static class CheatEngineMcpJson
 	public static JsonSerializerOptions CreateOptions(CheatEngineMcpPrimitiveOptions manifest)
 	{
 		ArgumentNullException.ThrowIfNull(manifest);
-		JsonSerializerOptions options = new(McpJsonUtilities.DefaultOptions);
+		JsonSerializerOptions options = new(McpJsonUtilities.DefaultOptions)
+		{
+			DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+		};
 		for (int index = options.Converters.Count - 1; index >= 0; index--)
 		{
 			if (options.Converters[index] is JsonStringEnumConverter)
