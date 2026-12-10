@@ -113,8 +113,7 @@ internal sealed partial class LiveSandboxSession
 			throw new InvalidOperationException("Live smoke tests require Cheat Engine 7.7 or later, x64.");
 		}
 
-		_profile = new CheatEngineProfile("mcp-installed-host", "cheatengine-x86_64.exe",
-			CheatEngineInstallation.Sha256(hostPath), facts.FileVersion!, "Amd64", new Dictionary<string, string>());
+		_profile = CheatEngineProfile.Installed(CheatEngineInstallation.Sha256(hostPath), facts.FileVersion!);
 		_fingerprint = CheatEngineInstallation.Fingerprint(_source, _profile);
 		_runtimeHash = HashIfExists(Path.Combine(_source, "ce.runtimeconfig.json"));
 		Record("host", _profile);

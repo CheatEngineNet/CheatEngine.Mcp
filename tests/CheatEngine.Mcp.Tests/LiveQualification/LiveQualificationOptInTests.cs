@@ -1,3 +1,7 @@
+using System.Runtime.Versioning;
+
+using CheatEngine.Mcp.Tests.LiveQualification.Infrastructure;
+
 namespace CheatEngine.Mcp.Tests.LiveQualification;
 
 public sealed class LiveQualificationOptInTests
@@ -5,6 +9,23 @@ public sealed class LiveQualificationOptInTests
 	private const string Repository = "C:/work/CheatEngine.Mcp";
 	private const string Installation = "C:/Program Files/Cheat Engine";
 	private const string LocalData = "C:/Users/test/AppData/Local";
+
+	[Theory]
+	[InlineData("7.7.0.10621", "9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D",
+		"ce-7.7.0.10621-x64-managed-hostfxr")]
+	[InlineData("7.7.3.10978", "396AFC3B9FC399B8CA317584EB4252E926CD337F8D49CFF0D19E0EF19FEAE9AA",
+		"ce-7.7.3.10978-x64-managed-hostfxr")]
+	[InlineData("7.7.3.10978", "9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D",
+		"mcp-installed-host")]
+	[SupportedOSPlatform("windows")]
+	public void InstalledHost_ProfileNameRequiresTheVersionAndHash(string version, string hash, string expectedProfile)
+	{
+		CheatEngineProfile profile = CheatEngineProfile.Installed(hash, version);
+
+		Assert.Equal(expectedProfile, profile.Profile);
+		Assert.Equal(version, profile.HostFileVersion);
+		Assert.Equal(hash, profile.HostSha256);
+	}
 
 	[Theory]
 	[InlineData(null)]
