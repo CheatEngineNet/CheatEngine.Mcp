@@ -36,7 +36,7 @@ Each project's `README.md` states its role and dependencies, the [test project R
 | Tool | Why |
 |---|---|
 | Windows x64 | The plugin, the native Lua bridge and the live target are x64-only. |
-| .NET SDK 10.0.404, exactly | [`global.json`](global.json) pins it with `rollForward: disable` and `allowPrerelease: false`; `dotnet --version` in the repository root must print `10.0.404`. |
+| .NET SDK 10.0.405, exactly | [`global.json`](global.json) pins it with `rollForward: disable` and `allowPrerelease: false`; `dotnet --version` in the repository root must print `10.0.405`. |
 | PowerShell 7 (`pwsh`) | Runs [`eng/Publish.ps1`](eng/Publish.ps1). |
 | Visual Studio or the Visual Studio Build Tools with the C++ desktop workload and the Windows SDK | Required to publish the Windows x64 Native AOT gateway with the MSVC linker. |
 | A Lua 5.3 x64 DLL, such as Cheat Engine's `lua53-64.dll` | Only for the NativeLua tests. |
@@ -96,7 +96,7 @@ The SDK's checked-in native bridge is used as-is; rebuilding it belongs to the S
 
 For package updates, run the same PowerShell helper from the repository root on Windows.
 The **Generate NuGet lockfile patch** workflow runs automatically when a pull request changes the SDK pin,
-central NuGet versions, or either Client/SDK source submodule pin. Dispatch it manually for other dependency
+central NuGet versions, a project file, or either Client/SDK source submodule pin. Dispatch it manually for other dependency
 updates. If it produces a `nuget-lockfiles` artifact, download it, review
 the diff, apply `nuget-lockfiles.patch` to the same checkout with `git apply`, and commit the regenerated locks and
 source notice revisions included in the patch. The workflow prepares the artifact with read-only repository access.
@@ -254,7 +254,8 @@ The [test project README](tests/CheatEngine.Mcp.Tests/README.md) describes the l
 - Keep one topic per pull request, and keep formatting-only changes separate from behavior changes.
 - Write commit subjects in the imperative, in sentence case, for example `Fix debugger captures and guard unsafe VEH reattachment`.
 - Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md): the gates you ran, whether goldens changed and why, and which documents and knowledge files you updated.
-- CI (`.github/workflows/build.yml`) runs the V+ commands on every pull request to `main`, and SonarQube analyzes it; both must pass.
+- The required `build` check (`.github/workflows/build.yml`) runs the V+ commands on every pull request to `main`.
+- SonarQube must also pass on pull requests where Actions secrets are available. Dependabot changes are analyzed after merging on `main`.
 - AI coding agents never commit, push or publish without the maintainer's explicit authorization.
 
 ## Documentation

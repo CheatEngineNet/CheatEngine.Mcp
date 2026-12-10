@@ -140,7 +140,7 @@ pwsh -NoProfile -File eng/Publish.ps1 -Configuration Debug
 ~~~
 
 Publishing Native AOT on Windows requires the Visual Studio Build Tools or Visual Studio C++ desktop workload and the Windows SDK.
-The repository pins .NET SDK 10.0.404 with roll-forward disabled.
+The repository pins .NET SDK 10.0.405 with roll-forward disabled.
 
 ## Contributor guidance
 

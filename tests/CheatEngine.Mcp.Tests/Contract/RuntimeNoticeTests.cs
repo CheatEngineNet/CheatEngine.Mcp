@@ -10,7 +10,7 @@ namespace CheatEngine.Mcp.Tests.Contract;
 public sealed class RuntimeNoticeTests
 {
 	[Theory]
-	[InlineData("Microsoft.NETCore.App", "B7D4569659507A00EFEEA90F15A0A95BB2F8B6CE33737D86090B8E22C74A8C98")]
+	[InlineData("Microsoft.NETCore.App", "04095CF5CC6A471BDA71171804489ACAA7B1AFF88C689B2FD58F573D6C011C3E")]
 	[InlineData("Microsoft.AspNetCore.App", "9C0268C3085D693279C6E75E2509E4C67D976170DBD4F886AACCBB163E345B9E")]
 	public void RuntimeNotices_MatchServicedRuntimePacks(string framework, string expectedSha256)
 	{
