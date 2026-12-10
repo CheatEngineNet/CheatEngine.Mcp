@@ -90,6 +90,9 @@ pwsh -File eng/Update-NuGetLocks.ps1
 Review the upstream changes, regenerated lock files, and updated source revisions in `THIRD-PARTY-NOTICES.md`.
 Run the build, tests and distribution checks above, then commit the two Git pointers with the MCP changes.
 Normal restores and CI use `git submodule update --init --recursive`, which reproduces the recorded revisions.
+The SDK Git revision at the MCP root is used by both the plugin and Client's source projects. Client's separate
+SDK NuGet pin applies to Client package releases. An SDK API can be used in MCP after its source commit has been
+reviewed and pinned, and MCP's source build and tests pass.
 Client's source-mode dependency locks live in `eng/locks/source`; the dependency repositories retain their own package-build locks.
 Source projects use their own build settings and artifact folders. MCP explicitly imports the plugin consumer assets and generators through `eng/SourcePlugin.props`.
 The SDK's checked-in native bridge is used as-is; rebuilding it belongs to the SDK's native build workflow.
@@ -134,11 +137,32 @@ Remove-Item Env:CHEATENGINE_MCP_LIVE_QUALIFICATION
 - The runner copies the installed Cheat Engine into two private folders and never edits the installation; `CHEATENGINE_MCP_LIVE_QUALIFICATION_CE_DIRECTORY` selects another installation.
 - `CHEATENGINE_MCP_LIVE_QUALIFICATION_DISTRIBUTION_DIRECTORY` selects an absolute distribution path made with `eng/Publish.ps1 -OutputDirectory`; this avoids replacing a gateway executable currently used by an MCP client.
 - It backs up and restores Cheat Engine's user settings, and keeps reports and backups under `%LOCALAPPDATA%\CheatEngine.Mcp.LiveQualification\runs`, outside the checkout.
-- It stops when a stock autorun script such as `monoscript.lua` differs from the reviewed version; never update the expected hash without a review.
+- It stops when a stock autorun script such as `monoscript.lua` differs from the reviewed version. The single reviewed reference lives in [`eng/CheatEngineSmokeHost.json`](eng/CheatEngineSmokeHost.json).
 - The ordinary live smoke scenario keeps the kernel and target-code-execution gates disabled.
   Additional scenarios have separate acknowledgements and prerequisites in [the runner contracts](docs/qualification/all-tools/runners.md); kernel/DBVM success qualification remains open.
 
 What the live scenario checks, and how the private copies and reports work, is in [Verification](README.md#verification).
+
+#### Updating the smoke-test reference
+
+Run `pwsh -NoProfile -File eng/Test-InstalledCheatEngine.ps1` to compare the installed x64 host and its three smoke
+autorun scripts with the reviewed reference. Use `-CheatEngineDirectory` to inspect another local installation.
+This comparison only reads files.
+
+Review any changed autorun scripts before running them. Build the Release test project and local distribution,
+then run the command below.
+
+```powershell
+pwsh -NoProfile -File eng/Test-InstalledCheatEngine.ps1 `
+  -DistributionDirectory artifacts/dist/release `
+  -ReviewedCandidateSha256 <digest-from-the-comparison> `
+  -UpdateBaseline
+```
+
+The command runs the ordinary isolated smoke scenario and saves the new reference only after a pass. Omit
+`-UpdateBaseline` to qualify another local host, such as the minimum supported version, without replacing the
+reference. Omit `-ReviewedCandidateSha256` when the selected installation already matches. Record the results for
+the minimum supported host and the current host separately when qualifying a release.
 
 ### Gates
 

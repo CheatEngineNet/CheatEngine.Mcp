@@ -38,7 +38,7 @@ internal sealed partial class LiveSandboxSession
 			});
 	}
 
-	private void PrepareHostInstallation(string name)
+	private void PrepareHostInstallation(string name, ReviewedCheatEngineHost reviewedHost)
 	{
 		string installation = HostInstallationDirectory(name);
 		CheatEngineInstallation.CopyTo(_source!, installation, _profile!, PortableExecutableInspector.Instance);
@@ -53,12 +53,10 @@ internal sealed partial class LiveSandboxSession
 		}
 
 		Directory.CreateDirectory(autorun);
-		CopyReviewedAutorun(disabledAutorun, autorun, "celib.lua",
-			"5871F4E9F6C06B5811C1F4B208B5D6869C5191E7CB5540F2B463D01E5541FAC2");
-		CopyReviewedAutorun(disabledAutorun, autorun, "monoscript.lua",
-			"F139E50B788C85A15ACFA92B892FCCBC3DECA6D8D609AD9E5428B4C336C90600");
-		CopyReviewedAutorun(disabledAutorun, autorun, "SpeedhackV3.lua",
-			"69DE7EE3F4563005B5BC34A27F720D9D6E714A14FE7D6E1C47D5CF0AECD93D9C");
+		foreach ((string file, string sha256) in reviewedHost.AutorunSha256)
+		{
+			CopyReviewedAutorun(disabledAutorun, autorun, file, sha256);
+		}
 		if (_options.MonoQualification)
 		{
 			Record("MonoDataCollector64.dll", StageMonoCollector(disabledAutorun, autorun, MonoCollectorSha256));
