@@ -113,7 +113,10 @@ internal sealed partial class LiveSandboxSession
 			throw new InvalidOperationException("Live smoke tests require Cheat Engine 7.7 or later, x64.");
 		}
 
-		_profile = CheatEngineProfile.Installed(CheatEngineInstallation.Sha256(hostPath), facts.FileVersion!);
+		string hostSha256 = CheatEngineInstallation.Sha256(hostPath);
+		ReviewedCheatEngineHost reviewedHost = ReviewedCheatEngineHost.LoadForRun(repository, inputs.Scenario,
+			facts.FileVersion!, hostSha256, Environment.GetEnvironmentVariable);
+		_profile = CheatEngineProfile.Installed(hostSha256, facts.FileVersion!, reviewedHost);
 		_fingerprint = CheatEngineInstallation.Fingerprint(_source, _profile);
 		_runtimeHash = HashIfExists(Path.Combine(_source, "ce.runtimeconfig.json"));
 		Record("host", _profile);
@@ -154,8 +157,8 @@ internal sealed partial class LiveSandboxSession
 		}
 		Directory.CreateDirectory(InstanceDirectory);
 		PrepareDistribution(repository);
-		PrepareHostInstallation("A");
-		PrepareHostInstallation("B");
+		PrepareHostInstallation("A", reviewedHost);
+		PrepareHostInstallation("B", reviewedHost);
 		if (_options.SymbolSourcesQualification)
 		{
 			LiveSymbolSourceNetworkProbeStage probe = await LiveSymbolSourceNetworkProbe.StageAsync(repository,

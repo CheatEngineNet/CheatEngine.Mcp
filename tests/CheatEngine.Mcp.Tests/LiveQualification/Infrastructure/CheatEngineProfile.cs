@@ -18,17 +18,12 @@ internal sealed record CheatEngineProfile(
 	string HostMachine,
 	IReadOnlyDictionary<string, string> TargetSha256)
 {
-	/// <summary>Names the exact minimum and newest profiles when the installed executable matches their fingerprints.</summary>
-	internal static CheatEngineProfile Installed(string hostSha256, string hostFileVersion)
+	/// <summary>Names the exact reviewed profile when the installed executable matches its fingerprint.</summary>
+	internal static CheatEngineProfile Installed(string hostSha256, string hostFileVersion, ReviewedCheatEngineHost reviewed)
 	{
-		string profile = (hostFileVersion, hostSha256) switch
-		{
-			("7.7.0.10621", "9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D") =>
-				"ce-7.7.0.10621-x64-managed-hostfxr",
-			("7.7.3.10978", "396AFC3B9FC399B8CA317584EB4252E926CD337F8D49CFF0D19E0EF19FEAE9AA") =>
-				"ce-7.7.3.10978-x64-managed-hostfxr",
-			_ => "mcp-installed-host"
-		};
+		string profile = hostFileVersion == reviewed.HostFileVersion && hostSha256 == reviewed.HostSha256
+			? $"ce-{hostFileVersion}-x64-managed-hostfxr"
+			: "mcp-installed-host";
 		return new CheatEngineProfile(profile, "cheatengine-x86_64.exe", hostSha256, hostFileVersion, "Amd64",
 			new Dictionary<string, string>());
 	}

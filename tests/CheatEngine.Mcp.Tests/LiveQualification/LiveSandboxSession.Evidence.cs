@@ -144,9 +144,11 @@ internal sealed partial class LiveSandboxSession
 		}
 
 		OwnedHost host = _hosts[name];
+		string request = Path.Combine(_layout.RunDirectory, $"scan-request-{name}.txt");
 		string response = Path.Combine(_layout.RunDirectory, $"scan-response-{name}.txt");
 		File.Delete(response);
-		await File.WriteAllTextAsync(Path.Combine(_layout.RunDirectory, $"scan-request-{name}.txt"), action);
+		await File.WriteAllTextAsync(request + ".tmp", action);
+		File.Move(request + ".tmp", request);
 		await WaitUntilAsync(() => File.Exists(response), host.Process!, TimeSpan.FromSeconds(10));
 		string[] lines = await File.ReadAllLinesAsync(response);
 		return lines.Length != 8 || lines[0] != "ok"

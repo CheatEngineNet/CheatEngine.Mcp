@@ -11,16 +11,16 @@ public sealed class LiveQualificationOptInTests
 	private const string LocalData = "C:/Users/test/AppData/Local";
 
 	[Theory]
-	[InlineData("7.7.0.10621", "9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D",
-		"ce-7.7.0.10621-x64-managed-hostfxr")]
-	[InlineData("7.7.3.10978", "396AFC3B9FC399B8CA317584EB4252E926CD337F8D49CFF0D19E0EF19FEAE9AA",
-		"ce-7.7.3.10978-x64-managed-hostfxr")]
-	[InlineData("7.7.3.10978", "9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D",
-		"mcp-installed-host")]
+	[InlineData("8.0.0.1", true, "ce-8.0.0.1-x64-managed-hostfxr")]
+	[InlineData("8.0.0.1", false, "mcp-installed-host")]
+	[InlineData("7.7.0.10621", true, "mcp-installed-host")]
 	[SupportedOSPlatform("windows")]
-	public void InstalledHost_ProfileNameRequiresTheVersionAndHash(string version, string hash, string expectedProfile)
+	public void InstalledHost_ProfileNameRequiresTheReviewedVersionAndHash(string version, bool matchingHash,
+		string expectedProfile)
 	{
-		CheatEngineProfile profile = CheatEngineProfile.Installed(hash, version);
+		string hash = new(matchingHash ? 'A' : 'B', 64);
+		ReviewedCheatEngineHost reviewed = new("8.0.0.1", new string('A', 64), new Dictionary<string, string>());
+		CheatEngineProfile profile = CheatEngineProfile.Installed(hash, version, reviewed);
 
 		Assert.Equal(expectedProfile, profile.Profile);
 		Assert.Equal(version, profile.HostFileVersion);
