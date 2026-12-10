@@ -18,24 +18,18 @@ internal sealed record CheatEngineProfile(
 	string HostMachine,
 	IReadOnlyDictionary<string, string> TargetSha256)
 {
-	/// <summary>The x64 gtutorial target.</summary>
-	internal const string Target64 = "gtutorial-x86_64.exe";
-
-	/// <summary>The x86 gtutorial target.</summary>
-	internal const string Target32 = "gtutorial-i386.exe";
-
-	/// <summary>
-	///     Cheat Engine 7.7.0.10621 x64 with its two gtutorial targets, the profile the harness gate also pins
-	///     (<c>QualificationAuthorization.ExactCheatEngineSha256</c>).
-	/// </summary>
-	internal static CheatEngineProfile CheatEngine77
+	/// <summary>Names the exact minimum and newest profiles when the installed executable matches their fingerprints.</summary>
+	internal static CheatEngineProfile Installed(string hostSha256, string hostFileVersion)
 	{
-		get;
-	} = new("ce-7.7.0.10621-x64-managed-hostfxr", "cheatengine-x86_64.exe",
-		"9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D", "7.7.0.10621", "Amd64",
-		new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+		string profile = (hostFileVersion, hostSha256) switch
 		{
-			[Target64] = "2DABEFFD5DD45A3DA79697D6B8A3B7942A9EFF0EA78519A313ECB29AD5A865E3",
-			[Target32] = "9131B1CA916D6AC1FB67224A67CF0F578105D43AEEEBB03137E94D73CBE11BCA"
-		});
+			("7.7.0.10621", "9727076DA50924E4A097B49A02155E4B34759269C3017FF31375364B8826EB4D") =>
+				"ce-7.7.0.10621-x64-managed-hostfxr",
+			("7.7.3.10978", "396AFC3B9FC399B8CA317584EB4252E926CD337F8D49CFF0D19E0EF19FEAE9AA") =>
+				"ce-7.7.3.10978-x64-managed-hostfxr",
+			_ => "mcp-installed-host"
+		};
+		return new CheatEngineProfile(profile, "cheatengine-x86_64.exe", hostSha256, hostFileVersion, "Amd64",
+			new Dictionary<string, string>());
+	}
 }

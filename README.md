@@ -83,7 +83,8 @@ See [Build from source](#build-from-source) for the full development commands.
 
 ### 2. Prepare Cheat Engine's .NET host
 
-Use **Cheat Engine 7.7 x64**.
+Use **Cheat Engine 7.7 x64 or later**.
+Live qualification records the exact installed host. Its pinned endpoints are 7.7.0.10621 and 7.7.3.10978.
 The plugin runs inside Cheat Engine and requires the **x64 .NET 10, ASP.NET Core 10, and Windows Desktop 10 runtimes**.
 Check them with `dotnet --list-runtimes`; the output must include `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App`, and `Microsoft.WindowsDesktop.App` at version `10.0.x`.
 The gateway executable is self-contained and does not use Cheat Engine's runtime configuration.
