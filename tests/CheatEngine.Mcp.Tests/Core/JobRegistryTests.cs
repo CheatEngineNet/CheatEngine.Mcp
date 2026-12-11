@@ -479,9 +479,11 @@ public sealed class JobRegistryTests
 	{
 		StateTestHarness harness = new(withLedger: false);
 		using SemaphoreSlim gate = new(0);
+		TaskCompletionSource entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
 		ManagedJob<long> job = harness.Jobs.StartManaged<long>("probe", TimeSpan.FromSeconds(60), 8,
 			async (_, token) =>
 			{
+				entered.SetResult();
 				try
 				{
 					await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
@@ -491,6 +493,7 @@ public sealed class JobRegistryTests
 					await gate.WaitAsync(Wait, Token).ConfigureAwait(false);
 				}
 			});
+		await entered.Task.WaitAsync(Wait, Token);
 		Assert.Equal(TargetResourceState.Active, Assert.Single(harness.Resources.List()).State);
 
 		ReleaseAllResult pending = harness.Resources.ReleaseAll(Token);
