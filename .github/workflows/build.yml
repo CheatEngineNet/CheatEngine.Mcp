@@ -11,7 +11,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  windows:
+    name: Build, test and package
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -19,6 +20,7 @@ jobs:
         with:
           fetch-depth: 0
           submodules: recursive
+          persist-credentials: false
       - name: Setup .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
@@ -28,7 +30,20 @@ jobs:
       - name: Build Debug
         run: dotnet build CheatEngine.Mcp.slnx --no-restore
       - name: Test Debug
-        run: dotnet test --solution CheatEngine.Mcp.slnx --no-restore --no-build --filter-not-trait Category=LiveQualification --filter-not-trait Category=NativeLua --fail-skips on
+        run: dotnet test --solution CheatEngine.Mcp.slnx --no-restore --no-build --filter-not-trait Category=LiveQualification --filter-not-trait Category=NativeLua --fail-skips on --coverage --coverage-output-format cobertura --results-directory artifacts/coverage
+      - name: Normalize coverage paths
+        run: |
+          pwsh -NoProfile -File ./eng/Convert-SondaCoverage.ps1 -ResultsDirectory artifacts/coverage
+          if ($LASTEXITCODE -ne 0) {
+            throw "Coverage normalization failed with exit code $LASTEXITCODE."
+          }
+      - name: Upload coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: artifacts/coverage/*.cobertura.xml
+          retention-days: 7
+          if-no-files-found: error
       - name: Check formatting
         run: |
           dotnet format style CheatEngine.Mcp.slnx --no-restore --severity warn --verify-no-changes
@@ -61,3 +76,27 @@ jobs:
           name: CheatEngine.Mcp-release-assets
           path: artifacts/releases/**
           if-no-files-found: error
+
+  sonda:
+    name: Sonda
+    needs: windows
+    uses: ./.github/workflows/sonda.yml
+
+  build:
+    # Preserve the required check name while covering both the Windows build and analysis.
+    if: always()
+    needs: [windows, sonda]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check results
+        shell: bash
+        env:
+          WINDOWS_RESULT: ${{ needs.windows.result }}
+          SONDA_RESULT: ${{ needs.sonda.result }}
+        run: |
+          if [[ "$WINDOWS_RESULT" != success || "$SONDA_RESULT" != success ]]; then
+            echo "::error::Windows build: $WINDOWS_RESULT; Sonda: $SONDA_RESULT"
+            exit 1
+          fi

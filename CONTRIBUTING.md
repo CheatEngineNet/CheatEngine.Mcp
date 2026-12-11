@@ -278,9 +278,19 @@ The [test project README](tests/CheatEngine.Mcp.Tests/README.md) describes the l
 - Keep one topic per pull request, and keep formatting-only changes separate from behavior changes.
 - Write commit subjects in the imperative, in sentence case, for example `Fix debugger captures and guard unsafe VEH reattachment`.
 - Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md): the gates you ran, whether goldens changed and why, and which documents and knowledge files you updated.
-- The required `build` check (`.github/workflows/build.yml`) runs the V+ commands on every pull request to `main`.
-- SonarQube must also pass on pull requests where Actions secrets are available. Dependabot changes are analyzed after merging on `main`.
+- The required `build` check (`.github/workflows/build.yml`) requires the Windows V+ job and the Sonda quality gate to pass.
 - AI coding agents never commit, push or publish without the maintainer's explicit authorization.
+
+### Static analysis with Sonda
+
+[Sonda](https://github.com/lvaoliveira/sonda) scans the repository on a Linux runner and imports Cobertura coverage from the Debug test run.
+The job summary shows the new-code gate, and the `sonda-report` artifact contains the full JSON report, including analyzer warnings.
+[`sonda.toml`](sonda.toml) defines the scan scope and thresholds.
+Pull requests use the base commit's policy once it contains the configuration.
+Tests stay in the scan, while coverage measures product source and generators.
+
+For a local survey, install the version pinned in [the workflow](.github/workflows/sonda.yml) using the [Sonda release instructions](https://github.com/lvaoliveira/sonda/blob/v0.4.1/docs/install.md) and run `sonda scan . --new-code none --no-gate`.
+For upgrades, update the version and Linux asset SHA-256 together and verify the upstream GitHub build attestation.
 
 ## Documentation
 

@@ -1,0 +1,128 @@
+name: Sonda
+
+on:
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SONDA_VERSION: '0.4.1'
+      SONDA_SHA256: d5d0978f22c14492a5d180fa1c10c623c9af44fece80d33782fb587a6a27c2bd
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/sonda-coverage
+
+      - name: Install verified Sonda
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset="sonda-$SONDA_VERSION-x86_64-linux"
+          binary="$RUNNER_TEMP/sonda"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/lvaoliveira/sonda/releases/download/v$SONDA_VERSION/$asset" \
+            --output "$binary"
+          printf '%s  %s\n' "$SONDA_SHA256" "$binary" | sha256sum --check
+          gh attestation verify "$binary" --repo lvaoliveira/sonda \
+            --source-ref "refs/tags/v$SONDA_VERSION"
+          chmod +x "$binary"
+
+      - name: Prepare the comparison
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # Sonda 0.4.1 compares checkout bytes with Git blobs. Match the blobs' LF
+          # endings in a fresh worktree so CRLF does not mark every line new.
+          attributes="$(git rev-parse --git-path info/attributes)"
+          mkdir -p "$(dirname "$attributes")"
+          printf '* text=auto eol=lf\n' > "$attributes"
+          git worktree add --detach "$RUNNER_TEMP/sonda-source" HEAD
+
+          base=HEAD
+          if [[ -n "$PR_BASE_SHA" ]]; then
+            base="$PR_BASE_SHA"
+          elif [[ -n "$PUSH_BEFORE_SHA" && "$PUSH_BEFORE_SHA" != 0000000000000000000000000000000000000000 ]]; then
+            base="$PUSH_BEFORE_SHA"
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            base="refs/remotes/origin/$DEFAULT_BRANCH"
+          fi
+          base_commit="$(git rev-parse --verify "$base^{commit}")"
+          printf 'SONDA_BASE=%s\n' "$base_commit" >> "$GITHUB_ENV"
+
+          config="$RUNNER_TEMP/sonda.toml"
+          if [[ -n "$PR_BASE_SHA" ]]; then
+            if git cat-file -e "$PR_BASE_SHA:sonda.toml" 2>/dev/null; then
+              git show "$PR_BASE_SHA:sonda.toml" > "$config"
+            else
+              # First adoption, before the base branch has a policy.
+              cp sonda.toml "$config"
+            fi
+          else
+            cp sonda.toml "$config"
+          fi
+
+      - name: Scan and enforce the quality gate
+        id: scan
+        shell: bash
+        run: |
+          shopt -s nullglob
+          reports=("$RUNNER_TEMP"/sonda-coverage/*.cobertura.xml)
+          if (( ${#reports[@]} == 0 )); then
+            echo '::error::No Cobertura reports were downloaded.'
+            exit 1
+          fi
+
+          coverage=()
+          for report in "${reports[@]}"; do
+            coverage+=(--coverage "$report")
+          done
+
+          report="$RUNNER_TEMP/sonda.json"
+          scan_status=0
+          "$RUNNER_TEMP/sonda" scan "$RUNNER_TEMP/sonda-source" --config "$RUNNER_TEMP/sonda.toml" \
+            --new-code "$SONDA_BASE" --no-baseline --sandbox require "${coverage[@]}" --format json --output "$report" \
+            || scan_status=$?
+          if [[ ! -s "$report" ]]; then
+            echo '::error::Sonda did not produce a report.'
+            exit 1
+          fi
+          {
+            echo '### Sonda quality gate'
+            echo
+            echo '| Metric | Actual | Limit | Result |'
+            echo '| --- | ---: | --- | --- |'
+            jq -r '.gate.conditions[] | "| \(.metric) | \(.actual // "n/a") | \(.op) \(.threshold) | \(.status) |"' "$report"
+            jq -r '"\nOverall line coverage: \(.measures.coverage // "n/a")%"' "$report"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if ! jq -e '.measures.coverage | type == "number"' "$report" > /dev/null; then
+            echo '::error::Sonda could not match the coverage reports to the scanned source.'
+            exit 1
+          fi
+          exit "$scan_status"
+
+      - name: Upload Sonda report
+        if: ${{ !cancelled() && steps.scan.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonda-report
+          path: ${{ runner.temp }}/sonda.json
+          retention-days: 7
+          if-no-files-found: warn
