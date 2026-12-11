@@ -1,5 +1,7 @@
 # CheatEngine.Mcp plugin
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/getting-started/)**
+
 This distribution contains one Cheat Engine plugin DLL, `CheatEngine.Mcp.dll`, and a separate gateway executable.
 The plugin embeds its managed dependencies and native Lua bridge using Costura/Fody; no SDK or Core DLLs, plugin
 dependency manifest, or plugin runtime configuration file need to be installed beside it.

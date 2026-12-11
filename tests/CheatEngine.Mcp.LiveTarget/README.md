@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.LiveTarget
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/)**
+
 `CheatEngine.Mcp.LiveTarget` is the disposable x64 or explicitly selected x86 process used by live qualification.
 It gives the qualification harness a known process, a known writable address, target-owned pointer-chain allocations, and a bounded lifetime, so native checks never need to attach to an unrelated application.
 

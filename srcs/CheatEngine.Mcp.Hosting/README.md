@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.Hosting
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/architecture/)**
+
 CheatEngine.Mcp.Hosting provides the transport and multi-instance routing layer for CheatEngine.Mcp.
 It hosts one authenticated loopback MCP backend inside each enabled Cheat Engine plugin activation and supplies the stdio gateway services that route client requests to the selected activation.
 

@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.Gateway
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/getting-started/)**
+
 CheatEngine.Mcp.Gateway is the Windows x64 Native AOT executable that exposes Cheat Engine MCP over standard input and output.
 An MCP client starts this executable once, and the gateway discovers enabled local Cheat Engine plugin instances and routes each operation to the instance selected by instanceId.
 

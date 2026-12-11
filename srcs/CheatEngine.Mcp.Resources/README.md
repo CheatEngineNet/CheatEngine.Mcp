@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.Resources
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/reference/)**
+
 `CheatEngine.Mcp.Resources` owns the MCP resources exposed by CheatEngine.Mcp.
 It packages the Markdown knowledge base used by clients and prompts, and it defines read-only resource views of a connected Cheat Engine instance.
 

@@ -1,5 +1,7 @@
 # Live Mono target fixture
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/)**
+
 This x64 .NET Framework-compatible fixture is intentionally narrow: it publishes one pinned, sequential primitive-instance probe for controlled Mono tool qualification. It is built only by `eng/Build-LiveMonoTarget.ps1` with the installed Framework64 `csc.exe`; it embeds no runtime or package dependency.
 
 The private runtime is the approved extracted official Mono `6.12.0.206` x64 distribution at `artifacts/fixtures/mono-6.12.0.206-x64/extracted/runtime`. Native `mono.exe --version` was separately observed as amd64/sgen. The shipped `mscorlib.dll` IL and `object.h` agree that `GCHandle.ToIntPtr` exposes the legacy signed 32-bit handle field as native-int bits and that `mono_gchandle_get_target(uint32_t)` returns `MonoObject*` with C calling convention. The target preserves the lower 32 bits with `unchecked((uint)GCHandle.ToIntPtr(handle).ToInt64())`.

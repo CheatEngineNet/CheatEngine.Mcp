@@ -1,5 +1,7 @@
 # CheatEngine.Mcp
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/)**
+
 CheatEngine.Mcp is a Windows integration that connects MCP-compatible AI clients to **Cheat Engine 7.7 x64**.
 It provides structured tools for inspecting processes, analyzing memory and code, and managing Cheat Engine workflows.
 A plugin runs inside Cheat Engine; one standalone stdio gateway connects your client to one or more explicitly selected instances.

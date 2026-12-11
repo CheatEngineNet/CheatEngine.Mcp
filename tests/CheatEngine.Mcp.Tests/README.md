@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.Tests
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/)**
+
 `CheatEngine.Mcp.Tests` is the repository's integration and contract test project.
 It verifies the Core, Tools, Resources, Prompts, Hosting, Plugin, and Gateway projects as one published MCP system.
 
