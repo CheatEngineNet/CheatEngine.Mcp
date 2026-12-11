@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.Plugin
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/architecture/)**
+
 `CheatEngine.Mcp.Plugin` is the Cheat Engine-facing composition root for the
 CheatEngine.Mcp server. Cheat Engine loads this project as a managed plugin;
 each enabled plugin activation creates one authenticated loopback MCP backend

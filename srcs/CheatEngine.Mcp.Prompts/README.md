@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.Prompts
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/reference/)**
+
 `CheatEngine.Mcp.Prompts` turns the repository's guided workflows into MCP prompts and supplies the server instructions returned during initialization.
 It keeps prompt behavior, argument validation, capability guidance, and linked documentation consistent across the plugin backend and the gateway.
 

@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.Core
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/architecture/)**
+
 CheatEngine.Mcp.Core is the shared kernel for the CheatEngine.Mcp product.
 It defines the MCP composition model, contract rules, execution boundary, target lifetime model, jobs, fixed Lua support, file policy, value codecs, and runtime identity used by the plugin and the gateway.
 

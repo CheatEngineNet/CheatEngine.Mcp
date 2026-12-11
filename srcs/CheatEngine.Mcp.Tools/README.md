@@ -1,5 +1,7 @@
 # CheatEngine.Mcp.Tools
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/reference/)**
+
 `CheatEngine.Mcp.Tools` defines the Cheat Engine tool surface of the MCP
 server. It contains the public MCP tool containers, their domain models,
 source-generated JSON contexts, fixed Lua scripts, and the one composition

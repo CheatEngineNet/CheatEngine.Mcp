@@ -1,5 +1,7 @@
 # .NET Framework live target fixture
 
+**[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/)**
+
 This fixed, disposable target is used only by the separately admitted compiler-injection qualification scenario. It is not part of the normal .NET target project and it is never built or launched by portable tests.
 
 Build either architecture with the fixed script from the repository root:
