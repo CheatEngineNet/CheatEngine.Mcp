@@ -1,0 +1,35 @@
+[scan]
+# Ignore build output, pinned dependencies, and fixtures that emulate an external host.
+exclude = [
+  "artifacts/**",
+  "externals/**",
+  "**/bin/**",
+  "**/obj/**",
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/build/**",
+  "**/vendor/**",
+  "**/*.min.js",
+  "tests/CheatEngine.Mcp.LiveTarget/**",
+]
+
+# Advisory data is supplied by the existing dependency checks. Gate Sonda's own source metrics here.
+[[gate.conditions]]
+metric = "new_bugs"
+op = "gt"
+threshold = 0
+
+[[gate.conditions]]
+metric = "new_vulnerabilities"
+op = "gt"
+threshold = 0
+
+[[gate.conditions]]
+metric = "new_coverage"
+op = "lt"
+threshold = 80
+
+[[gate.conditions]]
+metric = "new_duplicated_lines_density"
+op = "gt"
+threshold = 3
