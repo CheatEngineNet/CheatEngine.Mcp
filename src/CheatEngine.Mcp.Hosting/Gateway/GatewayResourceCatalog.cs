@@ -1,15 +1,10 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text.Json.Serialization.Metadata;
 
 using CheatEngine.Mcp.Core.Contract;
 
-#if NET10_0
-using ModelContextProtocol; // GetTypeInfo<T> is built into System.Text.Json starting with .NET 11.
-#endif
 using ModelContextProtocol.Protocol;
 
 namespace CheatEngine.Mcp.Hosting.Gateway;
@@ -23,8 +18,6 @@ internal sealed class GatewayResourceCatalog(GatewayPrimitiveCatalog primitives)
 {
 	/// <summary>The annotation priority of <c>cheatengine://instances</c>, above the live resources' 0.3.</summary>
 	internal const float InstancesPriority = 0.6f;
-
-	private static readonly JsonSerializerOptions ProtocolJson = CreateProtocolJson();
 
 	private readonly Lazy<Routing> _routing = new(() => new Routing(primitives.Catalog.InstanceResources));
 
@@ -74,8 +67,7 @@ internal sealed class GatewayResourceCatalog(GatewayPrimitiveCatalog primitives)
 	{
 		ArgumentNullException.ThrowIfNull(backend);
 		ArgumentNullException.ThrowIfNull(instance);
-		JsonTypeInfo<Resource> typeInfo = ProtocolJson.GetTypeInfo<Resource>();
-		Resource routed = JsonSerializer.SerializeToElement(backend, typeInfo).Deserialize(typeInfo)!;
+		Resource routed = GatewayCatalogJson.Clone(backend);
 		routed.Uri = McpResourceUris.ToGateway(backend.Uri, instance.InstanceId);
 		routed.Title = string.Create(CultureInfo.InvariantCulture,
 			$"{backend.Title ?? backend.Name} (CE '{instance.Name}', pid {instance.ProcessId})");
@@ -107,16 +99,14 @@ internal sealed class GatewayResourceCatalog(GatewayPrimitiveCatalog primitives)
 	/// <returns>The gateway template.</returns>
 	internal static ResourceTemplate ToGateway(ResourceTemplate backend)
 	{
-		JsonTypeInfo<ResourceTemplate> typeInfo = ProtocolJson.GetTypeInfo<ResourceTemplate>();
-		ResourceTemplate routed = JsonSerializer.SerializeToElement(backend, typeInfo).Deserialize(typeInfo)!;
-		routed.UriTemplate =
-			McpResourceUris.ToGateway(backend.UriTemplate, "{" + McpResourceUris.InstanceIdVariable + "}");
+		ResourceTemplate routed = GatewayCatalogJson.Clone(backend);
+		routed.UriTemplate = RoutedTemplateUri(backend);
 		return routed;
 	}
 
-	private static JsonSerializerOptions CreateProtocolJson()
+	private static string RoutedTemplateUri(ResourceTemplate backend)
 	{
-		return CheatEngineMcpJson.CreateOptions(new CheatEngineMcpPrimitiveOptions());
+		return McpResourceUris.ToGateway(backend.UriTemplate, "{" + McpResourceUris.InstanceIdVariable + "}");
 	}
 
 	private sealed class Routing(IReadOnlyList<McpCatalogResource> resources)
@@ -144,8 +134,6 @@ internal sealed class GatewayResourceCatalog(GatewayPrimitiveCatalog primitives)
 		internal FrozenDictionary<string, McpCatalogResource> ByTemplate
 		{
 			get;
-		} = resources.ToFrozenDictionary(
-			static resource => McpResourceUris.ToGateway(resource.Template.UriTemplate,
-				"{" + McpResourceUris.InstanceIdVariable + "}"), StringComparer.Ordinal);
+		} = resources.ToFrozenDictionary(static resource => RoutedTemplateUri(resource.Template), StringComparer.Ordinal);
 	}
 }

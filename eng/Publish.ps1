@@ -5,17 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-function Get-GitCommit([string] $directory) {
-    $commit = @(git -C $directory rev-parse HEAD)
-    if ($LASTEXITCODE -ne 0 -or $commit.Count -ne 1 -or $commit[0] -notmatch '^[0-9a-f]{40}$') {
-        throw "Could not determine the Git commit for $directory."
-    }
-    return $commit[0]
-}
-
-function Get-Sha256([string] $path) {
-    return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToUpperInvariant()
-}
+. (Join-Path $PSScriptRoot 'Distribution.ps1')
 
 function Get-SourceSnapshot([string] $root) {
     $status = @(git -C $root status --porcelain --ignore-submodules=none)
@@ -138,8 +128,7 @@ try {
         ForEach-Object { Remove-Contained $_.FullName $distRoot | Out-Null }
     # Remove only known obsolete layouts. Operator guidance is served through MCP resources and prompts.
     foreach ($stale in @('CheatEngine.Mcp', 'skills', 'licenses')) { Remove-Contained (Join-Path $dist $stale) $distRoot | Out-Null }
-    $expected = @('CheatEngine.Mcp.dll', 'CheatEngine.Mcp.Gateway.exe', 'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md')
-    $unexpected = @(Get-ChildItem -LiteralPath $dist -Force | Where-Object { $_.Name -cnotin $expected -or $_.PSIsContainer -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
+    $unexpected = @(Get-ChildItem -LiteralPath $dist -Force | Where-Object { $_.Name -cnotin $distributionFiles -or $_.PSIsContainer -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
     if ($unexpected.Count -ne 0) { throw "Unexpected files in distribution folder $dist. Move them before publishing." }
 
     # Use standard framework-dependent dotnet publish. Costura embeds copy-local managed dependencies and the SDK's
@@ -149,10 +138,9 @@ try {
     $publishRoot = [IO.Path]::GetFullPath((Join-Path $repoRoot 'artifacts/publish')) + [IO.Path]::DirectorySeparatorChar
     $pluginOutput = Remove-Contained (Join-Path $repoRoot "artifacts/publish/CheatEngine.Mcp.Plugin/$variant") $publishRoot
     if ($Sdk10) { Set-Location (Join-Path $PSScriptRoot 'dotnet10') }
-    dotnet publish "$repoRoot/srcs/CheatEngine.Mcp.Plugin" -c $Configuration -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true -o $pluginOutput "-bl:$repoRoot/artifacts/log/publish-plugin-{}.binlog"
+    dotnet publish "$repoRoot/src/CheatEngine.Mcp.Plugin" -c $Configuration -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true -o $pluginOutput "-bl:$repoRoot/artifacts/log/publish-plugin-{}.binlog"
     if ($LASTEXITCODE -ne 0) { throw 'Bundled plugin publish failed.' }
     Copy-Item -LiteralPath (Join-Path $pluginOutput 'CheatEngine.Mcp.dll') -Destination (Join-Path $dist 'CheatEngine.Mcp.dll') -Force
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'srcs/CheatEngine.Mcp.Plugin/Distribution/README.md') -Destination (Join-Path $dist 'README.md') -Force
     # Probe the exact installed DLL from a fresh process, with no adjacent dependency or runtime configuration files.
     # The runtimeconfig below belongs to the probe host and remains a build output, never a distributed sidecar.
     dotnet build "$repoRoot/tests/CheatEngine.Mcp.LiveTarget" -c $Configuration -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true "-bl:$repoRoot/artifacts/log/publish-probe-{}.binlog"
@@ -165,13 +153,15 @@ try {
     dotnet exec --runtimeconfig (Join-Path $pluginOutput 'CheatEngine.Mcp.runtimeconfig.json') $probe --probe-plugin (Join-Path $dist 'CheatEngine.Mcp.dll') $goldenDirectory
     if ($LASTEXITCODE -ne 0) { throw 'The published single-DLL plugin failed the isolated load probe.' }
 
-    dotnet publish "$repoRoot/srcs/CheatEngine.Mcp.Gateway" -c $Configuration -p:PublishProfile=Standalone -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true "-bl:$repoRoot/artifacts/log/publish-gateway-{}.binlog"
+    dotnet publish "$repoRoot/src/CheatEngine.Mcp.Gateway" -c $Configuration -p:PublishProfile=Standalone -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true "-bl:$repoRoot/artifacts/log/publish-gateway-{}.binlog"
     if ($LASTEXITCODE -ne 0) { throw 'Native AOT gateway publish failed.' }
     $gateway = Join-Path $dist 'CheatEngine.Mcp.Gateway.exe'
     Copy-Item -LiteralPath (Join-Path $repoRoot "artifacts/publish/CheatEngine.Mcp.Gateway/$variant-nativeaot/CheatEngine.Mcp.Gateway.exe") -Destination $gateway -Force
     Invoke-GatewayNativeAotSmoke $gateway
     # The native gateway has no managed runtime beside it and shares the packages' notices with the plugin.
-    Copy-Item -LiteralPath (Join-Path $repoRoot 'LICENSE'), (Join-Path $repoRoot 'THIRD-PARTY-NOTICES.md') -Destination $dist -Force
+    foreach ($name in $distributionSources.Keys) {
+        Copy-Item -LiteralPath (Join-Path $repoRoot $distributionSources[$name]) -Destination (Join-Path $dist $name) -Force
+    }
 
     # THIRD-PARTY-NOTICES.md reproduces the redistributed license texts. The release packager also verifies the
     # embedded dependency inventory without executing the plugin, then checks every ZIP entry and its checksum.
@@ -179,10 +169,10 @@ try {
     foreach ($heading in @('## MIT License', '## Apache License 2.0')) {
         if (-not $noticesText.Contains($heading)) { throw "THIRD-PARTY-NOTICES.md lacks the '$heading' section." }
     }
-    $missing = @($expected | Where-Object { -not (Test-Path -LiteralPath (Join-Path $dist $_) -PathType Leaf) })
+    $missing = @($distributionFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $dist $_) -PathType Leaf) })
     if ($missing.Count -ne 0) { throw "Incomplete distribution in ${dist}; missing: $($missing -join ', ')" }
     $files = @(Get-ChildItem -LiteralPath $dist -Force)
-    if ($files.Count -ne $expected.Count) { throw 'The distribution must contain exactly the single plugin DLL, gateway, instructions and notices.' }
+    if ($files.Count -ne $distributionFiles.Count) { throw 'The distribution must contain exactly the single plugin DLL, gateway, instructions and notices.' }
     $sourceAfterBuild = Get-SourceSnapshot $repoRoot
     $releaseEligible = -not $Sdk10 -and $sourceBeforeBuild.clean -and $sourceAfterBuild.clean -and
         $sourceBeforeBuild.sourceCommit -ceq $sourceAfterBuild.sourceCommit -and
@@ -197,12 +187,11 @@ try {
             beforeBuild = $sourceBeforeBuild
             afterBuild = $sourceAfterBuild
         }
-        sourceFiles = @(
-            [ordered]@{ distributionPath = 'README.md'; sourcePath = 'srcs/CheatEngine.Mcp.Plugin/Distribution/README.md'; sha256 = Get-Sha256 (Join-Path $repoRoot 'srcs/CheatEngine.Mcp.Plugin/Distribution/README.md') }
-            [ordered]@{ distributionPath = 'LICENSE'; sourcePath = 'LICENSE'; sha256 = Get-Sha256 (Join-Path $repoRoot 'LICENSE') }
-            [ordered]@{ distributionPath = 'THIRD-PARTY-NOTICES.md'; sourcePath = 'THIRD-PARTY-NOTICES.md'; sha256 = Get-Sha256 (Join-Path $repoRoot 'THIRD-PARTY-NOTICES.md') }
-        )
-        files = @($expected | Sort-Object | ForEach-Object {
+        sourceFiles = @(foreach ($name in $distributionSources.Keys) {
+            $source = $distributionSources[$name]
+            [ordered]@{ distributionPath = $name; sourcePath = $source; sha256 = Get-Sha256 (Join-Path $repoRoot $source) }
+        })
+        files = @($distributionFiles | Sort-Object | ForEach-Object {
             [ordered]@{ path = $_; sha256 = Get-Sha256 (Join-Path $dist $_) }
         })
     }

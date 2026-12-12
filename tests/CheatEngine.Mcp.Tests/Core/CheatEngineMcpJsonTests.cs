@@ -51,14 +51,24 @@ public sealed class CheatEngineMcpJsonTests
 	{
 		JsonSerializerOptions options = CheatEngineMcpJson.CreateOptions(Manifest);
 
-		Assert.True(options.TryGetTypeInfo(typeof(ToolErrorEnvelope), out _));
-		Assert.True(options.TryGetTypeInfo(typeof(ContractProbeResult), out _));
-		Assert.True(options.TryGetTypeInfo(typeof(CallToolResult), out _));
-		Assert.True(options.TryGetTypeInfo(typeof(ChatOptions), out _));
-		Assert.True(options.TryGetTypeInfo(typeof(Tool), out _));
-		Assert.True(options.TryGetTypeInfo(typeof(Prompt), out _));
-		Assert.True(options.TryGetTypeInfo(typeof(Resource), out _));
-		Assert.True(options.TryGetTypeInfo(typeof(ResourceTemplate), out _));
+		AssertMetadata<ToolErrorEnvelope>(options);
+		AssertMetadata<ContractProbeResult>(options);
+		AssertMetadata<CallToolResult>(options);
+		AssertMetadata<ChatOptions>(options);
+		AssertMetadata<Tool>(options);
+		AssertMetadata<Prompt>(options);
+		AssertMetadata<Resource>(options);
+		AssertMetadata<ResourceTemplate>(options);
+	}
+
+	private static void AssertMetadata<T>(JsonSerializerOptions options)
+	{
+#if NET11_0_OR_GREATER
+		Assert.True(options.TryGetTypeInfo<T>(out JsonTypeInfo<T>? metadata));
+#else
+		Assert.True(options.TryGetTypeInfo(typeof(T), out JsonTypeInfo? metadata));
+#endif
+		Assert.Same(options.GetTypeInfo<T>(), metadata);
 	}
 
 	[Fact]

@@ -318,8 +318,7 @@ public sealed class McpConfigurationTests
 
 		public void CopyExampleSettings()
 		{
-			File.Copy(Path.Combine(RepositoryPaths.Root, "srcs", "CheatEngine.Mcp.Plugin", "appsettings.json"),
-				Path.Combine(PluginDirectory, "appsettings.json"));
+			RepositoryPaths.CopyExampleSettings(PluginDirectory);
 		}
 
 		public void WritePluginSettings(string json)

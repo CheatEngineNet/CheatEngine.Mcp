@@ -23,7 +23,7 @@ public sealed class ArchitectureTests
 
 	private static readonly Assembly[] Product = [Core, Tools, Resources, Prompts, Hosting, Gateway, Plugin];
 
-	private static readonly string[] ProjectRoots = ["srcs", "libs", "tests"];
+	private static readonly string[] ProjectRoots = ["src", "tests"];
 
 	/// <summary>
 	///     Each product assembly's allowed layers; a package entry also admits its assemblies, such as
@@ -123,15 +123,15 @@ public sealed class ArchitectureTests
 	[Fact]
 	public void PluginStatus_SdkUiException_IsCalledOnlyByThePluginIndicator()
 	{
-		string[] callers = SourceFiles("srcs", "libs")
+		string[] callers = SourceFiles("src")
 			.Where(static file => File.ReadAllText(file).Contains("ShowPluginStatus(", StringComparison.Ordinal))
 			.Select(Relative)
 			.Order(StringComparer.Ordinal)
 			.ToArray();
 		Assert.Equal(
 			[
-				"srcs/CheatEngine.Mcp.Plugin/Lua/PluginLuaToolRuntime.cs",
-				"srcs/CheatEngine.Mcp.Plugin/McpStatusIndicator.cs"
+				"src/CheatEngine.Mcp.Plugin/Lua/PluginLuaToolRuntime.cs",
+				"src/CheatEngine.Mcp.Plugin/McpStatusIndicator.cs"
 			],
 			callers);
 	}
@@ -144,7 +144,7 @@ public sealed class ArchitectureTests
 	[InlineData("ActivatorUtilities")]
 	public void Composition_Sources_RegisterPrimitivesOnlyThroughTheBuilders(string forbidden)
 	{
-		Assert.Empty(SourceFiles("srcs", "libs")
+		Assert.Empty(SourceFiles("src")
 			.Where(file => File.ReadAllText(file).Contains(forbidden, StringComparison.Ordinal))
 			.Select(Relative));
 	}
@@ -162,7 +162,7 @@ public sealed class ArchitectureTests
 	{
 		string self = Path.Combine(RepositoryPaths.Root, "tests", "CheatEngine.Mcp.Tests", "Architecture",
 			"ArchitectureTests.cs");
-		IEnumerable<string> files = SourceFiles("srcs", "libs", "tests", "eng", ".github")
+		IEnumerable<string> files = SourceFiles("src", "tests", "eng", ".github")
 			.Concat(Directory.EnumerateFiles(RepositoryPaths.Root, "*.*", SearchOption.TopDirectoryOnly))
 			.Where(file => !string.Equals(file, self, StringComparison.OrdinalIgnoreCase)
 						   && Path.GetExtension(file) is ".cs" or ".csproj" or ".props" or ".targets" or ".ps1"

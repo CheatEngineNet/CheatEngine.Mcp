@@ -5,9 +5,6 @@ using System.Text.Json.Serialization.Metadata;
 
 using CheatEngine.Mcp.Core.Contract;
 
-#if NET10_0
-using ModelContextProtocol; // GetTypeInfo<T> is built into System.Text.Json starting with .NET 11.
-#endif
 using ModelContextProtocol.Protocol;
 
 namespace CheatEngine.Mcp.Hosting.Gateway;
@@ -23,8 +20,6 @@ internal sealed class GatewayToolCatalog(GatewayPrimitiveCatalog primitives)
 
 	/// <summary>The routing argument's description, repeated in every routed tool, so it stays short.</summary>
 	internal const string InstanceIdDescription = $"Instance id from {CheatEngineToolNames.InstanceList}.";
-
-	private static readonly JsonSerializerOptions ProtocolJson = CreateProtocolJson();
 
 	private readonly Lazy<Listing> _listing = new(() => new Listing(Create(primitives.Catalog)));
 
@@ -65,7 +60,7 @@ internal sealed class GatewayToolCatalog(GatewayPrimitiveCatalog primitives)
 	/// <returns>The routed tool.</returns>
 	internal static Tool AddRoutingArgument(Tool tool)
 	{
-		JsonTypeInfo<Tool> typeInfo = ProtocolJson.GetTypeInfo<Tool>();
+		JsonTypeInfo<Tool> typeInfo = GatewayCatalogJson.ToolMetadata;
 		JsonObject node = JsonSerializer.SerializeToNode(tool, typeInfo)!.AsObject();
 		JsonObject schema = node["inputSchema"] as JsonObject ?? new JsonObject { ["type"] = "object" };
 		JsonObject properties = new()
@@ -105,11 +100,6 @@ internal sealed class GatewayToolCatalog(GatewayPrimitiveCatalog primitives)
 		}
 
 		return node.Deserialize(typeInfo)!;
-	}
-
-	private static JsonSerializerOptions CreateProtocolJson()
-	{
-		return CheatEngineMcpJson.CreateOptions(new CheatEngineMcpPrimitiveOptions());
 	}
 
 	private sealed class Listing(IReadOnlyList<Tool> tools)

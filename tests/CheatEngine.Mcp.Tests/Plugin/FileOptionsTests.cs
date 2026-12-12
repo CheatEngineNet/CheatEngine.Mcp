@@ -26,8 +26,7 @@ public sealed class FileOptionsTests : IDisposable
 	public void ReadFileOptions_ExampleDefaults_RefuseEveryWrite()
 	{
 		string plugin = _scratch.CreateFolder("plugin");
-		File.Copy(Path.Combine(RepositoryPaths.Root, "srcs", "CheatEngine.Mcp.Plugin", "appsettings.json"),
-			Path.Combine(plugin, "appsettings.json"));
+		RepositoryPaths.CopyExampleSettings(plugin);
 		using ConfigurationManager configuration = Layer(plugin, null);
 
 		McpFileOptions options = McpPluginServiceCollectionExtensions.ReadFileOptions(configuration);
@@ -41,8 +40,7 @@ public sealed class FileOptionsTests : IDisposable
 	public void ReadFileOptions_UserRoots_AreBoundOverTheExampleEmptyList()
 	{
 		string plugin = _scratch.CreateFolder("plugin");
-		File.Copy(Path.Combine(RepositoryPaths.Root, "srcs", "CheatEngine.Mcp.Plugin", "appsettings.json"),
-			Path.Combine(plugin, "appsettings.json"));
+		RepositoryPaths.CopyExampleSettings(plugin);
 		using ConfigurationManager configuration = Layer(plugin,
 			"""{"Mcp":{"Files":{"AllowedRoots":["C:\\Dumps","D:/Saved/"]}}}""");
 

@@ -26,6 +26,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'Distribution.ps1')
 
 function Invoke-GitHub([string[]] $Arguments) {
     $result = & gh @Arguments
@@ -62,42 +63,6 @@ function Test-Archive([string] $Path) {
     finally { $archive.Dispose() }
 }
 
-function New-ReleaseFileSnapshot([string] $Path) {
-    $stream = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
-    try {
-        $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)).ToLowerInvariant()
-        $stream.Position = 0
-        return [pscustomobject]@{ Path = $Path; Name = [IO.Path]::GetFileName($Path); Length = $stream.Length; Hash = $hash; Stream = $stream }
-    }
-    catch { $stream.Dispose(); throw }
-}
-
-function Assert-ReleaseFileSnapshot($Snapshot) {
-    if ($Snapshot.Stream.Length -ne $Snapshot.Length) { throw "Release input changed after it was frozen: $($Snapshot.Name)" }
-    $Snapshot.Stream.Position = 0
-    $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($Snapshot.Stream)).ToLowerInvariant()
-    $Snapshot.Stream.Position = 0
-    if ($hash -cne $Snapshot.Hash) { throw "Release input changed after it was frozen: $($Snapshot.Name)" }
-}
-
-function Assert-ChecksumSnapshot($ZipSnapshot, $ChecksumsSnapshot) {
-    Assert-ReleaseFileSnapshot $ZipSnapshot
-    Assert-ReleaseFileSnapshot $ChecksumsSnapshot
-    $reader = [IO.StreamReader]::new($ChecksumsSnapshot.Stream, [Text.UTF8Encoding]::new($false), $true, 1024, $true)
-    try { $text = $reader.ReadToEnd() }
-    finally { $reader.Dispose(); $ChecksumsSnapshot.Stream.Position = 0 }
-    if ($text -cne "$($ZipSnapshot.Hash)  $($ZipSnapshot.Name)`n") {
-        throw 'SHA256SUMS.txt does not match the frozen ZIP input.'
-    }
-}
-
-function Assert-UploadedAsset($Asset, $Snapshot) {
-    Assert-ReleaseFileSnapshot $Snapshot
-    $hash = 'sha256:' + $Snapshot.Hash
-    if ($Asset.state -ne 'uploaded' -or $Asset.size -ne $Snapshot.Length -or
-        $Asset.digest -ne $hash) { throw "GitHub asset does not match the frozen local file: $($Snapshot.Name)" }
-}
-
 function Assert-CosturaResourceInventory([string] $Path) {
     $stream = [IO.File]::OpenRead($Path)
     try {
@@ -128,22 +93,10 @@ function Assert-CosturaResourceInventory([string] $Path) {
     finally { $stream.Dispose() }
 }
 
-function Get-GitCommit([string] $Directory) {
-    $commit = @(git -C $Directory rev-parse HEAD)
-    if ($LASTEXITCODE -ne 0 -or $commit.Count -ne 1 -or $commit[0] -notmatch '^[0-9a-f]{40}$') {
-        throw "Could not determine the Git commit for $Directory."
-    }
-    return $commit[0]
-}
-
 function Assert-CleanSourceTree {
     $status = @(git status --porcelain --ignore-submodules=none)
     if ($LASTEXITCODE -ne 0) { throw 'git status failed; cannot confirm a clean checkout.' }
     if ($status.Count) { throw 'A GitHub release requires a clean checkout and clean recorded submodules.' }
-}
-
-function Get-Sha256([string] $Path) {
-    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToUpperInvariant()
 }
 
 function Assert-DistributionManifest([string] $Path, [string] $ExpectedSha256, [string] $ExpectedSourceCommit,
@@ -177,17 +130,12 @@ function Assert-DistributionManifest([string] $Path, [string] $ExpectedSha256, [
         $eligibility.afterBuild.dependencies.cheatEngineSdk -cne $dependencies.cheatEngineSdk) {
         throw 'The distribution provenance manifest was not built from one clean, stable source and dependency snapshot.'
     }
-    $expectedSourceFiles = @{
-        'README.md' = 'srcs/CheatEngine.Mcp.Plugin/Distribution/README.md'
-        'LICENSE' = 'LICENSE'
-        'THIRD-PARTY-NOTICES.md' = 'THIRD-PARTY-NOTICES.md'
-    }
     $sourceFiles = @($manifest.sourceFiles)
-    if ($sourceFiles.Count -ne $expectedSourceFiles.Count) { throw 'The distribution provenance manifest has an incomplete source-file inventory.' }
-    foreach ($distributionPath in $expectedSourceFiles.Keys) {
+    if ($sourceFiles.Count -ne $distributionSources.Count) { throw 'The distribution provenance manifest has an incomplete source-file inventory.' }
+    foreach ($distributionPath in $distributionSources.Keys) {
         $entry = @($sourceFiles | Where-Object { $_.distributionPath -ceq $distributionPath })
-        if ($entry.Count -ne 1 -or $entry[0].sourcePath -cne $expectedSourceFiles[$distributionPath] -or
-            $entry[0].sha256 -cne (Get-Sha256 (Join-Path $repoRoot $expectedSourceFiles[$distributionPath])) -or
+        if ($entry.Count -ne 1 -or $entry[0].sourcePath -cne $distributionSources[$distributionPath] -or
+            $entry[0].sha256 -cne (Get-Sha256 (Join-Path $repoRoot $distributionSources[$distributionPath])) -or
             $entry[0].sha256 -cne $DistributionInventory[$distributionPath].Hash) {
             throw "The distribution provenance manifest does not bind $distributionPath to the checked-out source."
         }
@@ -237,10 +185,10 @@ try {
     $dist = (Resolve-Path -LiteralPath $DistributionPath).Path
     $dll = Join-Path $dist 'CheatEngine.Mcp.dll'
     $gateway = Join-Path $dist 'CheatEngine.Mcp.Gateway.exe'
-    $expectedRoot = @('CheatEngine.Mcp.dll', 'CheatEngine.Mcp.Gateway.exe', 'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md')
-    $unexpected = @(Get-ChildItem -LiteralPath $dist -Force | Where-Object { $_.PSIsContainer -or $_.Name -cnotin $expectedRoot })
+    $unexpected = @(Get-ChildItem -LiteralPath $dist -Force | Where-Object { $_.PSIsContainer -or $_.Name -cnotin $distributionFiles })
     if ($unexpected.Count) { throw "Unexpected distribution entries: $($unexpected.Name -join ', ')" }
-    foreach ($path in @($dll, $gateway, (Join-Path $dist 'README.md'), (Join-Path $dist 'LICENSE'), (Join-Path $dist 'THIRD-PARTY-NOTICES.md'))) {
+    foreach ($name in $distributionFiles) {
+        $path = Join-Path $dist $name
         if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "Incomplete distribution: $path" }
     }
     $identity = [Diagnostics.FileVersionInfo]::GetVersionInfo($dll).ProductVersion

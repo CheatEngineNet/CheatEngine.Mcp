@@ -487,7 +487,7 @@ public sealed partial class KnowledgeLintTests
 	{
 		string root = RepositoryPaths.Root;
 		IEnumerable<string> files = KnowledgeProjects
-			.SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, "srcs", project), "*.*",
+			.SelectMany(project => Directory.EnumerateFiles(Path.Combine(root, "src", project), "*.*",
 				SearchOption.AllDirectories))
 			.Where(static path => Path.GetExtension(path) is ".cs" or ".md" &&
 								  !path.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}",

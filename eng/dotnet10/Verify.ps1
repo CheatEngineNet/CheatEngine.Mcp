@@ -9,7 +9,7 @@ if (-not $IsWindows) { throw 'Windows x64 is required for Native AOT qualificati
 Push-Location $PSScriptRoot
 try {
     $solution = '../../CheatEngine.Mcp.slnx'
-    $gateway = '../../srcs/CheatEngine.Mcp.Gateway'
+    $gateway = '../../src/CheatEngine.Mcp.Gateway'
     $expected = (Get-Content global.json -Raw | ConvertFrom-Json).sdk.version
     if ((dotnet --version) -ne $expected) { throw "Install SDK $expected to run this check." }
 
