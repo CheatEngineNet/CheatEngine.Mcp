@@ -5,7 +5,8 @@
 `CheatEngine.Mcp.Tests` is the repository's integration and contract test project.
 It verifies the Core, Tools, Resources, Prompts, Hosting, Plugin, and Gateway projects as one published MCP system.
 
-The test runner targets the same .NET major as the managed plugin, either 10 or 11. It uses xUnit v3 on Microsoft.Testing.Platform and inherits its configuration from [`eng/Tests.props`](../../eng/Tests.props).
+The test runner targets the same .NET major as the managed plugin, either 10 or 11.
+It uses xUnit v3 on Microsoft.Testing.Platform and inherits its configuration from [`eng/Tests.props`](../../eng/Tests.props).
 It references the product projects directly and builds [CheatEngine.Mcp.LiveTarget](../CheatEngine.Mcp.LiveTarget/README.md) without referencing that executable's assembly.
 
 ## Run the tests
