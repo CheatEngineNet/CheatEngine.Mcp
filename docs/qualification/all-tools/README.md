@@ -12,10 +12,10 @@ and Lua adapter tests do not establish native tool success.
 ### Latest recorded 2.0 candidate - 2026-10-27
 
 Source `69e1a43b5e0afcc5a013b6312044f428c1931afb`, Client `bc60c2dfc906b22bb0d2185ca3775142377d03b2`
-and SDK `c8173a7ef45e4e37482a229cb88802f0ee15684e` have a later [per-tool report](../../../artifacts/release-repair-20261027/qualification-final/tool-results.json)
+and SDK `c8173a7ef45e4e37482a229cb88802f0ee15684e` have a later per-tool report (`artifacts/release-repair-20261027/qualification-final/tool-results.json`)
 with **200 verified**, **zero failed-session observations** and **seven unverified** tools.
 Its SHA-256 is `55104203D086E0F25338234FB996D39E2E1461FC0CCD387C161918820BD17012`.
-The [final evidence review](../../../artifacts/release-repair-20261027/final-evidence-review.md) records 19 passing native sessions,
+The final evidence review (`artifacts/release-repair-20261027/final-evidence-review.md`) records 19 passing native sessions,
 restored user state, unchanged installed CE files and no cleanup failures on that exact candidate.
 It includes repeated plugin re-enable, active-resource cleanup and compiler reload evidence.
 Portable Debug and Release each passed 6,019 tests, and NativeLua passed 825.
@@ -46,7 +46,7 @@ checksum and source/dependency manifests were verified locally.
 | Gateway | `89E5DC88C40D184D9D7A5AEF9888149DD4267FB9F7897A4AED27C845BA0E2EBB` |
 | Resumed per-tool report | `61CA7D5E47450D1A7DFB4584C2CA262657A9E62B9EC9EEB9F71CC3C2BF03A102` |
 
-The checkpoint's resumed [per-tool report](../../../artifacts/final-release-20261027/qualification-resume-native-closeout/tool-results.json)
+The checkpoint's resumed per-tool report (`artifacts/final-release-20261027/qualification-resume-native-closeout/tool-results.json`)
 records **154 verified**, **15 observed only in failed sessions**, and **38 not verified** across 20 ordinary
 sessions. Every session restored user state and left installed CE files unchanged. The failed scanner session
 lacks graceful menu-disable evidence, which remains a cleanup failure. State workflows passed with the
@@ -61,14 +61,14 @@ after the earlier stop instruction and explicitly kept WFP activation pending.
 
 An isolated provider diagnostic subsequently completed with 2,344 records, no overflow and no negative top.
 It restored user state and installed files, but uses diagnostic binaries and is excluded from qualification.
-The [capture manifest](../../../artifacts/final-release-20261027/provider-capture/manifest.json) records its
+The capture manifest (`artifacts/final-release-20261027/provider-capture/manifest.json`) records its
 source patches and input hashes. Its unscoped epoch/generation labels have a documented provenance
 limitation. This healthy capture neither explains nor fixes the earlier failures.
 
 This checkpoint is not final release qualification: `nativeQualificationComplete=false`, and the named Astra
 final review remains open. Later documentation or source commits do not inherit this checkpoint's identities
-or receipts. The [resumed readiness record](../../../artifacts/final-release-20261027/readiness-resumed-20261027.json) and
-[format diagnostics](../../../artifacts/final-release-20261027/format-final-diagnostic.json) retain local evidence.
+or receipts. The resumed readiness record (`artifacts/final-release-20261027/readiness-resumed-20261027.json`) and
+format diagnostics (`artifacts/final-release-20261027/format-final-diagnostic.json`) retain local evidence.
 
 ### Historical bundle 06
 
@@ -82,7 +82,7 @@ The earlier catalog-wide native report is **current-27 (2026-10-21): 200 verifie
 | Gateway SHA-256 | `1FEEFE4975AE558C78932B63C93BAE7A97EB6DBA571C76402B87B63B0406467A` |
 | Report SHA-256 | `E5A8293487BCCF155C28DBB72311FC86832A9F00FD54901F22B0123AD50C2BCE` |
 
-The local [report](../../../artifacts/all-tools-goal/all-tools-current-27/tool-results.json)
+The local report (`artifacts/all-tools-goal/all-tools-current-27/tool-results.json`)
 contains the per-tool classifications. The seven open tools are `symbol_enable_sources`
 and the six DBK/DBVM-dependent operations listed in [the current checklist](../../../TODO.md).
 Later source changes and the separately qualified active-lifecycle scenario do not inherit

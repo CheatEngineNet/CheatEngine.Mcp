@@ -8,7 +8,7 @@
     <NoWarn>$(NoWarn);CECLIENT5001;CECLIENT5002;CECLIENT5003;CECLIENT5004</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../libs/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
+    <ProjectReference Include="../CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
   </ItemGroup>
   <ItemGroup>
     <Using Include="CheatEngine.Mcp.Core.Composition"/>

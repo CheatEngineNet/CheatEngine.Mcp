@@ -18,7 +18,7 @@ public sealed class RuntimeNoticeTests
 	{
 		string root = RepositoryPaths.Root;
 		string lockFile = target == "net11.0"
-			? Path.Combine(root, "srcs", "CheatEngine.Mcp.Gateway", "packages.aot.lock.json")
+			? Path.Combine(root, "src", "CheatEngine.Mcp.Gateway", "packages.aot.lock.json")
 			: Path.Combine(root, "eng", "locks", "net10", "CheatEngine.Mcp.Gateway.aot.lock.json");
 		using JsonDocument aotLock = JsonDocument.Parse(File.ReadAllText(lockFile));
 		string version = aotLock.RootElement.GetProperty("dependencies").GetProperty(target)

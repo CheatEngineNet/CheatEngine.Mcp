@@ -19,7 +19,7 @@
   </Target>
   <Import Project="$(CeMcpSdkSourceRoot)/src/CheatEngine.SDK/build/CheatEngine.SDK.targets"
           Condition="'$(McpPluginProject)' == 'true'"/>
-  <Import Project="$(CeMcpClientSourceRoot)/libs/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.targets"
+  <Import Project="$(CeMcpClientHosting)/buildTransitive/CheatEngine.Client.Hosting.targets"
           Condition="'$(McpPluginProject)' == 'true'"/>
   <!--
     CEMCP001: the plugin must never ship an app-local copy of an assembly that the shared frameworks
@@ -96,7 +96,7 @@
   </Target>
 
   <!--
-    CEMCP005: every product project (libs/, srcs/) keeps IsAotCompatible, so an AOT-, trim- or single-file-unsafe API is
+    CEMCP005: every product project (src/) keeps IsAotCompatible, so an AOT-, trim- or single-file-unsafe API is
     a build error. Only a project with a FrameworkReference to Microsoft.AspNetCore.App may turn off
     VerifyReferenceAotCompatibility or VerifyReferenceTrimCompatibility: the ASP.NET Core shared-framework assemblies
     carry no IsAotCompatible/IsTrimmable metadata (IL3058, IL2125) although ASP.NET Core supports Native AOT. The

@@ -90,6 +90,6 @@ Qualify a row only from its exact success and cleanup receipts in a passing sess
 bytes. Disabled-gate refusals, unavailable DBVM and portable Lua doubles remain separate evidence. A
 machine reboot or restored registry alone does not prove that kernel/hypervisor state was restored.
 
-This plan follows the current contracts in `srcs/CheatEngine.Mcp.Tools/Kernel/KernelTools.cs` and
+This plan follows the current contracts in `src/CheatEngine.Mcp.Tools/Kernel/KernelTools.cs` and
 `KernelScripts.cs`. Exact host prerequisites and a demonstrated page/watch recovery mechanism remain
 open prerequisites for the later attended test.

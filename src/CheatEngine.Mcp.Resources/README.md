@@ -5,7 +5,7 @@
 `CheatEngine.Mcp.Resources` owns the MCP resources exposed by CheatEngine.Mcp.
 It packages the Markdown knowledge base used by clients and prompts, and it defines read-only resource views of a connected Cheat Engine instance.
 
-The project is a .NET 11 class library that references [CheatEngine.Mcp.Core](../../libs/CheatEngine.Mcp.Core/README.md) and [CheatEngine.Mcp.Tools](../CheatEngine.Mcp.Tools/README.md).
+The project is a .NET 11 class library that references [CheatEngine.Mcp.Core](../CheatEngine.Mcp.Core/README.md) and [CheatEngine.Mcp.Tools](../CheatEngine.Mcp.Tools/README.md).
 It contains no host or UI composition code.
 
 ## Composition

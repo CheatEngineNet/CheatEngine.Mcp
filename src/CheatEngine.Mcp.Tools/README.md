@@ -134,7 +134,7 @@ setting.
 ## Public contract requirements
 
 The v2 tool names live in Core's
-[`CheatEngineToolNames`](../../libs/CheatEngine.Mcp.Core/Contract/CheatEngineToolNames.cs).
+[`CheatEngineToolNames`](../CheatEngine.Mcp.Core/Contract/CheatEngineToolNames.cs).
 Names, schemas, output shapes, titles, descriptions, dispatch metadata, and
 feature annotations are public MCP contract. The primitive validator and the
 contract snapshots treat an unintended change as a regression.
@@ -161,7 +161,7 @@ parameter, result field, or a clearly named new tool when evolution is needed.
 ## Dependency boundary
 
 The project directly references only
-[`CheatEngine.Mcp.Core`](../../libs/CheatEngine.Mcp.Core/README.md). It must not
+[`CheatEngine.Mcp.Core`](../CheatEngine.Mcp.Core/README.md). It must not
 reference Hosting, Plugin, logging providers, configuration sources, or the raw
 SDK bridge. This keeps the gateway catalog host-independent and prevents tool
 code from creating a second Cheat Engine activation or HTTP server.
@@ -197,7 +197,7 @@ schemas, backend and gateway parity, and checked-in golden MCP snapshots.
 Build the project after a locked restore:
 
 ```powershell
-dotnet build srcs/CheatEngine.Mcp.Tools/CheatEngine.Mcp.Tools.csproj --no-restore
+dotnet build src/CheatEngine.Mcp.Tools/CheatEngine.Mcp.Tools.csproj --no-restore
 ```
 
 Run the portable tool-focused tests with:

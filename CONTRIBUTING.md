@@ -10,7 +10,7 @@ Each project's `README.md` states its role and dependencies, the [test project R
 
 ## Ground rules
 
-- Keep to responsible use: features, examples and tests target software you own or are authorized to modify, and the project does not accept work whose purpose is to bypass anti-cheat, DRM or license checks; see [SECURITY.md](SECURITY.md) and the [safety document](srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/safety.md).
+- Keep to responsible use: features, examples and tests target software you own or are authorized to modify, and the project does not accept work whose purpose is to bypass anti-cheat, DRM or license checks; see [SECURITY.md](SECURITY.md) and the [safety document](src/CheatEngine.Mcp.Resources/Knowledge/Documents/safety.md).
 - Cheat Engine is reached through the `CheatEngine.Client` source submodule. The plugin project alone references SDK runtime projects directly and imports its generators and native bridge. Keep both submodules pinned to reviewed commits from their upstream `main` branches; do not add Client or SDK NuGet references.
 - Never expose a bearer token: not in code, tests, logs, screenshots, issues or pull requests. The same goes for discovery records under `%LOCALAPPDATA%\CheatEngine.Mcp\instances`, personal paths and e-mail addresses.
 - Preserve licenses, notices and provenance headers, and unrelated work you find in the tree: never reset, discard or reformat it wholesale.
@@ -24,12 +24,23 @@ Each project's `README.md` states its role and dependencies, the [test project R
 - Prefer typed `CheatEngine.Client` operations.
   A capability that Client lacks may use a fixed, bounded Lua body through the Client dispatch boundary; never interpolate caller data into Lua source.
 - Public inputs and outputs use source-generated JSON metadata and must stay compatible with reflection-disabled JSON and the Native AOT analysis of the gateway.
-- [`CheatEngineToolNames`](libs/CheatEngine.Mcp.Core/Contract/CheatEngineToolNames.cs) is the reviewed v2 name inventory: adding, renaming or removing a name is a reviewed contract change, and there are no aliases or restored historic names.
+- [`CheatEngineToolNames`](src/CheatEngine.Mcp.Core/Contract/CheatEngineToolNames.cs) is the reviewed v2 name inventory: adding, renaming or removing a name is a reviewed contract change, and there are no aliases or restored historic names.
 - A new tool lives in its domain builder with its JSON context, contract annotations, capability gate, bounded result, error and host-effect semantics, and resource or job ownership.
 - Long work is a bounded job that can be polled and stopped; target-owned resources are tracked and released before a process switch.
 - A live resource projects exactly one read-only, closed-world, ungated and `short` tool result, named by `[McpSourceTool]`, and follows the gateway's instance routing.
   Only a path variable of a live template may be completed, with `[McpCompletion]`, and its container must implement `IMcpCompletionSource`; the startup validator refuses any other use.
 - Memory writes, records, patches, Lua, Auto Assembler, injection, process creation, file writes, debugger actions, DBK and DBVM affect the host: report partial or unknown effects honestly and provide a cleanup path.
+
+### Source layout and release files
+
+All seven product projects live under `src/`.
+Keep the source dependency paths in [SourceDependencies.props](eng/SourceDependencies.props).
+It selects `src/` or the previous `libs/` layout independently for each pinned checkout.
+When updating a dependency, use a merged revision and verify both SDK builds before changing the recorded commit.
+
+[Distribution.ps1](eng/Distribution.ps1) defines the packaged files and their provenance checks for both publishing and ZIP creation.
+Review the independent expected file list in [ReleaseScriptTests](tests/CheatEngine.Mcp.Tests/Contract/ReleaseScriptTests.cs) when the distribution changes.
+The [setup guide](docs/setup.md) describes the user-facing installation and runtime requirements.
 
 ## Prerequisites
 
@@ -271,7 +282,7 @@ dotnet test --solution CheatEngine.Mcp.slnx --no-restore --no-build --filter-not
 ```
 
 - Review every line of `git diff tests/CheatEngine.Mcp.Tests/Contract/Golden` and explain the change in the pull request.
-- A tool, resource, prompt or configuration change also updates the knowledge base in [`srcs/CheatEngine.Mcp.Resources/Knowledge`](srcs/CheatEngine.Mcp.Resources/Knowledge), the documents in `Documents/` and the workflow bodies in `Workflows/`: `Documents/tool-map.md` (checked by `ToolMapDocumentTests`), the workflow index in `Documents/workflows.md`, and every affected document or workflow body.
+- A tool, resource, prompt or configuration change also updates the knowledge base in [`src/CheatEngine.Mcp.Resources/Knowledge`](src/CheatEngine.Mcp.Resources/Knowledge), the documents in `Documents/` and the workflow bodies in `Workflows/`: `Documents/tool-map.md` (checked by `ToolMapDocumentTests`), the workflow index in `Documents/workflows.md`, and every affected document or workflow body.
   `KnowledgeResourceTests` checks the embedded set, the links and the size budgets.
   `KnowledgeLintTests` checks that the text cites only served tools, parameters, values and resources, that the workflow index lists every prompt with its documents, that each workflow body keeps its sections, links and gates in step with its prompt and fits the prompt budget, and that the sources, READMEs and knowledge text of the Resources and Prompts projects write no count of prompts, workflows or documents.
   `WorkflowPromptTests` checks the prompts themselves: names, titles, arguments, completion and rendering.
@@ -313,7 +324,7 @@ For upgrades, update the version and Linux asset SHA-256 together and verify the
 - One fact has one home: link to it instead of repeating it.
 - Markdown files are UTF-8 without a byte order mark, ASCII, with CRLF line endings, one sentence per line, and relative links.
 - Mark adopted designs that the code does not implement yet as "(v2, in progress)", and remove the mark when the code lands.
-- The knowledge base in `srcs/CheatEngine.Mcp.Resources/Knowledge` is what agents read over MCP; its linking rules are in the [Resources README](srcs/CheatEngine.Mcp.Resources/README.md).
+- The knowledge base in `src/CheatEngine.Mcp.Resources/Knowledge` is what agents read over MCP; its linking rules are in the [Resources README](src/CheatEngine.Mcp.Resources/README.md).
 
 ## License
 

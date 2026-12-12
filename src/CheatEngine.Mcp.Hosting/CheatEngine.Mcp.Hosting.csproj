@@ -11,7 +11,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App"/>
     <PackageReference Include="ModelContextProtocol.AspNetCore"/>
-    <ProjectReference Include="../../libs/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
+    <ProjectReference Include="../CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
   </ItemGroup>
   <ItemGroup>
     <Using Include="CheatEngine.Mcp.Core.Composition"/>

@@ -126,7 +126,8 @@ public sealed class SpeedhackTools
 
 		try
 		{
-			if (speed == 1)
+			// Exactly 1 requests a reset. Even the nearest other multiplier needs a restore action.
+			if (speed.Equals(1d))
 			{
 				LuaSpeedhackState normal = _dispatch.ExecuteLua(CheatEngineToolNames.SpeedhackSetSpeed,
 					SpeedhackScripts.SetNormal, SpeedhackLuaJsonContext.Default.LuaSpeedhackState, cancellationToken);

@@ -13,21 +13,21 @@
     <File Path="THIRD-PARTY-NOTICES.md"/>
   </Folder>
   <Folder Name="/eng/">
+    <File Path="eng/Distribution.ps1"/>
     <File Path="eng/Publish.ps1"/>
+    <File Path="eng/Release.ps1"/>
     <File Path="eng/SourceDependencies.props"/>
     <File Path="eng/SourcePlugin.props"/>
     <File Path="eng/Tests.props"/>
   </Folder>
-  <Folder Name="/libs/">
-    <Project Path="libs/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
-  </Folder>
-  <Folder Name="/srcs/">
-    <Project Path="srcs/CheatEngine.Mcp.Gateway/CheatEngine.Mcp.Gateway.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Hosting/CheatEngine.Mcp.Hosting.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Plugin/CheatEngine.Mcp.Plugin.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Prompts/CheatEngine.Mcp.Prompts.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Resources/CheatEngine.Mcp.Resources.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Tools/CheatEngine.Mcp.Tools.csproj"/>
+  <Folder Name="/src/">
+    <Project Path="src/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Gateway/CheatEngine.Mcp.Gateway.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Hosting/CheatEngine.Mcp.Hosting.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Plugin/CheatEngine.Mcp.Plugin.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Prompts/CheatEngine.Mcp.Prompts.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Resources/CheatEngine.Mcp.Resources.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Tools/CheatEngine.Mcp.Tools.csproj"/>
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CheatEngine.Mcp.LiveTarget/CheatEngine.Mcp.LiveTarget.csproj"/>

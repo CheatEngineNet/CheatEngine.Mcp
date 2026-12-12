@@ -66,7 +66,7 @@ public sealed partial class KnowledgeResourceTests
 		"cheatengine://instance/threads"
 	];
 
-	internal static string KnowledgeFolder => Path.Combine(RepositoryPaths.Root, "srcs", "CheatEngine.Mcp.Resources",
+	internal static string KnowledgeFolder => Path.Combine(RepositoryPaths.Root, "src", "CheatEngine.Mcp.Resources",
 		"Knowledge");
 
 	private static string DocumentsFolder => Path.Combine(KnowledgeFolder, McpKnowledgeText.DocumentsFolder);

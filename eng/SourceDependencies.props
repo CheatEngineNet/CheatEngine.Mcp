@@ -4,5 +4,11 @@
     <CeMcpClientSourceRoot>$(RepoRoot)externals/CheatEngine.Client</CeMcpClientSourceRoot>
     <CeMcpSdkSourceRoot>$(RepoRoot)externals/CheatEngine.SDK</CeMcpSdkSourceRoot>
     <CheatEngineSdkSourceRoot>$(CeMcpSdkSourceRoot)</CheatEngineSdkSourceRoot>
+    <!-- Each dependency can move independently. Select one runtime tree per checkout so a
+         partially updated project cannot mix an old import with a new project reference. -->
+    <CeMcpSdkProjects>$(CeMcpSdkSourceRoot)/src</CeMcpSdkProjects>
+    <CeMcpSdkProjects Condition="!Exists('$(CeMcpSdkProjects)/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj')">$(CeMcpSdkSourceRoot)/libs</CeMcpSdkProjects>
+    <CeMcpClientHosting>$(CeMcpClientSourceRoot)/src/CheatEngine.Client.Hosting</CeMcpClientHosting>
+    <CeMcpClientHosting Condition="!Exists('$(CeMcpClientHosting)/CheatEngine.Client.Hosting.csproj')">$(CeMcpClientSourceRoot)/libs/CheatEngine.Client.Hosting</CeMcpClientHosting>
   </PropertyGroup>
 </Project>

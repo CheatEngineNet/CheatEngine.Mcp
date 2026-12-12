@@ -32,7 +32,7 @@ The gates are defined in the Gates section of CONTRIBUTING.md. Tick what you ran
 ## Documentation
 
 - [ ] `README.md`, `CONTRIBUTING.md`, `SECURITY.md` or a project `README.md` is updated when behavior that users or contributors see changed
-- [ ] The knowledge base under `srcs/CheatEngine.Mcp.Resources/Knowledge` is updated when tools, resources, prompts or configuration changed: `Documents/tool-map.md`, the workflow index in `Documents/workflows.md`, and every affected document or workflow body
+- [ ] The knowledge base under `src/CheatEngine.Mcp.Resources/Knowledge` is updated when tools, resources, prompts or configuration changed: `Documents/tool-map.md`, the workflow index in `Documents/workflows.md`, and every affected document or workflow body
 - [ ] `THIRD-PARTY-NOTICES.md` (the package row and its license text) is updated when a shipped package changed
 - [ ] Nothing to update
 
