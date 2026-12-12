@@ -359,7 +359,7 @@ public sealed class GatewayResourceListChangedTests
 
 		internal static async Task<GatewayProcess> StartAsync(string protocolVersion)
 		{
-			string executable = Path.Combine(AppContext.BaseDirectory, "CheatEngine.Mcp.Gateway.exe");
+			string executable = RepositoryPaths.GatewayExecutable;
 			Assert.True(File.Exists(executable), $"The gateway executable is missing: {executable}");
 			string directory = Path.Combine(Path.GetTempPath(), $"CheatEngine.Mcp.Tests-{Guid.NewGuid():N}");
 			string instances = Path.Combine(directory, "instances");

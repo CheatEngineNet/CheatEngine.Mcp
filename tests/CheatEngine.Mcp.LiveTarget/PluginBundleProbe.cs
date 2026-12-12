@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Loader;
+using System.Runtime.Versioning;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -139,6 +140,12 @@ internal static class PluginBundleProbe
 	private static LoadedPlugin LoadPlugin(PluginLoadContext context, string pluginPath)
 	{
 		Assembly plugin = context.LoadFromAssemblyPath(pluginPath);
+		string? target = plugin.GetCustomAttribute<TargetFrameworkAttribute>()?.FrameworkName;
+		if (target != $".NETCoreApp,Version=v{Environment.Version.Major}.0")
+		{
+			throw new InvalidOperationException($"The plugin targets '{target}' but the probe runs .NET {Environment.Version}.");
+		}
+
 		RuntimeHelpers.RunModuleConstructor(plugin.ManifestModule.ModuleHandle);
 		VerifyPluginLocation(plugin, pluginPath);
 		string[] embeddedAssemblies = CosturaAssemblyNames(plugin).ToArray();

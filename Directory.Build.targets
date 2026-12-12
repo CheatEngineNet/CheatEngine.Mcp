@@ -1,4 +1,5 @@
 <Project>
+  <Import Project="$(MSBuildThisFileDirectory)eng/dotnet11/locks.targets" Condition="'$(NETCoreSdkVersion)' == '11.0.100'"/>
   <!-- ASP.NET Core shared-framework references lack AOT/trim metadata. Keep the exception explicit and guarded below. -->
   <PropertyGroup Condition="'$(CeMcpUseAspNetCoreReferenceCompatibilityException)' == 'true'">
     <VerifyReferenceAotCompatibility>false</VerifyReferenceAotCompatibility>

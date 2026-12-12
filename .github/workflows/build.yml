@@ -77,15 +77,36 @@ jobs:
           path: artifacts/releases/**
           if-no-files-found: error
 
+  sdk11:
+    name: .NET 11 build, portable tests and Native AOT
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Install .NET 10 runtime and build SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Install .NET 11 build SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: eng/dotnet11/global.json
+      - name: Verify the SDK 11 distribution
+        run: ./eng/dotnet11/Verify.ps1
+
   sonda:
     name: Sonda
     needs: windows
     uses: ./.github/workflows/sonda.yml
 
   build:
-    # Preserve the required check name while covering both the Windows build and analysis.
+    # Preserve the required check name while covering both SDKs and analysis.
     if: always()
-    needs: [windows, sonda]
+    needs: [windows, sdk11, sonda]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -94,9 +115,10 @@ jobs:
         shell: bash
         env:
           WINDOWS_RESULT: ${{ needs.windows.result }}
+          SDK11_RESULT: ${{ needs.sdk11.result }}
           SONDA_RESULT: ${{ needs.sonda.result }}
         run: |
-          if [[ "$WINDOWS_RESULT" != success || "$SONDA_RESULT" != success ]]; then
-            echo "::error::Windows build: $WINDOWS_RESULT; Sonda: $SONDA_RESULT"
+          if [[ "$WINDOWS_RESULT" != success || "$SDK11_RESULT" != success || "$SONDA_RESULT" != success ]]; then
+            echo "::error::Windows build: $WINDOWS_RESULT; SDK 11: $SDK11_RESULT; Sonda: $SONDA_RESULT"
             exit 1
           fi

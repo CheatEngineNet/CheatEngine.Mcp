@@ -108,7 +108,6 @@ public sealed class GatewayToolCatalogTests
 
 	private static JsonObject Serialize(Tool tool)
 	{
-		return JsonSerializer.SerializeToNode(tool, McpJsonUtilities.DefaultOptions.GetTypeInfo(typeof(Tool)))!
-			.AsObject();
+		return JsonSerializer.SerializeToNode(tool, McpJsonUtilities.DefaultOptions)!.AsObject();
 	}
 }

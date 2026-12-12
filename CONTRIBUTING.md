@@ -37,10 +37,11 @@ Each project's `README.md` states its role and dependencies, the [test project R
 |---|---|
 | Windows x64 | The plugin, the native Lua bridge and the live target are x64-only. |
 | .NET SDK 10.0.405, exactly | [`global.json`](global.json) pins it with `rollForward: disable` and `allowPrerelease: false`; `dotnet --version` in the repository root must print `10.0.405`. |
+| .NET SDK 11.0.100, exactly | [`eng/dotnet11/global.json`](eng/dotnet11/global.json) selects the Windows build with a `net11.0` plugin, probe and test runner. |
 | PowerShell 7 (`pwsh`) | Runs [`eng/Publish.ps1`](eng/Publish.ps1). |
 | Visual Studio or the Visual Studio Build Tools with the C++ desktop workload and the Windows SDK | Required to publish the Windows x64 Native AOT gateway with the MSVC linker. |
 | A Lua 5.3 x64 DLL, such as Cheat Engine's `lua53-64.dll` | Only for the NativeLua tests. |
-| Cheat Engine 7.7.0.10621 x64 with the .NET 10 runtimes it needs | Only for live qualification; see [Prepare Cheat Engine's .NET host](README.md#2-prepare-cheat-engines-net-host). |
+| Cheat Engine 7.7.0.10621 or 7.7.3.10978 x64 with the runtimes for the chosen plugin | Only for live qualification. See [Prepare Cheat Engine's .NET host](README.md#2-prepare-cheat-engines-net-host). |
 
 `global.json` also selects Microsoft.Testing.Platform as the test runner, so `dotnet test` takes the `--solution`, `--project` and `--filter-*` options shown below.
 
@@ -116,6 +117,21 @@ Remove-Item Env:CHEATENGINE_MCP_LUA53_PATH
 ```
 
 Run them whenever you change a fixed Lua script, the Lua runtime, the job kernel or the status indicator.
+
+### SDK 11 compatibility
+
+Run `pwsh -NoProfile -File eng/dotnet11/Verify.ps1` after initializing the submodules.
+The script selects SDK 11 from its own directory, including for the child MSBuild tests.
+It restores the solution and the standalone profile in locked mode, runs the portable suite in both configurations,
+and publishes the Release bundle with the same cold-load and gateway startup probes as the release build.
+SDK 11 distributions are marked ineligible for release upload. Live host checks are separate.
+For an approved SDK 11 smoke test, run `pwsh -File eng/Test-InstalledCheatEngine.ps1 -DistributionDirectory artifacts/dist/sdk11`
+immediately after verification. Both private installations use the runner's runtime major.
+
+The two SDKs share intermediate build paths. Run them sequentially and repeat the locked restore when changing SDK.
+SDK 11.0.100 selects 10.0.15 linker and Native AOT tools for `net10.0`. SDK 10.0.405 selects 10.0.16.
+[`locks.targets`](eng/dotnet11/locks.targets) and the [Client source settings](externals/CheatEngine.Source.props)
+select [separate locks](eng/locks/net11). The SDK submodule supplies its own locks. The gateway has a distinct standalone lock.
 
 ### Live qualification
 
@@ -217,7 +233,7 @@ Unrecognized output files or release assets stop the operation for review.
 
 - Package versions are managed centrally in [`Directory.Packages.props`](Directory.Packages.props), with transitive pinning; a `PackageReference` never carries a `Version`.
 - Every project commits its `packages.lock.json`, and CI restores with `--locked-mode`, so a lock file that does not match the project graph fails the build.
-- To change a version, edit `Directory.Packages.props`, run `dotnet restore CheatEngine.Mcp.slnx --force-evaluate`, and commit every lock file that changed, including those of projects that only reference the changed project.
+- To change a version, edit `Directory.Packages.props`, run `pwsh -File eng/Update-NuGetLocks.ps1` and then `pwsh -File eng/dotnet11/Verify.ps1 -RefreshLocks`. Review and commit both sets of generated locks, including those of downstream projects.
 - [`nuget.config`](nuget.config) clears every source except nuget.org.
 - Never add a direct `PackageReference` to a package that the .NET or ASP.NET Core shared framework already provides; use a `FrameworkReference`. The CEMCP001 guard fails the build when the plugin would ship such a copy.
 - The `Microsoft.Extensions.*` and `Microsoft.DiaSymReader` pins follow the Client package and the runtime of the pinned SDK; change them together with the SDK.

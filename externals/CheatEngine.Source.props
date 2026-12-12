@@ -4,5 +4,6 @@
   <PropertyGroup>
     <CheatEngineSdkSourceRoot>$(MSBuildThisFileDirectory)CheatEngine.SDK</CheatEngineSdkSourceRoot>
     <CheatEngineSourceLockFileDirectory>$(MSBuildThisFileDirectory)../eng/locks/source</CheatEngineSourceLockFileDirectory>
+    <CheatEngineSdk11SourceLockFileDirectory>$(MSBuildThisFileDirectory)../eng/locks/net11</CheatEngineSdk11SourceLockFileDirectory>
   </PropertyGroup>
 </Project>

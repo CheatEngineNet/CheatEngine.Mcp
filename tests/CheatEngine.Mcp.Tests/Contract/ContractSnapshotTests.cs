@@ -101,7 +101,7 @@ public sealed class ContractSnapshotTests
 	[Fact]
 	public async Task GatewayExecutable_StdioWithoutInstances_MatchesGoldenSnapshots()
 	{
-		string executable = Path.Combine(AppContext.BaseDirectory, "CheatEngine.Mcp.Gateway.exe");
+		string executable = RepositoryPaths.GatewayExecutable;
 		Assert.True(File.Exists(executable), $"The gateway executable is missing: {executable}");
 		string directory = Path.Combine(Path.GetTempPath(), $"CheatEngine.Mcp.Tests-{Guid.NewGuid():N}");
 		Directory.CreateDirectory(directory);

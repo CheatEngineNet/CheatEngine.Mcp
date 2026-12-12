@@ -9,6 +9,11 @@ namespace CheatEngine.Mcp.Tests.Contract;
 /// <summary>Exercises source dependency boundaries without restoring or compiling fixture projects.</summary>
 public sealed class SourceBuildProfileTests
 {
+	// Child dotnet processes resolve global.json from their working directory.
+	private static string SdkDirectory => Environment.GetEnvironmentVariable("CHEATENGINE_MCP_TEST_SDK11") == "1"
+		? Path.Combine(RepositoryPaths.Root, "eng", "dotnet11")
+		: RepositoryPaths.Root;
+
 	[Theory]
 	[InlineData("Debug")]
 	[InlineData("Release")]
@@ -33,7 +38,7 @@ public sealed class SourceBuildProfileTests
 			fixture.Save(project);
 			ProcessStartInfo start = new("dotnet")
 			{
-				WorkingDirectory = RepositoryPaths.Root,
+				WorkingDirectory = SdkDirectory,
 				UseShellExecute = false,
 				CreateNoWindow = true,
 				RedirectStandardOutput = true,
@@ -157,7 +162,7 @@ public sealed class SourceBuildProfileTests
 			fixture.Save(project);
 			ProcessStartInfo start = new("dotnet")
 			{
-				WorkingDirectory = RepositoryPaths.Root,
+				WorkingDirectory = SdkDirectory,
 				UseShellExecute = false,
 				CreateNoWindow = true,
 				RedirectStandardOutput = true,

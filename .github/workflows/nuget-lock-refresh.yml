@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - global.json
+      - eng/dotnet11/**
       - Directory.Packages.props
       - externals/CheatEngine.Client
       - externals/CheatEngine.SDK
@@ -30,8 +31,14 @@ jobs:
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      - name: Install qualification SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: eng/dotnet11/global.json
       - name: Regenerate locks and source notices
         run: ./eng/Update-NuGetLocks.ps1
+      - name: Regenerate SDK 11 locks
+        run: ./eng/dotnet11/Verify.ps1 -RefreshLocks
 
       - name: Prepare dependency metadata patch
         id: patch
