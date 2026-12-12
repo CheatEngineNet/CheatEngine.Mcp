@@ -1,7 +1,0 @@
-<Project>
-  <!-- The plugin, probe and tests target .NET 11. The other MCP projects use SDK-specific linker and AOT packs. -->
-  <PropertyGroup>
-    <NuGetLockFilePath>$(MSBuildThisFileDirectory)../locks/net11/$(MSBuildProjectName).lock.json</NuGetLockFilePath>
-    <NuGetLockFilePath Condition="'$(PublishAot)' == 'true'">$(MSBuildThisFileDirectory)../locks/net11/$(MSBuildProjectName).aot.lock.json</NuGetLockFilePath>
-  </PropertyGroup>
-</Project>

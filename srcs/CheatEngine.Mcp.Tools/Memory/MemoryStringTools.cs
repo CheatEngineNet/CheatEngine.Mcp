@@ -157,7 +157,7 @@ public sealed class MemoryStringTools
 				start = cursor;
 			}
 
-			text.Append(rune.ToString());
+			text.Append(rune);
 			scalarCount++;
 			cursor += consumed;
 		}

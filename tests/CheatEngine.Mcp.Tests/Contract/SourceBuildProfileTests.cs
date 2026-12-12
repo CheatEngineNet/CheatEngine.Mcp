@@ -10,8 +10,8 @@ namespace CheatEngine.Mcp.Tests.Contract;
 public sealed class SourceBuildProfileTests
 {
 	// Child dotnet processes resolve global.json from their working directory.
-	private static string SdkDirectory => Environment.GetEnvironmentVariable("CHEATENGINE_MCP_TEST_SDK11") == "1"
-		? Path.Combine(RepositoryPaths.Root, "eng", "dotnet11")
+	private static string SdkDirectory => Environment.Version.Major == 10
+		? Path.Combine(RepositoryPaths.Root, "eng", "dotnet10")
 		: RepositoryPaths.Root;
 
 	[Theory]

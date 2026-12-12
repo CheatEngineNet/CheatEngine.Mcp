@@ -4,7 +4,9 @@ using System.Text.Json.Serialization.Metadata;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-using ModelContextProtocol;
+#if NET10_0
+using ModelContextProtocol; // GetTypeInfo<T> is built into System.Text.Json starting with .NET 11.
+#endif
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 

@@ -79,7 +79,7 @@ The result is in `artifacts/dist/release/`:
 
 Copy these items together to a stable location, for example `C:\Tools\CheatEngine.Mcp`.
 Keep the DLL name unchanged. No SDK DLL, Core DLL, plugin `.deps.json`, or plugin `.runtimeconfig.json` is installed beside it.
-The plugin still needs the installed .NET 10 frameworks described below. Costura extracts the native Lua bridge to its per-user temporary cache when loading it.
+The release plugin needs the x64 .NET 11 frameworks described below. Costura extracts the native Lua bridge to its per-user temporary cache when loading it.
 A normal solution build creates development outputs; `eng/Publish.ps1` creates the deployable layout and smoke-tests the gateway.
 See [Build from source](#build-from-source) for the full development commands.
 
@@ -92,14 +92,14 @@ Run `dotnet --list-runtimes` and look for `Microsoft.NETCore.App`, `Microsoft.As
 
 | Plugin build | Host TFM | Version for each framework | Installed runtimes |
 |---|---|---|---|
-| Standard release | `net10.0` | `10.0.0` | 10.0.x |
-| SDK 11 build in `artifacts/dist/sdk11` | `net11.0` | `11.0.0` | 11.0.x |
+| Default build and release ZIP | `net11.0` | `11.0.0` | 11.0.x |
+| .NET 10 compatibility build in `artifacts/dist/sdk10` | `net10.0` | `10.0.0` | 10.0.x |
 
 The gateway executable is self-contained and does not use Cheat Engine's runtime configuration.
 
 Close Cheat Engine before editing `ce.runtimeconfig.json` beside its executable.
 The selection applies to every managed plugin. Preserve unrelated settings.
-For the .NET 11 DLL use the following configuration. For the standard release use the first row above for the TFM and all three versions.
+Use the following configuration for the .NET 11 release. If you built the .NET 10 compatibility version, use the TFM and versions from the second row instead.
 
 ```json
 {
@@ -271,7 +271,7 @@ The [session workflows](srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/workf
 | --- | --- |
 | The client shows no CheatEngine.Mcp tools | Confirm the gateway path and stdio registration, then inspect the client's MCP startup log. The gateway writes diagnostics to stderr. |
 | `instance_list` is empty | Enable the plugin in Cheat Engine, confirm **MCP: Enabled**, use the same Windows account, and check that both sides use the same instance directory. |
-| Cheat Engine cannot load the plugin | Check Cheat Engine 7.7 x64, `CheatEngine.Mcp.dll`, all three x64 .NET 10 runtimes, and CE's `ce.runtimeconfig.json`. |
+| Cheat Engine cannot load the plugin | Check Cheat Engine 7.7 x64, `CheatEngine.Mcp.dll`, all three x64 .NET 11 runtimes for the release DLL, and CE's `ce.runtimeconfig.json`. |
 | One of several instances fails to start | Leave the port at `0`, or give each process a distinct fixed port. |
 | A previously working ID is unavailable | Refresh `instance_list`; restart and re-enable create new IDs. Do not redirect a failed call to another instance. |
 | A tool reports no target | Select the intended target in Cheat Engine or attach through the chosen instance's process tools. |
@@ -297,9 +297,8 @@ Disabling the plugin does not automatically undo every Cheat Engine-owned change
 
 ## Build from source
 
-The release build uses [.NET SDK 10.0.405](global.json). Windows CI also builds and tests the same source with [SDK 11.0.100](eng/dotnet11/global.json).
-The first build targets `net10.0` for the plugin. The second targets `net11.0` for the plugin, test runner and cold-load probe.
-The standalone gateway includes its runtime.
+The default Debug and Release builds use [.NET SDK 11.0.100](global.json). All MCP projects target `net11.0`.
+The standalone Native AOT gateway includes its runtime. Only the plugin needs the host frameworks listed above.
 PowerShell 7 and the Windows C++ build tools are needed for the Native AOT distribution.
 Clone with `git clone --recurse-submodules`, or initialize the recorded dependency revisions from an existing checkout:
 
@@ -311,8 +310,8 @@ dotnet test --solution CheatEngine.Mcp.slnx -c Release --no-restore --no-build -
 pwsh -NoProfile -File eng/Publish.ps1 -Configuration Release
 ```
 
-To check compatibility with SDK 11, install both SDKs and run `pwsh -NoProfile -File eng/dotnet11/Verify.ps1` from the repository root.
-The script restores locked dependencies, builds and tests Debug and Release, then checks the plugin and Native AOT gateway in `artifacts/dist/sdk11`.
+For a .NET 10 host, install [SDK 10.0.405](eng/dotnet10/global.json) and run `pwsh -NoProfile -File eng/dotnet10/Verify.ps1` from the repository root.
+The script restores locked dependencies, builds and tests Debug and Release, then checks the plugin and Native AOT gateway in `artifacts/dist/sdk10`.
 This output is for qualification only. Run a fresh locked restore with the root SDK when switching back to development.
 
 Client and SDK build from the Git submodules in [`externals/`](.gitmodules), with exact commits recorded by this repository.

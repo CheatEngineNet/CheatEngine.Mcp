@@ -4,20 +4,9 @@
     "net10.0": {
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
-        "requested": "[10.0.15, )",
-        "resolved": "10.0.15",
-        "contentHash": "u0WnRcZgBZYHlVFpbe/3Adpmb9rmNJ8/fmEwqc/xjB7fFppq+gfaLJd3Sdaw+J02zV0eP/T9dneQ3Dv5jWw6bw=="
-      },
-      "ModelContextProtocol": {
-        "type": "Direct",
-        "requested": "[2.4.1, )",
-        "resolved": "2.4.1",
-        "contentHash": "12asNu6jYqePI7hYq6JaH4NkUhaX4PCYRPEzCTI7wb70NR85wTSlsVqyJVZ1meXgRyrliricRro9p4+QN9srMQ==",
-        "dependencies": {
-          "Microsoft.Extensions.Caching.Abstractions": "10.0.14",
-          "Microsoft.Extensions.Hosting.Abstractions": "10.0.14",
-          "ModelContextProtocol.Core": "[2.4.1]"
-        }
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "Q9Ipt6b/cL2Kf6bxu432xjUUccvzBcsUq/4Ki8a+ZcDvs2Vz4U4jmVzt/iOKfFooEXmiLS4NQPgp/GmOny8y/Q=="
       },
       "Microsoft.Extensions.Configuration": {
         "type": "Transitive",
@@ -170,6 +159,26 @@
           "Microsoft.Extensions.Logging": "[10.0.16, )"
         }
       },
+      "cheatengine.mcp.core": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.Client": "[1.2.0, )",
+          "ModelContextProtocol": "[2.4.1, )"
+        }
+      },
+      "cheatengine.mcp.resources": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.Mcp.Core": "[2.0.0, )",
+          "CheatEngine.Mcp.Tools": "[2.0.0, )"
+        }
+      },
+      "cheatengine.mcp.tools": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.Mcp.Core": "[2.0.0, )"
+        }
+      },
       "cheatengine.sdk.abi": {
         "type": "Project"
       },
@@ -248,6 +257,17 @@
           "Microsoft.Extensions.Diagnostics.Abstractions": "10.0.16",
           "Microsoft.Extensions.FileProviders.Abstractions": "10.0.16",
           "Microsoft.Extensions.Logging.Abstractions": "10.0.16"
+        }
+      },
+      "ModelContextProtocol": {
+        "type": "CentralTransitive",
+        "requested": "[2.4.1, )",
+        "resolved": "2.4.1",
+        "contentHash": "12asNu6jYqePI7hYq6JaH4NkUhaX4PCYRPEzCTI7wb70NR85wTSlsVqyJVZ1meXgRyrliricRro9p4+QN9srMQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Caching.Abstractions": "10.0.14",
+          "Microsoft.Extensions.Hosting.Abstractions": "10.0.14",
+          "ModelContextProtocol.Core": "[2.4.1]"
         }
       }
     }

@@ -2,9 +2,12 @@
   <PropertyGroup>
     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
     <ArtifactsPath>$(RepoRoot)artifacts</ArtifactsPath>
-    <!-- Match the plugin, cold-load probe and live test runner to the host being qualified. -->
-    <CeMcpPluginTargetFramework>net10.0</CeMcpPluginTargetFramework>
-    <CeMcpPluginTargetFramework Condition="'$(NETCoreSdkVersion)' == '11.0.100'">net11.0</CeMcpPluginTargetFramework>
+    <!-- Use the same framework for every MCP assembly, the native gateway and the test host. -->
+    <!-- SDK 10 static graph restore can evaluate props before NETCoreSdkVersion is populated. -->
+    <_CeMcpSdkVersion>$(NETCoreSdkVersion)</_CeMcpSdkVersion>
+    <_CeMcpSdkVersion Condition="'$(_CeMcpSdkVersion)' == ''">$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName('$(MSBuildSDKsPath)'))))</_CeMcpSdkVersion>
+    <TargetFramework>net11.0</TargetFramework>
+    <TargetFramework Condition="'$(_CeMcpSdkVersion)' == '10.0.405'">net10.0</TargetFramework>
     <!-- Source dependency projects are intentionally outside the MCP solution inventory. Preserve the selected configuration. -->
     <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform>
     <LangVersion>14.0</LangVersion>

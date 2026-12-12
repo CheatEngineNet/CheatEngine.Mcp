@@ -6,7 +6,6 @@
     (served as cheatengine://docs/workflows/{workflow} and rendered by the Prompts project), embedded here once.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../libs/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>

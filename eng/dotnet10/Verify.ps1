@@ -7,7 +7,6 @@ if (-not $IsWindows) { throw 'Windows x64 is required for Native AOT qualificati
 
 # The CLI looks for global.json in the working directory. Keep the release pin and submodules untouched.
 Push-Location $PSScriptRoot
-$previousTestSdk = $env:CHEATENGINE_MCP_TEST_SDK11
 try {
     $solution = '../../CheatEngine.Mcp.slnx'
     $gateway = '../../srcs/CheatEngine.Mcp.Gateway'
@@ -16,26 +15,22 @@ try {
 
     if ($RefreshLocks) {
         dotnet restore $solution --force-evaluate
-        if ($LASTEXITCODE) { throw 'SDK 11 lock refresh failed.' }
+        if ($LASTEXITCODE) { throw 'SDK 10 lock refresh failed.' }
         dotnet restore $gateway -p:PublishProfile=Standalone --force-evaluate
-        if ($LASTEXITCODE) { throw 'SDK 11 Native AOT lock refresh failed.' }
+        if ($LASTEXITCODE) { throw 'SDK 10 Native AOT lock refresh failed.' }
     }
     dotnet restore $gateway -p:PublishProfile=Standalone --locked-mode
-    if ($LASTEXITCODE) { throw 'SDK 11 Native AOT restore failed.' }
+    if ($LASTEXITCODE) { throw 'SDK 10 Native AOT restore failed.' }
     dotnet restore $solution --locked-mode
-    if ($LASTEXITCODE) { throw 'SDK 11 solution restore failed.' }
+    if ($LASTEXITCODE) { throw 'SDK 10 solution restore failed.' }
     if ($RefreshLocks) { return }
 
-    $env:CHEATENGINE_MCP_TEST_SDK11 = '1'
     foreach ($configuration in 'Debug', 'Release') {
         dotnet build $solution -c $configuration --no-restore
-        if ($LASTEXITCODE) { throw "SDK 11 $configuration build failed." }
+        if ($LASTEXITCODE) { throw "SDK 10 $configuration build failed." }
         dotnet test --solution $solution -c $configuration --no-restore --no-build --filter-not-trait Category=LiveQualification --filter-not-trait Category=NativeLua --fail-skips on
-        if ($LASTEXITCODE) { throw "SDK 11 $configuration portable tests failed." }
+        if ($LASTEXITCODE) { throw "SDK 10 $configuration portable tests failed." }
     }
-    & ../Publish.ps1 -Sdk11 -Configuration Release -OutputDirectory "$PSScriptRoot/../../artifacts/dist/sdk11"
+    & ../Publish.ps1 -Sdk10 -Configuration Release -OutputDirectory "$PSScriptRoot/../../artifacts/dist/sdk10"
 }
-finally {
-    $env:CHEATENGINE_MCP_TEST_SDK11 = $previousTestSdk
-    Pop-Location
-}
+finally { Pop-Location }

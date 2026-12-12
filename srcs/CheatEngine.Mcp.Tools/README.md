@@ -172,7 +172,7 @@ Client-facing dispatch layer. The Plugin contributes the actual Client,
 `IFixedLuaExecutor`, file policy, configuration, logging, and runtime identity.
 This dependency direction is checked by the architecture tests.
 
-The project targets `net10.0`, follows the repository's C# 14 and nullable
+The project targets `net11.0` by default, follows the repository's C# 14 and nullable
 settings, and inherits x64 deterministic builds, analyzers, locked package
 restore, and AOT/trim analysis from
 [`../../Directory.Build.props`](../../Directory.Build.props). It suppresses the

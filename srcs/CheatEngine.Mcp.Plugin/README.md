@@ -44,7 +44,7 @@ an active Cheat Engine instance.
 
 ## Project dependencies and build profile
 
-The project targets `net10.0` in the release build and `net11.0` in the SDK 11 build. It is a Windows x64 framework-dependent
+The project targets `net11.0` by default and in releases. The compatibility build targets `net10.0`. It is a Windows x64 framework-dependent
 Cheat Engine plugin. It is not published as Native AOT.
 
 Direct source, package, and framework dependencies are:

@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep compatibility restores separate from the .NET 11 release locks. -->
+  <PropertyGroup>
+    <NuGetLockFilePath>$(MSBuildThisFileDirectory)../locks/net10/$(MSBuildProjectName).lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(PublishAot)' == 'true'">$(MSBuildThisFileDirectory)../locks/net10/$(MSBuildProjectName).aot.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+</Project>
