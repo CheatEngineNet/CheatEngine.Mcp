@@ -57,6 +57,8 @@ Run the gateway and Cheat Engine under the same Windows user account.
 
 ### 1. Get the deployment files
 
+**Build from `main` for .NET 11**, including the default Release ZIP. The published [v2.0.0 ZIP](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.0.0) uses .NET 10. Choose the matching host settings below.
+
 Each packaged release uses `CheatEngine.Mcp-<version>-win-x64.zip`.
 The ZIP includes **`CheatEngine.Mcp.dll`**, the gateway executable, installation instructions, and licenses.
 Each release has one complete Windows x64 ZIP and `SHA256SUMS.txt`; separate plugin, skill, DLL, or EXE downloads are unnecessary.
@@ -92,8 +94,8 @@ Run `dotnet --list-runtimes` and look for `Microsoft.NETCore.App`, `Microsoft.As
 
 | Plugin build | Host TFM | Version for each framework | Installed runtimes |
 |---|---|---|---|
-| Default build and release ZIP | `net11.0` | `11.0.0` | 11.0.x |
-| .NET 10 compatibility build in `artifacts/dist/sdk10` | `net10.0` | `10.0.0` | 10.0.x |
+| Default build and ZIP from `main` | `net11.0` | `11.0.0` | 11.0.1 or later 11.0.x |
+| v2.0.0 ZIP or .NET 10 build in `artifacts/dist/sdk10` | `net10.0` | `10.0.0` | 10.0.x |
 
 The gateway executable is self-contained and does not use Cheat Engine's runtime configuration.
 
@@ -297,7 +299,7 @@ Disabling the plugin does not automatically undo every Cheat Engine-owned change
 
 ## Build from source
 
-The default Debug and Release builds use [.NET SDK 11.0.100](global.json). All MCP projects target `net11.0`.
+The default Debug and Release builds use [.NET SDK 11.0.101](global.json). All MCP projects target `net11.0`.
 The standalone Native AOT gateway includes its runtime. Only the plugin needs the host frameworks listed above.
 PowerShell 7 and the Windows C++ build tools are needed for the Native AOT distribution.
 Clone with `git clone --recurse-submodules`, or initialize the recorded dependency revisions from an existing checkout:
@@ -334,7 +336,7 @@ GitHub upload is explicit; see [Releases](CONTRIBUTING.md#releases).
 ## Verification
 
 The isolated smoke test passed on Cheat Engine **7.7.3.10978 x64** with both the SDK 10.0.405 build on .NET 10
-and the SDK 11.0.100 build on .NET 11.0.0. The test starts two private copies, loads the plugin in both
+and the default .NET 11 build. The test starts two private copies, loads the plugin in both
 and verifies that the gateway continues serving the remaining instance when the other shuts down.
 The older **7.7.0.10621** endpoint still needs a separate run for these builds.
 

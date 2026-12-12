@@ -36,7 +36,7 @@ Each project's `README.md` states its role and dependencies, the [test project R
 | Tool | Why |
 |---|---|
 | Windows x64 | The plugin, the native Lua bridge and the live target are x64-only. |
-| .NET SDK 11.0.100, exactly | [`global.json`](global.json) pins the default and release builds. `dotnet --version` in the repository root must print `11.0.100`. |
+| .NET SDK 11.0.101, exactly | [`global.json`](global.json) pins the default and release builds. `dotnet --version` in the repository root must print `11.0.101`. |
 | .NET SDK 10.0.405, optional | [`eng/dotnet10/global.json`](eng/dotnet10/global.json) selects the separate `net10.0` compatibility build. |
 | PowerShell 7 (`pwsh`) | Runs [`eng/Publish.ps1`](eng/Publish.ps1). |
 | Visual Studio or the Visual Studio Build Tools with the C++ desktop workload and the Windows SDK | Required to publish the Windows x64 Native AOT gateway with the MSVC linker. |
@@ -129,7 +129,7 @@ For an approved SDK 10 smoke test, run `pwsh -File eng/Test-InstalledCheatEngine
 immediately after verification. Both private installations use the runner's runtime major.
 
 The two SDKs share intermediate build paths. Run them sequentially and repeat the locked restore when changing SDK.
-SDK 11.0.100 selects 11.0.0 linker and Native AOT tools. SDK 10.0.405 selects 10.0.16.
+SDK 11.0.101 selects 11.0.1 linker and Native AOT tools. SDK 10.0.405 selects 10.0.16.
 The default locks live beside each MCP project. [The compatibility build](eng/dotnet10/locks.targets) uses [separate locks](eng/locks/net10).
 [Client source settings](externals/CheatEngine.Source.props) select one set of locks per SDK. The SDK submodule supplies its own locks. The gateway has a distinct standalone lock.
 

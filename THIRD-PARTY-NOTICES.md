@@ -11,8 +11,8 @@ Client and SDK are built from Git submodules, not restored as NuGet packages. Th
 
 | Component | Source commit | License | Copyright | Shipped in |
 |---|---|---|---|---|
-| CheatEngine.Client | b26c44dceb1465b8ab05bdfcc8d58052ba685640 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.Client contributors | Embedded plugin dependencies and gateway |
-| CheatEngine.SDK | 59f9a89c6a38aec8020a4a2ada6efd5f2a446a28 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.SDK contributors | Six SDK runtime assemblies in the plugin and gateway; native `cheatengine-sdk-lua-bridge.dll` in the plugin |
+| CheatEngine.Client | 98debbaf7a2209cd1f9baf15459fb4932ca44b20 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.Client contributors | Embedded plugin dependencies and gateway |
+| CheatEngine.SDK | 5eaa825132fdaece6290af5461eb8a9675300b82 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.SDK contributors | Six SDK runtime assemblies in the plugin and gateway; native `cheatengine-sdk-lua-bridge.dll` in the plugin |
 
 ## NuGet packages
 
@@ -40,19 +40,19 @@ Notes:
 ## .NET runtime in the gateway
 
 The gateway is a self-contained Native AOT executable. It includes parts of the .NET runtime and of the ASP.NET Core
-shared framework. The release uses .NET 11.0.0 and the compatibility build uses .NET 10.0.16. The plugin DLL
+shared framework. The release uses .NET 11.0.1 and the compatibility build uses .NET 10.0.16. The plugin DLL
 contains neither: Cheat Engine hosts the plugin on the .NET runtimes installed on the machine.
 
 | Framework | Version | License | Copyright | Shipped in | License text |
 |---|---|---|---|---|---|
-| Microsoft.NETCore.App | 11.0.0 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Release gateway | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
-| Microsoft.AspNetCore.App | 11.0.0 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Release gateway | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
+| Microsoft.NETCore.App | 11.0.1 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Release gateway | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
+| Microsoft.AspNetCore.App | 11.0.1 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Release gateway | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
 | Microsoft.NETCore.App | 10.0.16 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Compatibility gateway | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
 | Microsoft.AspNetCore.App | 10.0.16 | MIT, plus the notices of the components it includes | Copyright (c) .NET Foundation and Contributors | Compatibility gateway | [MIT License](#mit-license) and the runtime pack's `THIRD-PARTY-NOTICES.TXT` |
 
 The component notices of the two frameworks are long and change with every servicing release. They are the
 `THIRD-PARTY-NOTICES.TXT` files of the `microsoft.netcore.app.runtime.win-x64` and
-`microsoft.aspnetcore.app.runtime.win-x64` 11.0.0 and 10.0.16 packages, found in the NuGet cache after a restore. When the pinned
+`microsoft.aspnetcore.app.runtime.win-x64` 11.0.1 and 10.0.16 packages, found in the NuGet cache after a restore. When the pinned
 SDK changes the runtime version, update this table.
 
 ## Not redistributed
@@ -66,11 +66,11 @@ SDK changes the runtime version, update this table.
 
 | Component | Upstream license file |
 |---|---|
-| CheatEngine.Client | <https://github.com/CheatEngineNet/CheatEngine.Client/blob/b26c44dceb1465b8ab05bdfcc8d58052ba685640/LICENSE> (the recorded submodule commit) |
-| CheatEngine.SDK | <https://github.com/CheatEngineNet/CheatEngine.SDK/blob/59f9a89c6a38aec8020a4a2ada6efd5f2a446a28/LICENSE> (the recorded submodule commit) |
+| CheatEngine.Client | <https://github.com/CheatEngineNet/CheatEngine.Client/blob/98debbaf7a2209cd1f9baf15459fb4932ca44b20/LICENSE> (the recorded submodule commit) |
+| CheatEngine.SDK | <https://github.com/CheatEngineNet/CheatEngine.SDK/blob/5eaa825132fdaece6290af5461eb8a9675300b82/LICENSE> (the recorded submodule commit) |
 | Microsoft.Extensions.AI.Abstractions 10.11.1 | <https://github.com/dotnet/extensions/blob/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53/LICENSE> (the source commit of the package) |
 | ModelContextProtocol 2.4.1 | <https://github.com/modelcontextprotocol/csharp-sdk/blob/668a3f817e379f3b74353328ea75b9ac476c56eb/LICENSE> and <https://github.com/modelcontextprotocol/csharp-sdk/blob/668a3f817e379f3b74353328ea75b9ac476c56eb/THIRD-PARTY-NOTICES.txt> (the source commit of the packages) |
-| .NET runtime packs 11.0.0 and 10.0.16 | `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the runtime packs |
+| .NET runtime packs 11.0.1 and 10.0.16 | `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the runtime packs |
 
 ## MIT License
 
@@ -286,9 +286,9 @@ This text applies to the ModelContextProtocol packages.
 
 ## Runtime component notices
 
-The following upstream component notices accompany the 11.0.0 Windows x64 runtime packs used for the release gateway.
+The following upstream component notices accompany the 11.0.1 Windows x64 runtime packs used for the release gateway.
 
-### Microsoft.NETCore.App 11.0.0 component notices
+### Microsoft.NETCore.App 11.0.1 component notices
 
 ````````text
 .NET Runtime uses third-party libraries or other resources that may be
@@ -357,6 +357,112 @@ Except as contained in this notice, the name of a copyright holder shall
 not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
+
+License notice for ICU
+-------------------------------
+
+https://github.com/dotnet/icu/blob/c6131fd7b7cebcef44c17f381b2fe325cb331964/icu/icu4c/LICENSE
+
+For the main ICU license, see "License notice for Unicode data" above.
+
+Third-Party Software Licenses
+
+This section contains third-party software notices and/or additional
+terms for licensed third-party software components included within ICU
+libraries.
+
+----------------------------------------------------------------------
+
+ICU License - ICU 1.8.1 to ICU 57.1
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright (c) 1995-2016 International Business Machines Corporation and others
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, and/or sell copies of the Software, and to permit persons
+to whom the Software is furnished to do so, provided that the above
+copyright notice(s) and this permission notice appear in all copies of
+the Software and that both the above copyright notice(s) and this
+permission notice appear in supporting documentation.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF THIRD PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY
+SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER
+RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale, use
+or other dealings in this Software without prior written authorization
+of the copyright holder.
+
+All trademarks and registered trademarks mentioned herein are the
+property of their respective owners.
+
+----------------------------------------------------------------------
+
+Time Zone Database
+
+  ICU uses the public domain data and code derived from Time Zone
+Database for its time zone support. The ownership of the TZ database
+is explained in BCP 175: Procedure for Maintaining the Time Zone
+Database section 7.
+
+ # 7.  Database Ownership
+ #
+ #    The TZ database itself is not an IETF Contribution or an IETF
+ #    document.  Rather it is a pre-existing and regularly updated work
+ #    that is in the public domain, and is intended to remain in the
+ #    public domain.  Therefore, BCPs 78 [RFC5378] and 79 [RFC3979] do
+ #    not apply to the TZ Database or contributions that individuals make
+ #    to it.  Should any claims be made and substantiated against the TZ
+ #    Database, the organization that is providing the IANA
+ #    Considerations defined in this RFC, under the memorandum of
+ #    understanding with the IETF, currently ICANN, may act in accordance
+ #    with all competent court orders.  No ownership claims will be made
+ #    by ICANN or the IETF Trust on the database or the code.  Any person
+ #    making a contribution to the database or code waives all rights to
+ #    future claims in that contribution or in the TZ Database.
+
+----------------------------------------------------------------------
+
+Google double-conversion
+
+Copyright 2006-2011, the V8 project authors. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 License notice for zlib-ng
 -----------------------
@@ -1436,7 +1542,7 @@ Algorithms", Cassio Neri and Lorenz Schneider. https://arxiv.org/pdf/2102.06959.
 License notice for amd/aocl-libm-ose
 -------------------------------
 
-Copyright (C) 2008-2020 Advanced Micro Devices, Inc. All rights reserved.
+Copyright (C) 2008-2022 Advanced Micro Devices, Inc. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
 are permitted provided that the following conditions are met:
@@ -1992,7 +2098,7 @@ OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ````````
 
-### Microsoft.AspNetCore.App 11.0.0 component notices
+### Microsoft.AspNetCore.App 11.0.1 component notices
 
 ````````text
 .NET Core uses third-party libraries or other resources that may be

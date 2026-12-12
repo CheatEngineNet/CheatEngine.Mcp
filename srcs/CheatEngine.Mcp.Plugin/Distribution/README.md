@@ -10,7 +10,8 @@ Costura extracts the native bridge to its per-user temporary cache when loading 
 ## Requirements
 
 Use Cheat Engine 7.7 x64 on Windows x64.
-The release DLL requires .NET 11. Set the host TFM to `net11.0` and the three framework versions to `11.0.0`.
+The release DLL requires .NET 11. Install x64 patch 11.0.1 or a newer 11.0.x patch.
+Set the host TFM to `net11.0` and the three framework versions to `11.0.0` with `LatestMinor` roll-forward.
 If you built the .NET 10 compatibility bundle, use `net10.0` and `10.0.0` for that DLL.
 Ensure the matching x64 installation supplies `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App`, and
 `Microsoft.WindowsDesktop.App`.
