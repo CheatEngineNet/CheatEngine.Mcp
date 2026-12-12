@@ -1,6 +1,7 @@
 param(
     [ValidateSet('Debug', 'Release')][string] $Configuration = 'Release',
-    [string] $OutputDirectory
+    [string] $OutputDirectory,
+    [switch] $Sdk10
 )
 $ErrorActionPreference = 'Stop'
 
@@ -108,6 +109,7 @@ try {
     $sourceBeforeBuild = Get-SourceSnapshot $repoRoot
     [IO.Directory]::CreateDirectory((Join-Path $repoRoot 'artifacts/log')) | Out-Null
     $variant = $Configuration.ToLowerInvariant()
+    if ($Sdk10 -and -not $OutputDirectory) { $OutputDirectory = Join-Path $repoRoot "artifacts/dist/sdk10-$variant" }
     $dist = if ($OutputDirectory) { [IO.Path]::GetFullPath($OutputDirectory) } else { Join-Path $repoRoot "artifacts/dist/$variant" }
     $allowedDistRoot = [IO.Path]::GetFullPath((Join-Path $repoRoot 'artifacts/dist')) + [IO.Path]::DirectorySeparatorChar
     if (-not $dist.StartsWith($allowedDistRoot, [StringComparison]::OrdinalIgnoreCase)) {
@@ -146,20 +148,24 @@ try {
     Remove-Contained (Join-Path $repoRoot "artifacts/bin/CheatEngine.Mcp.Plugin/$variant") $binRoot | Out-Null
     $publishRoot = [IO.Path]::GetFullPath((Join-Path $repoRoot 'artifacts/publish')) + [IO.Path]::DirectorySeparatorChar
     $pluginOutput = Remove-Contained (Join-Path $repoRoot "artifacts/publish/CheatEngine.Mcp.Plugin/$variant") $publishRoot
-    dotnet publish srcs/CheatEngine.Mcp.Plugin -c $Configuration -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true -o $pluginOutput '-bl:artifacts/log/publish-plugin-{}.binlog'
+    if ($Sdk10) { Set-Location (Join-Path $PSScriptRoot 'dotnet10') }
+    dotnet publish "$repoRoot/srcs/CheatEngine.Mcp.Plugin" -c $Configuration -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true -o $pluginOutput "-bl:$repoRoot/artifacts/log/publish-plugin-{}.binlog"
     if ($LASTEXITCODE -ne 0) { throw 'Bundled plugin publish failed.' }
     Copy-Item -LiteralPath (Join-Path $pluginOutput 'CheatEngine.Mcp.dll') -Destination (Join-Path $dist 'CheatEngine.Mcp.dll') -Force
     Copy-Item -LiteralPath (Join-Path $repoRoot 'srcs/CheatEngine.Mcp.Plugin/Distribution/README.md') -Destination (Join-Path $dist 'README.md') -Force
     # Probe the exact installed DLL from a fresh process, with no adjacent dependency or runtime configuration files.
     # The runtimeconfig below belongs to the probe host and remains a build output, never a distributed sidecar.
-    dotnet build tests/CheatEngine.Mcp.LiveTarget -c $Configuration -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true '-bl:artifacts/log/publish-probe-{}.binlog'
+    dotnet build "$repoRoot/tests/CheatEngine.Mcp.LiveTarget" -c $Configuration -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true "-bl:$repoRoot/artifacts/log/publish-probe-{}.binlog"
     if ($LASTEXITCODE -ne 0) { throw 'Plugin bundle probe build failed.' }
+    $pluginConfig = Get-Content -Raw -LiteralPath (Join-Path $pluginOutput 'CheatEngine.Mcp.runtimeconfig.json') | ConvertFrom-Json
+    $expectedFramework = if ($Sdk10) { 'net10.0' } else { 'net11.0' }
+    if ($pluginConfig.runtimeOptions.tfm -cne $expectedFramework) { throw "Expected a $expectedFramework plugin." }
     $probe = Join-Path $repoRoot "artifacts/bin/CheatEngine.Mcp.LiveTarget/$variant/CheatEngine.Mcp.LiveTarget.dll"
     $goldenDirectory = Join-Path $repoRoot 'tests/CheatEngine.Mcp.Tests/Contract/Golden'
     dotnet exec --runtimeconfig (Join-Path $pluginOutput 'CheatEngine.Mcp.runtimeconfig.json') $probe --probe-plugin (Join-Path $dist 'CheatEngine.Mcp.dll') $goldenDirectory
     if ($LASTEXITCODE -ne 0) { throw 'The published single-DLL plugin failed the isolated load probe.' }
 
-    dotnet publish srcs/CheatEngine.Mcp.Gateway -c $Configuration -p:PublishProfile=Standalone -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true '-bl:artifacts/log/publish-gateway-{}.binlog'
+    dotnet publish "$repoRoot/srcs/CheatEngine.Mcp.Gateway" -c $Configuration -p:PublishProfile=Standalone -p:RestoreLockedMode=true -p:ContinuousIntegrationBuild=true "-bl:$repoRoot/artifacts/log/publish-gateway-{}.binlog"
     if ($LASTEXITCODE -ne 0) { throw 'Native AOT gateway publish failed.' }
     $gateway = Join-Path $dist 'CheatEngine.Mcp.Gateway.exe'
     Copy-Item -LiteralPath (Join-Path $repoRoot "artifacts/publish/CheatEngine.Mcp.Gateway/$variant-nativeaot/CheatEngine.Mcp.Gateway.exe") -Destination $gateway -Force
@@ -178,7 +184,7 @@ try {
     $files = @(Get-ChildItem -LiteralPath $dist -Force)
     if ($files.Count -ne $expected.Count) { throw 'The distribution must contain exactly the single plugin DLL, gateway, instructions and notices.' }
     $sourceAfterBuild = Get-SourceSnapshot $repoRoot
-    $releaseEligible = $sourceBeforeBuild.clean -and $sourceAfterBuild.clean -and
+    $releaseEligible = -not $Sdk10 -and $sourceBeforeBuild.clean -and $sourceAfterBuild.clean -and
         $sourceBeforeBuild.sourceCommit -ceq $sourceAfterBuild.sourceCommit -and
         $sourceBeforeBuild.dependencies.cheatEngineClient -ceq $sourceAfterBuild.dependencies.cheatEngineClient -and
         $sourceBeforeBuild.dependencies.cheatEngineSdk -ceq $sourceAfterBuild.dependencies.cheatEngineSdk

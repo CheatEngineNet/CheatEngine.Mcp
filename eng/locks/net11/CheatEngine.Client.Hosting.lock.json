@@ -1,0 +1,320 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "Microsoft.CodeAnalysis.PublicApiAnalyzers": {
+        "type": "Direct",
+        "requested": "[5.6.0, )",
+        "resolved": "5.6.0",
+        "contentHash": "W4kJGezNIKLzo0Ak5FAQDFvkMf2U7DtGL4THmHyRSApfKsKt5V+eX/bU0ZLKAt/uf9Bb2o1bi0YDKj/GRB/vYQ=="
+      },
+      "Microsoft.Extensions.DependencyInjection": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "lsWeN69Zagl5ohY+2dPJ+QgdAuDGwqPpYQmGgVKZ+o+FHrIB7YaUc9TpmnH+2HFJwtt0sZBTxPRRVr+z4HTbhQ==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Logging": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "uMFk9H4DVkDNlZi8lbiNNOw6mir3fj26opNHe0xYU86pbw4LAtwuCYGqlQehgUtk6xDhNloOudhy0H2lxW4Vmg==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection": "10.0.16",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Options": "10.0.16"
+        }
+      },
+      "Microsoft.NET.ILLink.Tasks": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "Q9Ipt6b/cL2Kf6bxu432xjUUccvzBcsUq/4Ki8a+ZcDvs2Vz4U4jmVzt/iOKfFooEXmiLS4NQPgp/GmOny8y/Q=="
+      },
+      "Microsoft.Sbom.Targets": {
+        "type": "Direct",
+        "requested": "[4.1.13, )",
+        "resolved": "4.1.13",
+        "contentHash": "l9NiCqVmBBY06Lrxv61xWtiLvU1feto6j7QmMsaARBopO+QLTFDFLEIbYe8pYGjk1INJ2eWE/GGjToqQpokYAw=="
+      },
+      "MinVer": {
+        "type": "Direct",
+        "requested": "[8.0.0, )",
+        "resolved": "8.0.0",
+        "contentHash": "AJy/KVjXgUbgjf6HiI8wAk4DSSq0SCmvXQF8aU6IB+pnIQq+YJvofvMczug2hqO8yEvnQY557ryew66KPpyCsA=="
+      },
+      "Microsoft.Extensions.Configuration": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "JzWFv0nL69Mh1qlW5CxUjxpRvCmLzAorXPfcbcBvtx5QThicCZFWjNAqrGYad5h6C906lfL/7zc/WWtT7Na3LQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Options": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "PIYQLRwj8UAXFl+Lzzt5XxqEsUvVoNcreVg4n42k9bcSdsxISgg/9uER+2d0vRvDc/fHVes4BOjP3NUT4KDWdg==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Primitives": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "AsbSnJ2d+0jNwsFl5ifd1L69l0NHk7vyT7cE1nANIblfny2+RRftIoCGEQ7ZmPchgVWKgNbzPa1nPGXO5/AYGA=="
+      },
+      "cheatengine.client.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.SDK.Engine": "[1.0.0, )",
+          "CheatEngine.SDK.Hosting": "[1.0.0, )"
+        }
+      },
+      "cheatengine.client.core": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.Client.Abstractions": "[1.2.0, )",
+          "CheatEngine.SDK.Engine": "[1.0.0, )",
+          "CheatEngine.SDK.Hosting": "[1.0.0, )"
+        }
+      },
+      "cheatengine.client.extensions.dependencyinjection": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.Client.Abstractions": "[1.2.0, )",
+          "CheatEngine.Client.Core": "[1.2.0, )",
+          "Microsoft.Extensions.Configuration.Abstractions": "[10.0.16, )",
+          "Microsoft.Extensions.DependencyInjection": "[10.0.16, )",
+          "Microsoft.Extensions.Logging": "[10.0.16, )",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.16, )",
+          "Microsoft.Extensions.Options.DataAnnotations": "[10.0.16, )"
+        }
+      },
+      "cheatengine.sdk.abi": {
+        "type": "Project"
+      },
+      "cheatengine.sdk.annotations": {
+        "type": "Project"
+      },
+      "cheatengine.sdk.engine": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.SDK.Annotations": "[1.0.0, )",
+          "CheatEngine.SDK.Lua": "[1.0.0, )",
+          "CheatEngine.SDK.Lua.Interop": "[1.0.0, )"
+        }
+      },
+      "cheatengine.sdk.hosting": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.SDK.Abi": "[1.0.0, )",
+          "CheatEngine.SDK.Annotations": "[1.0.0, )",
+          "CheatEngine.SDK.Lua": "[1.0.0, )",
+          "CheatEngine.SDK.Lua.Interop": "[1.0.0, )"
+        }
+      },
+      "cheatengine.sdk.lua": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.SDK.Annotations": "[1.0.0, )",
+          "CheatEngine.SDK.Lua.Interop": "[1.0.0, )"
+        }
+      },
+      "cheatengine.sdk.lua.interop": {
+        "type": "Project"
+      },
+      "Microsoft.Extensions.Configuration.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "v/yNkEOxCtEZZ4BwirjeqhdAW5pM9XuwApYMtrxkfe02ebgAdA6puBA2LBPik9iWC8fE5HPfmnlBgmgJZSMO0A==",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Configuration.Binder": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "SjduvMkbc8tOVOLxsHwpouUhz4DFQQwyEgdW3u0oVz5bL2vBocUxY4flOzemFV/KTx+Hk+daPjmlbwa5OnQHjg==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.16",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw=="
+      },
+      "Microsoft.Extensions.Logging.Abstractions": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Options.ConfigurationExtensions": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "tbR8JWNJqonbjlyiFoUTbB49B8x+yBZ35kSiQuCrBw0yKbNP5MMSvPR+3lN370itNGJloIpNAEczjzFn7KoNUA==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Configuration.Binder": "10.0.16",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Options": "10.0.16",
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Options.DataAnnotations": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "4UkBQuNPODff2qjHayaiJgy/QQB2q/t1mHE9NNsqr0IFLeog6mVlveQlAg4CY1yJiXT5VUD6Sj2XH61O7PoCSA==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Options": "10.0.16"
+        }
+      }
+    },
+    "net11.0": {
+      "Microsoft.CodeAnalysis.PublicApiAnalyzers": {
+        "type": "Direct",
+        "requested": "[5.6.0, )",
+        "resolved": "5.6.0",
+        "contentHash": "W4kJGezNIKLzo0Ak5FAQDFvkMf2U7DtGL4THmHyRSApfKsKt5V+eX/bU0ZLKAt/uf9Bb2o1bi0YDKj/GRB/vYQ=="
+      },
+      "Microsoft.Extensions.DependencyInjection": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "lsWeN69Zagl5ohY+2dPJ+QgdAuDGwqPpYQmGgVKZ+o+FHrIB7YaUc9TpmnH+2HFJwtt0sZBTxPRRVr+z4HTbhQ=="
+      },
+      "Microsoft.Extensions.Logging": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "uMFk9H4DVkDNlZi8lbiNNOw6mir3fj26opNHe0xYU86pbw4LAtwuCYGqlQehgUtk6xDhNloOudhy0H2lxW4Vmg==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection": "10.0.16"
+        }
+      },
+      "Microsoft.NET.ILLink.Tasks": {
+        "type": "Direct",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "ip8/LkbVXCEuHXMQnySmDfEk0ggxwmpE91sv5gyiDr0V9YHocO2Sy0GqrT6RYunyuIMpIjse5To5t3mom8NtSg=="
+      },
+      "Microsoft.Sbom.Targets": {
+        "type": "Direct",
+        "requested": "[4.1.13, )",
+        "resolved": "4.1.13",
+        "contentHash": "l9NiCqVmBBY06Lrxv61xWtiLvU1feto6j7QmMsaARBopO+QLTFDFLEIbYe8pYGjk1INJ2eWE/GGjToqQpokYAw=="
+      },
+      "MinVer": {
+        "type": "Direct",
+        "requested": "[8.0.0, )",
+        "resolved": "8.0.0",
+        "contentHash": "AJy/KVjXgUbgjf6HiI8wAk4DSSq0SCmvXQF8aU6IB+pnIQq+YJvofvMczug2hqO8yEvnQY557ryew66KPpyCsA=="
+      },
+      "Microsoft.Extensions.Configuration": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "JzWFv0nL69Mh1qlW5CxUjxpRvCmLzAorXPfcbcBvtx5QThicCZFWjNAqrGYad5h6C906lfL/7zc/WWtT7Na3LQ=="
+      },
+      "cheatengine.client.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.SDK.Engine": "[1.0.0, )",
+          "CheatEngine.SDK.Hosting": "[1.0.0, )"
+        }
+      },
+      "cheatengine.client.core": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.Client.Abstractions": "[1.2.0, )",
+          "CheatEngine.SDK.Engine": "[1.0.0, )",
+          "CheatEngine.SDK.Hosting": "[1.0.0, )"
+        }
+      },
+      "cheatengine.client.extensions.dependencyinjection": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.Client.Abstractions": "[1.2.0, )",
+          "CheatEngine.Client.Core": "[1.2.0, )",
+          "Microsoft.Extensions.DependencyInjection": "[10.0.16, )",
+          "Microsoft.Extensions.Logging": "[10.0.16, )",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.16, )",
+          "Microsoft.Extensions.Options.DataAnnotations": "[10.0.16, )"
+        }
+      },
+      "cheatengine.sdk.abi": {
+        "type": "Project"
+      },
+      "cheatengine.sdk.annotations": {
+        "type": "Project"
+      },
+      "cheatengine.sdk.engine": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.SDK.Annotations": "[1.0.0, )",
+          "CheatEngine.SDK.Lua": "[1.0.0, )",
+          "CheatEngine.SDK.Lua.Interop": "[1.0.0, )"
+        }
+      },
+      "cheatengine.sdk.hosting": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.SDK.Abi": "[1.0.0, )",
+          "CheatEngine.SDK.Annotations": "[1.0.0, )",
+          "CheatEngine.SDK.Lua": "[1.0.0, )",
+          "CheatEngine.SDK.Lua.Interop": "[1.0.0, )"
+        }
+      },
+      "cheatengine.sdk.lua": {
+        "type": "Project",
+        "dependencies": {
+          "CheatEngine.SDK.Annotations": "[1.0.0, )",
+          "CheatEngine.SDK.Lua.Interop": "[1.0.0, )"
+        }
+      },
+      "cheatengine.sdk.lua.interop": {
+        "type": "Project"
+      },
+      "Microsoft.Extensions.Configuration.Binder": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "SjduvMkbc8tOVOLxsHwpouUhz4DFQQwyEgdW3u0oVz5bL2vBocUxY4flOzemFV/KTx+Hk+daPjmlbwa5OnQHjg==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Options.ConfigurationExtensions": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "tbR8JWNJqonbjlyiFoUTbB49B8x+yBZ35kSiQuCrBw0yKbNP5MMSvPR+3lN370itNGJloIpNAEczjzFn7KoNUA==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Binder": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Options.DataAnnotations": {
+        "type": "CentralTransitive",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "4UkBQuNPODff2qjHayaiJgy/QQB2q/t1mHE9NNsqr0IFLeog6mVlveQlAg4CY1yJiXT5VUD6Sj2XH61O7PoCSA=="
+      }
+    }
+  }
+}

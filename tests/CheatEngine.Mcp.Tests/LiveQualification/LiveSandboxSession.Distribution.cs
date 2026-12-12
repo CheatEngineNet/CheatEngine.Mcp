@@ -66,12 +66,15 @@ internal sealed partial class LiveSandboxSession
 			CopyReviewedAutorun(disabledAutorun, autorun, "DotNetInject.lua",
 				"31ED4209776DBFAD74EC811326439D26C02B6AB653056D5E171D952C12D3F25B");
 		}
-		File.WriteAllText(Path.Combine(installation, "ce.runtimeconfig.json"), """
-		                                                                       {"runtimeOptions":{"tfm":"net10.0","rollForward":"LatestMinor","frameworks":[
-		                                                                       {"name":"Microsoft.NETCore.App","version":"10.0.0"},
-		                                                                       {"name":"Microsoft.WindowsDesktop.App","version":"10.0.0"},
-		                                                                       {"name":"Microsoft.AspNetCore.App","version":"10.0.0"}]}}
-		                                                                       """);
+		// The qualification runner and plugin share a target. Select that major for all three CE frameworks.
+		int major = Environment.Version.Major;
+		string runtimeConfig = $$$"""
+		                          {"runtimeOptions":{"tfm":"net{{{major}}}.0","rollForward":"LatestMinor","frameworks":[
+		                          {"name":"Microsoft.NETCore.App","version":"{{{major}}}.0.0"},
+		                          {"name":"Microsoft.WindowsDesktop.App","version":"{{{major}}}.0.0"},
+		                          {"name":"Microsoft.AspNetCore.App","version":"{{{major}}}.0.0"}]}}
+		                          """;
+		File.WriteAllText(Path.Combine(installation, "ce.runtimeconfig.json"), runtimeConfig);
 	}
 
 	internal static string DistributionDirectory(string repository, string configuration)

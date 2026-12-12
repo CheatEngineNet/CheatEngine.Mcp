@@ -7,6 +7,10 @@ internal static class RepositoryPaths
 		get;
 	} = FindRoot();
 
+	// Launch the gateway with its own runtime configuration and dependencies.
+	internal static string GatewayExecutable => Path.Combine(Root, "artifacts", "bin", "CheatEngine.Mcp.Gateway",
+		new DirectoryInfo(AppContext.BaseDirectory).Name, "CheatEngine.Mcp.Gateway.exe");
+
 	private static string FindRoot()
 	{
 		DirectoryInfo? directory = new(AppContext.BaseDirectory);

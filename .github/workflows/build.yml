@@ -21,7 +21,7 @@ jobs:
           fetch-depth: 0
           submodules: recursive
           persist-credentials: false
-      - name: Setup .NET
+      - name: Install .NET 11 release SDK
         uses: actions/setup-dotnet@v6.1.0
         with:
           global-json-file: global.json
@@ -77,15 +77,32 @@ jobs:
           path: artifacts/releases/**
           if-no-files-found: error
 
+  sdk10:
+    name: .NET 10 compatibility, portable tests and Native AOT
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Install .NET 10 compatibility SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: eng/dotnet10/global.json
+      - name: Verify the SDK 10 compatibility build
+        run: ./eng/dotnet10/Verify.ps1
+
   sonda:
     name: Sonda
     needs: windows
     uses: ./.github/workflows/sonda.yml
 
   build:
-    # Preserve the required check name while covering both the Windows build and analysis.
+    # Preserve the required check name while covering both SDKs and analysis.
     if: always()
-    needs: [windows, sonda]
+    needs: [windows, sdk10, sonda]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
@@ -94,9 +111,10 @@ jobs:
         shell: bash
         env:
           WINDOWS_RESULT: ${{ needs.windows.result }}
+          SDK10_RESULT: ${{ needs.sdk10.result }}
           SONDA_RESULT: ${{ needs.sonda.result }}
         run: |
-          if [[ "$WINDOWS_RESULT" != success || "$SONDA_RESULT" != success ]]; then
-            echo "::error::Windows build: $WINDOWS_RESULT; Sonda: $SONDA_RESULT"
+          if [[ "$WINDOWS_RESULT" != success || "$SDK10_RESULT" != success || "$SONDA_RESULT" != success ]]; then
+            echo "::error::Windows build: $WINDOWS_RESULT; SDK 10: $SDK10_RESULT; Sonda: $SONDA_RESULT"
             exit 1
           fi

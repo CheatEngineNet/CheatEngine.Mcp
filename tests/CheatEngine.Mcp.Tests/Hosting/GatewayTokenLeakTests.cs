@@ -127,8 +127,7 @@ public sealed class GatewayTokenLeakTests
 
 		CallToolResult result = await client.CallToolAsync(tool, arguments,
 			cancellationToken: TestContext.Current.CancellationToken);
-		observed.Add(JsonSerializer.Serialize(result,
-			McpJsonUtilities.DefaultOptions.GetTypeInfo(typeof(CallToolResult))));
+		observed.Add(JsonSerializer.Serialize(result, McpJsonUtilities.DefaultOptions));
 		return result;
 	}
 

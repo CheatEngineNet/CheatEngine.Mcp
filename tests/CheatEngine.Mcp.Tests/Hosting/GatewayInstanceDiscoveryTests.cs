@@ -230,7 +230,7 @@ public sealed class GatewayInstanceDiscoveryTests
 
 			await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
 				await listing.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
-			Assert.False(verifier.RecentlyVerified(InstanceIdentityVerifier.VerificationWindow).Any());
+			Assert.Empty(verifier.RecentlyVerified(InstanceIdentityVerifier.VerificationWindow));
 		}
 		finally
 		{

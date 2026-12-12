@@ -57,6 +57,10 @@ Run the gateway and Cheat Engine under the same Windows user account.
 
 ### 1. Get the deployment files
 
+**Build from `main` for .NET 11**, including the default Release ZIP.
+The published [v2.0.0 ZIP](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.0.0) uses .NET 10.
+Choose the matching host settings below.
+
 Each packaged release uses `CheatEngine.Mcp-<version>-win-x64.zip`.
 The ZIP includes **`CheatEngine.Mcp.dll`**, the gateway executable, installation instructions, and licenses.
 Each release has one complete Windows x64 ZIP and `SHA256SUMS.txt`; separate plugin, skill, DLL, or EXE downloads are unnecessary.
@@ -79,7 +83,8 @@ The result is in `artifacts/dist/release/`:
 
 Copy these items together to a stable location, for example `C:\Tools\CheatEngine.Mcp`.
 Keep the DLL name unchanged. No SDK DLL, Core DLL, plugin `.deps.json`, or plugin `.runtimeconfig.json` is installed beside it.
-The plugin still needs the installed .NET 10 frameworks described below. Costura extracts the native Lua bridge to its per-user temporary cache when loading it.
+The release plugin needs the x64 .NET 11 frameworks described below.
+Costura extracts the native Lua bridge to its per-user temporary cache when loading it.
 A normal solution build creates development outputs; `eng/Publish.ps1` creates the deployable layout and smoke-tests the gateway.
 See [Build from source](#build-from-source) for the full development commands.
 
@@ -87,30 +92,39 @@ See [Build from source](#build-from-source) for the full development commands.
 
 Use **Cheat Engine 7.7 x64 or later**.
 Live qualification records the exact installed host. Its pinned endpoints are 7.7.0.10621 and 7.7.3.10978.
-The plugin runs inside Cheat Engine and requires the **x64 .NET 10, ASP.NET Core 10, and Windows Desktop 10 runtimes**.
-Check them with `dotnet --list-runtimes`; the output must include `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App`, and `Microsoft.WindowsDesktop.App` at version `10.0.x`.
+The managed plugin runs inside Cheat Engine.
+Match all three **x64** runtimes to the DLL you choose.
+Run `dotnet --list-runtimes` and look for `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` and `Microsoft.WindowsDesktop.App`.
+
+| Plugin build | Host TFM | Version for each framework | Installed runtimes |
+|---|---|---|---|
+| Default build and ZIP from `main` | `net11.0` | `11.0.0` | 11.0.1 or later 11.0.x |
+| v2.0.0 ZIP or .NET 10 build in `artifacts/dist/sdk10` | `net10.0` | `10.0.0` | 10.0.x |
+
 The gateway executable is self-contained and does not use Cheat Engine's runtime configuration.
 
-Cheat Engine's `ce.runtimeconfig.json`, beside its executable, must select .NET 10 and all three frameworks.
-Close Cheat Engine and back up that file before changing it.
-Preserve unrelated settings; a typical `runtimeOptions` section is:
+Close Cheat Engine before editing `ce.runtimeconfig.json` beside its executable.
+The selection applies to every managed plugin.
+Preserve unrelated settings.
+Use the following configuration for the .NET 11 release.
+If you built the .NET 10 compatibility version, use the TFM and versions from the second row instead.
 
 ```json
 {
   "runtimeOptions": {
-    "tfm": "net10.0",
+    "tfm": "net11.0",
     "rollForward": "LatestMinor",
     "frameworks": [
-      { "name": "Microsoft.NETCore.App", "version": "10.0.0" },
-      { "name": "Microsoft.WindowsDesktop.App", "version": "10.0.0" },
-      { "name": "Microsoft.AspNetCore.App", "version": "10.0.0" }
+      { "name": "Microsoft.NETCore.App", "version": "11.0.0" },
+      { "name": "Microsoft.WindowsDesktop.App", "version": "11.0.0" },
+      { "name": "Microsoft.AspNetCore.App", "version": "11.0.0" }
     ]
   }
 }
 ```
 
 Restart Cheat Engine after changing this file.
-Installing .NET 10 alone does not change a host configuration that selects another major version.
+Installing another runtime leaves the selected major version unchanged.
 
 ### 3. Enable the plugin
 
@@ -265,7 +279,7 @@ The [session workflows](srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/workf
 | --- | --- |
 | The client shows no CheatEngine.Mcp tools | Confirm the gateway path and stdio registration, then inspect the client's MCP startup log. The gateway writes diagnostics to stderr. |
 | `instance_list` is empty | Enable the plugin in Cheat Engine, confirm **MCP: Enabled**, use the same Windows account, and check that both sides use the same instance directory. |
-| Cheat Engine cannot load the plugin | Check Cheat Engine 7.7 x64, `CheatEngine.Mcp.dll`, all three x64 .NET 10 runtimes, and CE's `ce.runtimeconfig.json`. |
+| Cheat Engine cannot load the plugin | Check Cheat Engine 7.7 x64, `CheatEngine.Mcp.dll`, all three x64 .NET 11 runtimes for the release DLL, and CE's `ce.runtimeconfig.json`. |
 | One of several instances fails to start | Leave the port at `0`, or give each process a distinct fixed port. |
 | A previously working ID is unavailable | Refresh `instance_list`; restart and re-enable create new IDs. Do not redirect a failed call to another instance. |
 | A tool reports no target | Select the intended target in Cheat Engine or attach through the chosen instance's process tools. |
@@ -291,7 +305,10 @@ Disabling the plugin does not automatically undo every Cheat Engine-owned change
 
 ## Build from source
 
-The repository pins its required .NET SDK in [`global.json`](global.json).
+The default Debug and Release builds use [.NET SDK 11.0.101](global.json).
+All MCP projects target `net11.0`.
+The standalone Native AOT gateway includes its runtime.
+Only the plugin needs the host frameworks listed above.
 PowerShell 7 and the Windows C++ build tools are needed for the Native AOT distribution.
 Clone with `git clone --recurse-submodules`, or initialize the recorded dependency revisions from an existing checkout:
 
@@ -302,6 +319,11 @@ dotnet build CheatEngine.Mcp.slnx -c Release --no-restore
 dotnet test --solution CheatEngine.Mcp.slnx -c Release --no-restore --no-build --filter-not-trait Category=LiveQualification --filter-not-trait Category=NativeLua --fail-skips on
 pwsh -NoProfile -File eng/Publish.ps1 -Configuration Release
 ```
+
+For a .NET 10 host, install [SDK 10.0.405](eng/dotnet10/global.json) and run `pwsh -NoProfile -File eng/dotnet10/Verify.ps1` from the repository root.
+The script restores locked dependencies, builds and tests Debug and Release, then checks the plugin and Native AOT gateway in `artifacts/dist/sdk10`.
+This output is for qualification only.
+Run a fresh locked restore with the root SDK when switching back to development.
 
 Client and SDK build from the Git submodules in [`externals/`](.gitmodules), with exact commits recorded by this repository.
 They track upstream `main`; normal builds use the recorded commits and do not download a newer revision.
@@ -321,6 +343,12 @@ For GitHub upload, that prebuilt distribution must also supply its sibling `arti
 GitHub upload is explicit; see [Releases](CONTRIBUTING.md#releases).
 
 ## Verification
+
+The isolated smoke test passed on Cheat Engine **7.7.3.10978 x64** with both the SDK 10.0.405 build on .NET 10
+and the default .NET 11 build.
+The test starts two private copies, loads the plugin in both
+and verifies that the gateway continues serving the remaining instance when the other shuts down.
+The older **7.7.0.10621** endpoint still needs a separate run for these builds.
 
 Verification is split by the boundary being exercised:
 

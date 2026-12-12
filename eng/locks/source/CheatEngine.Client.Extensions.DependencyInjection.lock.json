@@ -111,7 +111,7 @@
       "cheatengine.client.core": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Abstractions": "[1.1.0, )",
+          "CheatEngine.Client.Abstractions": "[1.2.0, )",
           "CheatEngine.SDK.Engine": "[1.0.0, )",
           "CheatEngine.SDK.Hosting": "[1.0.0, )"
         }

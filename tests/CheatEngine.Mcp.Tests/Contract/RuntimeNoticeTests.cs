@@ -10,14 +10,18 @@ namespace CheatEngine.Mcp.Tests.Contract;
 public sealed class RuntimeNoticeTests
 {
 	[Theory]
-	[InlineData("Microsoft.NETCore.App", "04095CF5CC6A471BDA71171804489ACAA7B1AFF88C689B2FD58F573D6C011C3E")]
-	[InlineData("Microsoft.AspNetCore.App", "9C0268C3085D693279C6E75E2509E4C67D976170DBD4F886AACCBB163E345B9E")]
-	public void RuntimeNotices_MatchServicedRuntimePacks(string framework, string expectedSha256)
+	[InlineData("net11.0", "Microsoft.NETCore.App", "A24A85B4030816B0159A2D2708F603E93FC11F4A742644CAA8E7CF064C887F2C")]
+	[InlineData("net11.0", "Microsoft.AspNetCore.App", "FBF3E414F381044D7D9B9150B6C6B0BFEB73924FA14221E528A1FB2155623281")]
+	[InlineData("net10.0", "Microsoft.NETCore.App", "04095CF5CC6A471BDA71171804489ACAA7B1AFF88C689B2FD58F573D6C011C3E")]
+	[InlineData("net10.0", "Microsoft.AspNetCore.App", "9C0268C3085D693279C6E75E2509E4C67D976170DBD4F886AACCBB163E345B9E")]
+	public void RuntimeNotices_MatchServicedRuntimePacks(string target, string framework, string expectedSha256)
 	{
 		string root = RepositoryPaths.Root;
-		using JsonDocument aotLock = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "srcs",
-			"CheatEngine.Mcp.Gateway", "packages.aot.lock.json")));
-		string version = aotLock.RootElement.GetProperty("dependencies").GetProperty("net10.0")
+		string lockFile = target == "net11.0"
+			? Path.Combine(root, "srcs", "CheatEngine.Mcp.Gateway", "packages.aot.lock.json")
+			: Path.Combine(root, "eng", "locks", "net10", "CheatEngine.Mcp.Gateway.aot.lock.json");
+		using JsonDocument aotLock = JsonDocument.Parse(File.ReadAllText(lockFile));
+		string version = aotLock.RootElement.GetProperty("dependencies").GetProperty(target)
 			.GetProperty("Microsoft.DotNet.ILCompiler").GetProperty("resolved").GetString()!;
 		string notices = File.ReadAllText(Path.Combine(root, "THIRD-PARTY-NOTICES.md"))
 			.Replace("\r\n", "\n", StringComparison.Ordinal);

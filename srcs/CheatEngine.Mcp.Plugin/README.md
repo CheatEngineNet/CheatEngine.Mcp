@@ -44,8 +44,10 @@ an active Cheat Engine instance.
 
 ## Project dependencies and build profile
 
-The project targets `net10.0` for Windows x64 and is a framework-dependent
-Cheat Engine plugin. It is not published as Native AOT.
+The project targets `net11.0` by default and in releases.
+The compatibility build targets `net10.0`.
+The Windows x64 plugin runs inside Cheat Engine and uses its managed runtime.
+Only the standalone gateway uses Native AOT.
 
 Direct source, package, and framework dependencies are:
 
@@ -282,4 +284,4 @@ installed plugin is the single `CheatEngine.Mcp.dll`; the gateway remains a
 separate executable. The cold-load probe installs only that DLL and checks
 managed context isolation, shared framework identity, the generated ABI, and
 native bridge resolution. CE's own `ce.runtimeconfig.json` still selects the
-required .NET 10 frameworks.
+required frameworks for the selected plugin target.

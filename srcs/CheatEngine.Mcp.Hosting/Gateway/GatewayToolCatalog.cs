@@ -5,7 +5,9 @@ using System.Text.Json.Serialization.Metadata;
 
 using CheatEngine.Mcp.Core.Contract;
 
-using ModelContextProtocol;
+#if NET10_0
+using ModelContextProtocol; // GetTypeInfo<T> is built into System.Text.Json starting with .NET 11.
+#endif
 using ModelContextProtocol.Protocol;
 
 namespace CheatEngine.Mcp.Hosting.Gateway;

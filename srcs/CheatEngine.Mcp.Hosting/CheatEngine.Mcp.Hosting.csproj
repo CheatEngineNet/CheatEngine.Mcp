@@ -5,7 +5,6 @@
     Tools, Resources or Prompts, the Cheat Engine SDK, a logging provider implementation or Cheat Engine UI.
   -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
     <CeMcpUseAspNetCoreReferenceCompatibilityException>true</CeMcpUseAspNetCoreReferenceCompatibilityException>
   </PropertyGroup>

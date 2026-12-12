@@ -106,7 +106,7 @@ The [repository README](../../README.md#4-connect-an-ai-client) contains client 
 
 ## Build and publish
 
-The project targets net10.0 and declares win-x64 as its runtime identifier.
+The project targets `net11.0` by default and declares win-x64 as its runtime identifier.
 It is the sole Native AOT publish target in the product graph.
 The referenced Hosting, Tools, Resources, and Prompts projects remove Native AOT and runtime-identifier properties so the executable owns the publish decision.
 
@@ -142,7 +142,7 @@ pwsh -NoProfile -File eng/Publish.ps1 -Configuration Debug
 ~~~
 
 Publishing Native AOT on Windows requires the Visual Studio Build Tools or Visual Studio C++ desktop workload and the Windows SDK.
-The repository pins .NET SDK 10.0.405 with roll-forward disabled.
+The repository pins .NET SDK 11.0.101 with roll-forward disabled.
 
 ## Contributor guidance
 

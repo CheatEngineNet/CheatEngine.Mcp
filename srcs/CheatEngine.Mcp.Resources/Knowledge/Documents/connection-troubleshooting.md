@@ -30,13 +30,14 @@ The recorded live qualification for this integration covers Cheat Engine `7.7.0.
 
 ## Set up once
 
-1. **Platform.** Use Windows x64 and Cheat Engine 7.7 x64. `dotnet --list-runtimes` must show the x64
-   `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` and `Microsoft.WindowsDesktop.App` runtimes, version 10.
-2. **CE's host configuration.** `ce.runtimeconfig.json`, next to the CE executables, selects the .NET runtime that CE
-   loads plugins into. It must select `net10.0` and list all three frameworks at version `10.0.0` with a roll-forward
-   policy such as `LatestMinor`. Installing .NET 10 does not fix a file that pins another major version (`Minor` and
-   `LatestMinor` never cross a major version) or leaves out ASP.NET Core. To fix it, with the user's consent: close CE,
-   back the file up, edit only `runtimeOptions`, restart CE. A Program Files install may need an elevated editor.
+1. **Platform.** Use Windows x64 and CE 7.7 x64. For the default plugin, check that `dotnet --list-runtimes`
+   lists x64 `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` and `Microsoft.WindowsDesktop.App`
+   at 11.0.1 or a newer 11.0.x patch.
+2. **Host.** In `ce.runtimeconfig.json` beside CE, use `net11.0` and `11.0.0` for all three frameworks.
+   Set `rollForward` to `LatestMinor` to use installed updates within that major version.
+   For the .NET 10 build, use `net10.0`, `10.0.0` and 10.0.x runtimes.
+   This affects every managed plugin. With consent, close CE, back up the file, edit only `runtimeOptions`
+   and restart CE. Program Files may require elevation.
 3. **Enable the plugin.** In CE, open **Edit > Settings > Plugins**, choose **Add new**, select
    the deployed `CheatEngine.Mcp.dll`, tick its checkbox and close the dialog. Keep the DLL name unchanged. No plugin
    dependency or runtime configuration sidecars are required; CE's own runtime configuration is still required.

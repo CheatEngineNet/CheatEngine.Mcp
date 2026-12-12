@@ -5,7 +5,7 @@
 `CheatEngine.Mcp.Prompts` turns the repository's guided workflows into MCP prompts and supplies the server instructions returned during initialization.
 It keeps prompt behavior, argument validation, capability guidance, and linked documentation consistent across the plugin backend and the gateway.
 
-The project is a .NET 10 class library that references [CheatEngine.Mcp.Core](../../libs/CheatEngine.Mcp.Core/README.md) and [CheatEngine.Mcp.Resources](../CheatEngine.Mcp.Resources/README.md).
+The project is a .NET 11 class library that references [CheatEngine.Mcp.Core](../../libs/CheatEngine.Mcp.Core/README.md) and [CheatEngine.Mcp.Resources](../CheatEngine.Mcp.Resources/README.md).
 The Resources project owns the embedded workflow Markdown; this project defines how that content is selected, validated, and rendered as prompts.
 
 ## Composition

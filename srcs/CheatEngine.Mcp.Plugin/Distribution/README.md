@@ -10,11 +10,15 @@ Costura extracts the native bridge to its per-user temporary cache when loading 
 ## Requirements
 
 Use Cheat Engine 7.7 x64 on Windows x64.
-Ensure the x64 .NET 10 installation supplies `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App`, and
+The release DLL requires .NET 11.
+Install x64 patch 11.0.1 or a newer 11.0.x patch.
+Set the host TFM to `net11.0` and the three framework versions to `11.0.0` with `LatestMinor` roll-forward.
+If you built the .NET 10 compatibility bundle, use `net10.0` and `10.0.0` for that DLL.
+Ensure the matching x64 installation supplies `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App`, and
 `Microsoft.WindowsDesktop.App`.
 The plugin uses the .NET and ASP.NET Core frameworks; Cheat Engine's managed host also needs the Windows Desktop
 framework.
-Cheat Engine's `ce.runtimeconfig.json` must select .NET 10 and include `Microsoft.NETCore.App`,
+Cheat Engine's `ce.runtimeconfig.json` must select the matching major version for its TFM and for `Microsoft.NETCore.App`,
 `Microsoft.AspNetCore.App`, and `Microsoft.WindowsDesktop.App` in `runtimeOptions.frameworks`.
 Back up that file before changing it, and close Cheat Engine first.
 

@@ -1,12 +1,12 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0": {
+    "net11.0": {
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
-        "requested": "[10.0.16, )",
-        "resolved": "10.0.16",
-        "contentHash": "Q9Ipt6b/cL2Kf6bxu432xjUUccvzBcsUq/4Ki8a+ZcDvs2Vz4U4jmVzt/iOKfFooEXmiLS4NQPgp/GmOny8y/Q=="
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "ip8/LkbVXCEuHXMQnySmDfEk0ggxwmpE91sv5gyiDr0V9YHocO2Sy0GqrT6RYunyuIMpIjse5To5t3mom8NtSg=="
       },
       "ModelContextProtocol.AspNetCore": {
         "type": "Direct",
@@ -28,8 +28,8 @@
       "cheatengine.client": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Fluent": "[1.1.0, )",
-          "CheatEngine.Client.Hosting": "[1.1.0, )"
+          "CheatEngine.Client.Fluent": "[1.2.0, )",
+          "CheatEngine.Client.Hosting": "[1.2.0, )"
         }
       },
       "cheatengine.client.abstractions": {
@@ -42,7 +42,7 @@
       "cheatengine.client.core": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Abstractions": "[1.1.0, )",
+          "CheatEngine.Client.Abstractions": "[1.2.0, )",
           "CheatEngine.SDK.Engine": "[1.0.0, )",
           "CheatEngine.SDK.Hosting": "[1.0.0, )"
         }
@@ -50,20 +50,20 @@
       "cheatengine.client.extensions.dependencyinjection": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Abstractions": "[1.1.0, )",
-          "CheatEngine.Client.Core": "[1.1.0, )"
+          "CheatEngine.Client.Abstractions": "[1.2.0, )",
+          "CheatEngine.Client.Core": "[1.2.0, )"
         }
       },
       "cheatengine.client.fluent": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Abstractions": "[1.1.0, )"
+          "CheatEngine.Client.Abstractions": "[1.2.0, )"
         }
       },
       "cheatengine.client.hosting": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Extensions.DependencyInjection": "[1.1.0, )",
+          "CheatEngine.Client.Extensions.DependencyInjection": "[1.2.0, )",
           "CheatEngine.SDK.Engine": "[1.0.0, )",
           "CheatEngine.SDK.Hosting": "[1.0.0, )"
         }
@@ -71,7 +71,7 @@
       "cheatengine.mcp.core": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client": "[1.1.0, )",
+          "CheatEngine.Client": "[1.2.0, )",
           "ModelContextProtocol": "[2.4.1, )"
         }
       },
