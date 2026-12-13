@@ -15,6 +15,65 @@ public sealed class SourceBuildProfileTests
 		: RepositoryPaths.Root;
 
 	[Theory]
+	[InlineData(false, false)]
+	[InlineData(true, false)]
+	[InlineData(false, true)]
+	[InlineData(true, true)]
+	public async Task PluginCompilerReferences_MixedDependencyLayouts_ResolveAllSixProjects(bool sdkInSrc, bool clientInSrc)
+	{
+		string root = Directory.CreateTempSubdirectory("CheatEngine.Mcp.CompilerLayout-").FullName;
+		try
+		{
+			string sdk = Path.Combine(root, "externals", "CheatEngine.SDK");
+			string client = Path.Combine(root, "externals", "CheatEngine.Client");
+			string analyzers = Path.Combine(sdk, sdkInSrc ? "src" : "analyzers");
+			string sdkGenerators = Path.Combine(sdk, sdkInSrc ? "src" : "source-generators");
+			string clientGenerators = Path.Combine(client, clientInSrc ? "src" : "source-generators");
+			WriteEmptyProject(sdk, "src/CheatEngine.SDK/build/CheatEngine.SDK.props");
+			WriteEmptyProject(client, "src/CheatEngine.Client.Hosting/buildTransitive/CheatEngine.Client.Hosting.props");
+			WriteEmptyProject(client, "src/CheatEngine.Client.Hosting/CheatEngine.Client.Hosting.csproj");
+			WriteCompilerProject(analyzers, "CheatEngine.SDK.Analyzers");
+			WriteCompilerProject(analyzers, "CheatEngine.SDK.Analyzers.CodeFixes");
+			WriteCompilerProject(sdkGenerators, "CheatEngine.SDK.SourceGenerators.EntryPoint");
+			WriteCompilerProject(sdkGenerators, "CheatEngine.SDK.SourceGenerators.LuaBindings");
+			WriteCompilerProject(sdkGenerators, "CheatEngine.SDK.SourceGenerators.Shared");
+			WriteCompilerProject(clientGenerators, "CheatEngine.Client.SourceGenerators.Lua");
+
+			XDocument fixture = XDocument.Parse("""
+				<Project>
+				  <Import Project="$(TestEng)/SourceDependencies.props" />
+				  <Import Project="$(TestEng)/SourcePlugin.props" />
+				  <Target Name="InspectCompilerProjects">
+				    <Error Condition="!Exists('%(ProjectReference.FullPath)')"
+				           Text="Missing compiler project %(ProjectReference.Identity)" />
+				    <Error Condition="'@(ProjectReference->Count())' != '6'"
+				           Text="Expected six compiler projects, got @(ProjectReference)" />
+				  </Target>
+				</Project>
+				""");
+			fixture.Root!.AddFirst(new XElement("PropertyGroup",
+				new XElement("RepoRoot", root + Path.DirectorySeparatorChar),
+				new XElement("TestEng", Path.Combine(RepositoryPaths.Root, "eng"))));
+			(int exitCode, string output) = await RunProfileAsync(fixture, "InspectCompilerProjects");
+			Assert.True(exitCode == 0, output);
+		}
+		finally
+		{
+			await TestDirectory.DeleteAsync(root);
+		}
+	}
+
+	private static void WriteCompilerProject(string directory, string name) =>
+		WriteEmptyProject(directory, Path.Combine(name, name + ".csproj"));
+
+	private static void WriteEmptyProject(string directory, string relativePath)
+	{
+		string path = Path.Combine(directory, relativePath);
+		Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+		File.WriteAllText(path, "<Project />");
+	}
+
+	[Theory]
 	[InlineData("Debug")]
 	[InlineData("Release")]
 	public async Task SourceReferencesUseOnePlatformAndConfigurationForDirectAndTransitiveDependencies(string configuration)
