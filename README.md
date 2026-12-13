@@ -7,7 +7,7 @@ Connect an MCP client to one or more Cheat Engine 7.7 instances on Windows x64.
 [![Build](https://img.shields.io/github/actions/workflow/status/CheatEngineNet/CheatEngine.Mcp/build.yml?branch=main&style=flat-square)](https://github.com/CheatEngineNet/CheatEngine.Mcp/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/CheatEngineNet/CheatEngine.Mcp?style=flat-square)](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/latest)
 
-[Documentation](https://cheatenginenet.github.io/docs/mcp/) &middot; [Quick start](#install-and-connect) &middot; [Setup guide](docs/setup.md) &middot; [Contributing](CONTRIBUTING.md)
+[Documentation](https://cheatenginenet.github.io/docs/mcp/) &middot; [Quick start](#install-and-connect) &middot; [Setup guide](docs/setup.md) &middot; [Changelog](CHANGELOG.md) &middot; [Contributing](CONTRIBUTING.md)
 
 </div>
 

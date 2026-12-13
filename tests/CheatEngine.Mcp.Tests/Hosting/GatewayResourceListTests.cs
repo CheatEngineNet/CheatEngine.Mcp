@@ -16,6 +16,8 @@ namespace CheatEngine.Mcp.Tests.Hosting;
 /// </summary>
 public sealed class GatewayResourceListTests
 {
+	private const string RuntimeBackendUri = McpResourceUris.InstancePrefix + "runtime";
+
 	/// <summary>Every concrete (untemplated) live resource, after <c>cheatengine://instance/</c>, by URI.</summary>
 	private static readonly string[] ConcretePaths =
 	[
@@ -28,22 +30,25 @@ public sealed class GatewayResourceListTests
 	[Fact]
 	public void ToGateway_SeparateListings_KeepIndependentMetadataAndBackendUris()
 	{
+		const string details = "details";
+		const string label = "label";
+		const string original = "original";
 		Resource backend = new()
 		{
 			Name = "runtime",
-			Uri = "cheatengine://instance/runtime",
-			Meta = new JsonObject { ["details"] = new JsonObject { ["label"] = "original" } }
+			Uri = RuntimeBackendUri,
+			Meta = new JsonObject { [details] = new JsonObject { [label] = original } }
 		};
 		InstanceListEntry instance = new("ce-1234-0123456789abcdef0123456789abcdef", "Main", 1234, "2.0.0");
 
 		Resource first = GatewayResourceCatalog.ToGateway(backend, instance);
-		first.Meta!["details"]!["label"] = "changed";
+		first.Meta![details]![label] = "changed";
 		Resource second = GatewayResourceCatalog.ToGateway(backend, instance);
 
-		Assert.Equal("cheatengine://instance/runtime", backend.Uri);
+		Assert.Equal(RuntimeBackendUri, backend.Uri);
 		Assert.Equal($"cheatengine://instances/{instance.InstanceId}/runtime", second.Uri);
-		Assert.Equal("original", second.Meta!["details"]!["label"]!.GetValue<string>());
-		Assert.Equal("original", backend.Meta!["details"]!["label"]!.GetValue<string>());
+		Assert.Equal(original, second.Meta![details]![label]!.GetValue<string>());
+		Assert.Equal(original, backend.Meta![details]![label]!.GetValue<string>());
 	}
 
 	[Fact]
@@ -175,7 +180,7 @@ public sealed class GatewayResourceListTests
 
 		ReadResourceResult result = await client.ReadResourceAsync(runtime, cancellationToken: Token);
 
-		Assert.Equal(["cheatengine://instance/runtime"], backend.ReadUris);
+		Assert.Equal([RuntimeBackendUri], backend.ReadUris);
 		Assert.Equal(runtime, Assert.IsType<TextResourceContents>(result.Contents[0]).Uri);
 	}
 

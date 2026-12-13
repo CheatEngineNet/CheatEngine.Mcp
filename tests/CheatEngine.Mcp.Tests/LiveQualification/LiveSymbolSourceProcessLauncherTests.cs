@@ -59,41 +59,41 @@ public sealed class LiveSymbolSourceProcessLauncherTests
 			get; init;
 		}
 
-		public LiveSymbolSourceCreatedProcess CreateSuspended(LiveSymbolSourceProcessLaunchRequest request)
+		ILiveSymbolSourceCreatedProcess ILiveSymbolSourceProcessNativeAdapter.CreateSuspended(LiveSymbolSourceProcessLaunchRequest request)
 		{
 			Events.Add("create");
 			ThrowIfRequested("create");
 			return new RecordingProcess(42, Events);
 		}
 
-		public ILiveSymbolSourceProcessJob CreateJob()
+		ILiveSymbolSourceProcessJob ILiveSymbolSourceProcessNativeAdapter.CreateJob()
 		{
 			Events.Add("job");
 			ThrowIfRequested("job");
 			return new RecordingJob(Events);
 		}
 
-		public void ConfigureKillOnClose(ILiveSymbolSourceProcessJob job)
+		void ILiveSymbolSourceProcessNativeAdapter.ConfigureKillOnClose(ILiveSymbolSourceProcessJob job)
 		{
 			Events.Add("configure");
 			ThrowIfRequested("configure");
 		}
 
-		public void AssignProcessToJob(ILiveSymbolSourceProcessJob job, LiveSymbolSourceCreatedProcess process)
+		void ILiveSymbolSourceProcessNativeAdapter.AssignProcessToJob(ILiveSymbolSourceProcessJob job, ILiveSymbolSourceCreatedProcess process)
 		{
 			Events.Add("assign");
 			ThrowIfRequested("assign");
 		}
 
-		public void Resume(LiveSymbolSourceCreatedProcess process)
+		void ILiveSymbolSourceProcessNativeAdapter.Resume(ILiveSymbolSourceCreatedProcess process)
 		{
 			Events.Add("resume");
 			ThrowIfRequested("resume");
 		}
 
-		public void Terminate(LiveSymbolSourceCreatedProcess process) => Events.Add("terminate");
+		void ILiveSymbolSourceProcessNativeAdapter.Terminate(ILiveSymbolSourceCreatedProcess process) => Events.Add("terminate");
 
-		public void WaitForExit(LiveSymbolSourceCreatedProcess process) => Events.Add("wait");
+		void ILiveSymbolSourceProcessNativeAdapter.WaitForExit(ILiveSymbolSourceCreatedProcess process) => Events.Add("wait");
 
 		private void ThrowIfRequested(string operation)
 		{
@@ -104,10 +104,12 @@ public sealed class LiveSymbolSourceProcessLauncherTests
 		}
 	}
 
-	private sealed class RecordingProcess(int processId, List<string> events) : LiveSymbolSourceCreatedProcess(processId)
+	private sealed class RecordingProcess(int processId, List<string> events) : ILiveSymbolSourceCreatedProcess
 	{
-		public override void DisposeThread() => events.Add("thread-dispose");
-		public override void Dispose() => events.Add("process-dispose");
+		public int ProcessId { get; } = processId;
+
+		void ILiveSymbolSourceCreatedProcess.DisposeThread() => events.Add("thread-dispose");
+		public void Dispose() => events.Add("process-dispose");
 	}
 
 	private sealed class RecordingJob(List<string> events) : ILiveSymbolSourceProcessJob

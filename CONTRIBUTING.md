@@ -310,6 +310,11 @@ The [test project README](tests/CheatEngine.Mcp.Tests/README.md) describes the l
 
 ### Static analysis with Sonda
 
+CI follows C# renames within a directory and moves from `libs/` or `srcs/` to `src/` that keep the same relative path.
+Git must detect at least 90% similarity. The runner compares the original base files at their new paths so edits
+remain visible. It verifies both the exact base contents and the unchanged checkout tree before scanning.
+The comparison commits exist only on the runner.
+
 [Sonda](https://github.com/lvaoliveira/sonda) scans the repository on a Linux runner and imports Cobertura coverage from the Debug test run.
 The job summary shows the new-code gate, and the `sonda-report` artifact contains the full JSON report, including analyzer warnings.
 [`sonda.toml`](sonda.toml) defines the scan scope and thresholds.

@@ -74,6 +74,16 @@ internal sealed class GatewayResourceCatalog(GatewayPrimitiveCatalog primitives)
 		return routed;
 	}
 
+	/// <summary>Clones a backend template through its JSON form and swaps in the gateway prefix.</summary>
+	/// <param name="backend">A backend live resource or template.</param>
+	/// <returns>The gateway template.</returns>
+	internal static ResourceTemplate ToGateway(ResourceTemplate backend)
+	{
+		ResourceTemplate routed = GatewayCatalogJson.Clone(backend);
+		routed.UriTemplate = RoutedTemplateUri(backend);
+		return routed;
+	}
+
 	/// <summary>Whether a backend live URI names one of the composed live resources.</summary>
 	/// <param name="backendUri">A <c>cheatengine://instance/…</c> URI.</param>
 	/// <returns><see langword="true" /> when a backend would serve it.</returns>
@@ -92,16 +102,6 @@ internal sealed class GatewayResourceCatalog(GatewayPrimitiveCatalog primitives)
 	{
 		ArgumentNullException.ThrowIfNull(uriTemplate);
 		return _routing.Value.ByTemplate.TryGetValue(uriTemplate, out resource);
-	}
-
-	/// <summary>Clones a backend template through its JSON form and swaps in the gateway prefix.</summary>
-	/// <param name="backend">A backend live resource or template.</param>
-	/// <returns>The gateway template.</returns>
-	internal static ResourceTemplate ToGateway(ResourceTemplate backend)
-	{
-		ResourceTemplate routed = GatewayCatalogJson.Clone(backend);
-		routed.UriTemplate = RoutedTemplateUri(backend);
-		return routed;
 	}
 
 	private static string RoutedTemplateUri(ResourceTemplate backend)

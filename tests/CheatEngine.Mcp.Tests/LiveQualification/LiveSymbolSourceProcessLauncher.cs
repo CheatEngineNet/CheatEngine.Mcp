@@ -42,7 +42,7 @@ internal sealed class LiveSymbolSourceProcessLauncher
 	private LiveSymbolSourceProcessJobReceipt LaunchCore(LiveSymbolSourceProcessLaunchRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		LiveSymbolSourceCreatedProcess? process = null;
+		ILiveSymbolSourceCreatedProcess? process = null;
 		ILiveSymbolSourceProcessJob? job = null;
 		try
 		{
@@ -134,9 +134,9 @@ internal sealed class LiveSymbolSourceProcessJobReceipt : IDisposable
 {
 	private readonly ILiveSymbolSourceProcessNativeAdapter _native;
 	private ILiveSymbolSourceProcessJob? _job;
-	private LiveSymbolSourceCreatedProcess? _process;
+	private ILiveSymbolSourceCreatedProcess? _process;
 
-	internal LiveSymbolSourceProcessJobReceipt(LiveSymbolSourceCreatedProcess process,
+	internal LiveSymbolSourceProcessJobReceipt(ILiveSymbolSourceCreatedProcess process,
 		ILiveSymbolSourceProcessJob job, ILiveSymbolSourceProcessNativeAdapter native)
 	{
 		ProcessId = process.ProcessId;
@@ -168,20 +168,22 @@ internal sealed class LiveSymbolSourceProcessJobReceipt : IDisposable
 
 internal interface ILiveSymbolSourceProcessNativeAdapter
 {
-	public LiveSymbolSourceCreatedProcess CreateSuspended(LiveSymbolSourceProcessLaunchRequest request);
+	public ILiveSymbolSourceCreatedProcess CreateSuspended(LiveSymbolSourceProcessLaunchRequest request);
 	public ILiveSymbolSourceProcessJob CreateJob();
 	public void ConfigureKillOnClose(ILiveSymbolSourceProcessJob job);
-	public void AssignProcessToJob(ILiveSymbolSourceProcessJob job, LiveSymbolSourceCreatedProcess process);
-	public void Resume(LiveSymbolSourceCreatedProcess process);
-	public void Terminate(LiveSymbolSourceCreatedProcess process);
-	public void WaitForExit(LiveSymbolSourceCreatedProcess process);
+	public void AssignProcessToJob(ILiveSymbolSourceProcessJob job, ILiveSymbolSourceCreatedProcess process);
+	public void Resume(ILiveSymbolSourceCreatedProcess process);
+	public void Terminate(ILiveSymbolSourceCreatedProcess process);
+	public void WaitForExit(ILiveSymbolSourceCreatedProcess process);
 }
 
-internal abstract class LiveSymbolSourceCreatedProcess(int processId) : IDisposable
+internal interface ILiveSymbolSourceCreatedProcess : IDisposable
 {
-	internal int ProcessId { get; } = processId;
-	public abstract void DisposeThread();
-	public abstract void Dispose();
+	public int ProcessId
+	{
+		get;
+	}
+	public void DisposeThread();
 }
 
 internal interface ILiveSymbolSourceProcessJob : IDisposable
@@ -200,7 +202,7 @@ internal sealed partial class WindowsLiveSymbolSourceProcessNativeAdapter : ILiv
 	private const uint WaitTimeout = 258;
 	private const uint SourceHostExitTimeoutMilliseconds = 5000;
 
-	public unsafe LiveSymbolSourceCreatedProcess CreateSuspended(LiveSymbolSourceProcessLaunchRequest request)
+	public unsafe ILiveSymbolSourceCreatedProcess CreateSuspended(LiveSymbolSourceProcessLaunchRequest request)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.FileName);
 		ArgumentException.ThrowIfNullOrWhiteSpace(request.WorkingDirectory);
@@ -251,7 +253,7 @@ internal sealed partial class WindowsLiveSymbolSourceProcessNativeAdapter : ILiv
 		}
 	}
 
-	public void AssignProcessToJob(ILiveSymbolSourceProcessJob job, LiveSymbolSourceCreatedProcess process)
+	public void AssignProcessToJob(ILiveSymbolSourceProcessJob job, ILiveSymbolSourceCreatedProcess process)
 	{
 		if (job is not WindowsLiveSymbolSourceProcessJob windowsJob || process is not WindowsLiveSymbolSourceCreatedProcess windowsProcess)
 		{
@@ -263,7 +265,7 @@ internal sealed partial class WindowsLiveSymbolSourceProcessNativeAdapter : ILiv
 		}
 	}
 
-	public void Resume(LiveSymbolSourceCreatedProcess process)
+	public void Resume(ILiveSymbolSourceCreatedProcess process)
 	{
 		if (process is not WindowsLiveSymbolSourceCreatedProcess windowsProcess)
 		{
@@ -275,7 +277,7 @@ internal sealed partial class WindowsLiveSymbolSourceProcessNativeAdapter : ILiv
 		}
 	}
 
-	public void Terminate(LiveSymbolSourceCreatedProcess process)
+	public void Terminate(ILiveSymbolSourceCreatedProcess process)
 	{
 		if (process is WindowsLiveSymbolSourceCreatedProcess windowsProcess &&
 			TerminateProcess(windowsProcess.ProcessHandle, 1) == 0 && Marshal.GetLastPInvokeError() != StillActive)
@@ -284,7 +286,7 @@ internal sealed partial class WindowsLiveSymbolSourceProcessNativeAdapter : ILiv
 		}
 	}
 
-	public void WaitForExit(LiveSymbolSourceCreatedProcess process)
+	public void WaitForExit(ILiveSymbolSourceCreatedProcess process)
 	{
 		if (process is not WindowsLiveSymbolSourceCreatedProcess windowsProcess)
 		{
@@ -453,18 +455,20 @@ internal sealed partial class WindowsLiveSymbolSourceProcessNativeAdapter : ILiv
 	}
 
 	private sealed class WindowsLiveSymbolSourceCreatedProcess(int processId, SafeKernelHandle process,
-		SafeKernelHandle thread) : LiveSymbolSourceCreatedProcess(processId)
+		SafeKernelHandle thread) : ILiveSymbolSourceCreatedProcess
 	{
+		public int ProcessId { get; } = processId;
+
 		internal SafeKernelHandle ProcessHandle { get; } = process;
 		internal SafeKernelHandle ThreadHandle { get; } = thread;
 
-		public override void Dispose()
+		public void Dispose()
 		{
 			DisposeThread();
 			ProcessHandle.Dispose();
 		}
 
-		public override void DisposeThread() => ThreadHandle.Dispose();
+		public void DisposeThread() => ThreadHandle.Dispose();
 	}
 
 	private sealed class WindowsLiveSymbolSourceProcessJob(SafeKernelHandle handle) : ILiveSymbolSourceProcessJob
