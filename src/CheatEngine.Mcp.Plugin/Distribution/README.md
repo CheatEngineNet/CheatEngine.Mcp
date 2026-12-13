@@ -49,6 +49,8 @@ Disable and re-enable the plugin after changing its settings.
 Logs are written to the data directory as `CheatEngine.Mcp.<CE PID>.log`.
 
 To update, disable the plugin, close Cheat Engine and stop the gateway.
+Follow [Requirements](#requirements) to select .NET 11 in `ce.runtimeconfig.json` before restarting with the 2.1.0 ZIP.
+If you roll back to the 2.0.0 ZIP, restore its .NET 10 host setting while Cheat Engine is closed.
 Replace `CheatEngine.Mcp.dll` and `CheatEngine.Mcp.Gateway.exe` together from the same release.
 Remove an old folder-based plugin entry before adding this DLL.
 Keep personal settings in the user data directory.

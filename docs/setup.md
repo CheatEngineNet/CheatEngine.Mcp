@@ -282,11 +282,17 @@ Its [support report checklist](../src/CheatEngine.Mcp.Resources/Knowledge/Docume
 
 ### Updating or removing the installation
 
-To update, finish task cleanup, close Cheat Engine, stop the client's MCP connection, and replace the plugin DLL and gateway together from one build.
-Restart Cheat Engine, enable the plugin and reconnect the client to refresh its tool list.
-Call `instance_list` again before reusing a previous session.
+1. Finish task cleanup, disable the plugin, close Cheat Engine and stop the client's MCP connection.
+2. [Prepare Cheat Engine's .NET host](#2-prepare-cheat-engines-net-host) for the new DLL before restarting.
+   When upgrading from the 2.0.0 ZIP to the 2.1.0 ZIP, install all three x64 .NET 11 runtimes and select .NET 11 in `ce.runtimeconfig.json`.
+   This setting affects every managed plugin in the installation.
+3. Replace the plugin DLL and gateway together from one build.
+4. Restart Cheat Engine, enable the plugin and reconnect the client to refresh its tool list.
+   Call `instance_list` again to get the current instance IDs.
+
 User settings survive because they are outside the distribution.
 Keep the previous matching package and client registration as a rollback copy.
+If you restore the 2.0.0 ZIP, close Cheat Engine and switch its host back to .NET 10 before restarting.
 For a locked gateway, partial upgrade or rollback, follow the [recovery steps](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/connection-troubleshooting.md#several-instances-updates-and-removal) before resuming work.
 
 To remove the integration, release or manually restore task-owned state, disable the plugin, remove the gateway registration from the AI client, and then delete the deployment files.
