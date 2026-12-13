@@ -64,6 +64,8 @@ SDK changes the runtime version, update this table.
 
 ## Where the texts come from
 
+Upstream license links use absolute URLs pinned to the source commits so they work in the distribution without a source checkout.
+
 | Component | Upstream license file |
 |---|---|
 | CheatEngine.Client | <https://github.com/CheatEngineNet/CheatEngine.Client/blob/85e9ca8235d9c7f597bee4c960ebb41a7f9377e4/LICENSE> (the recorded submodule commit) |
