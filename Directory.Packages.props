@@ -2,6 +2,9 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <!-- Keep the runtime packages on the same patch line as the corresponding Client target. -->
+    <_CeMcpExtensionsVersion>11.0.1</_CeMcpExtensionsVersion>
+    <_CeMcpExtensionsVersion Condition="'$(TargetFramework)' == 'net10.0'">10.0.16</_CeMcpExtensionsVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Costura.Fody" Version="6.2.0"/>
@@ -17,10 +20,10 @@
     <!-- Pin compatible transitive dependency versions alongside the Client source projects. -->
     <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.1"/>
     <PackageVersion Include="Microsoft.DiaSymReader" Version="2.2.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.FileProviders.Abstractions" Version="10.0.16"/>
-    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16"/>
+    <PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="$(_CeMcpExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.DependencyModel" Version="$(_CeMcpExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Abstractions" Version="$(_CeMcpExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.FileProviders.Abstractions" Version="$(_CeMcpExtensionsVersion)"/>
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="$(_CeMcpExtensionsVersion)"/>
   </ItemGroup>
 </Project>

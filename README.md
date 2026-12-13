@@ -86,6 +86,9 @@ If the list is empty, check **MCP: Enabled** and confirm the gateway and Cheat E
 ## Build from source
 
 Use [SDK 11.0.101](global.json), PowerShell 7 and the Windows C++ build tools for Native AOT.
+The source build uses the pinned CheatEngine.SDK 3 and CheatEngine.Client 2 projects.
+No local NuGet feed is required.
+Update the submodules before building so the plugin and Client share one SDK revision.
 Run from the repository root.
 
 ```powershell
