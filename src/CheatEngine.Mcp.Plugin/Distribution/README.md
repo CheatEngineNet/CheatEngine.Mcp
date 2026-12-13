@@ -17,7 +17,8 @@ The host configuration affects every managed plugin in that installation.
 
 1. Run `dotnet --list-runtimes` and check for x64 versions of `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` and `Microsoft.WindowsDesktop.App`.
    Install patch 11.0.1 or a newer 11.0.x patch for all three.
-2. Close Cheat Engine before editing `ce.runtimeconfig.json` beside its executable.
+2. Close Cheat Engine and locate `ce.runtimeconfig.json` beside its executable.
+   Before editing it, save a copy outside the installation folder so you can restore custom runtime settings.
    Set `runtimeOptions.tfm` to `net11.0` and all three versions under `runtimeOptions.frameworks` to `11.0.0` with `LatestMinor` roll-forward.
    Preserve unrelated settings.
 3. For a [local .NET 10 compatibility build](https://github.com/CheatEngineNet/CheatEngine.Mcp/blob/v2.1.0/docs/setup.md#build-from-source), use the matching x64 10.0.x runtimes, `net10.0` and `10.0.0` instead.
@@ -50,8 +51,8 @@ Logs are written to the data directory as `CheatEngine.Mcp.<CE PID>.log`.
 
 To update, disable the plugin, close Cheat Engine and stop the gateway.
 Follow [Requirements](#requirements) to select .NET 11 in `ce.runtimeconfig.json` before restarting with the 2.1.0 ZIP.
-If you roll back to the 2.0.0 ZIP, restore its .NET 10 host setting while Cheat Engine is closed.
 Replace `CheatEngine.Mcp.dll` and `CheatEngine.Mcp.Gateway.exe` together from the same release.
+To roll back to the 2.0.0 ZIP, restore both binaries and your saved .NET 10 host settings while Cheat Engine and the gateway are closed.
 Remove an old folder-based plugin entry before adding this DLL.
 Keep personal settings in the user data directory.
 

@@ -111,7 +111,7 @@ If you built the .NET 10 compatibility version, use the TFM and versions from th
 }
 ```
 
-Restart Cheat Engine after changing this file.
+Changes take effect when Cheat Engine restarts. If you are upgrading, replace the plugin and gateway before restarting.
 Installing another runtime leaves the selected major version unchanged.
 
 ### 3. Enable the plugin
@@ -283,7 +283,8 @@ Its [support report checklist](../src/CheatEngine.Mcp.Resources/Knowledge/Docume
 ### Updating or removing the installation
 
 1. Finish task cleanup, disable the plugin, close Cheat Engine and stop the client's MCP connection.
-2. [Prepare Cheat Engine's .NET host](#2-prepare-cheat-engines-net-host) for the new DLL before restarting.
+2. Before editing `ce.runtimeconfig.json`, keep a copy outside the installation folder so you can restore any custom runtime settings.
+   [Prepare Cheat Engine's .NET host](#2-prepare-cheat-engines-net-host) for the new DLL.
    When upgrading from the 2.0.0 ZIP to the 2.1.0 ZIP, install all three x64 .NET 11 runtimes and select .NET 11 in `ce.runtimeconfig.json`.
    This setting affects every managed plugin in the installation.
 3. Replace the plugin DLL and gateway together from one build.
@@ -292,7 +293,8 @@ Its [support report checklist](../src/CheatEngine.Mcp.Resources/Knowledge/Docume
 
 User settings survive because they are outside the distribution.
 Keep the previous matching package and client registration as a rollback copy.
-If you restore the 2.0.0 ZIP, close Cheat Engine and switch its host back to .NET 10 before restarting.
+To roll back to the 2.0.0 ZIP, close Cheat Engine, stop the gateway and restore the previous plugin and gateway together.
+Restore your saved .NET 10 host settings, including any custom `rollForward` policy, before restarting.
 For a locked gateway, partial upgrade or rollback, follow the [recovery steps](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/connection-troubleshooting.md#several-instances-updates-and-removal) before resuming work.
 
 To remove the integration, release or manually restore task-owned state, disable the plugin, remove the gateway registration from the AI client, and then delete the deployment files.
