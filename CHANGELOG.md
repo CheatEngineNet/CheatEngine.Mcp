@@ -6,6 +6,7 @@
 
 - Source builds use CheatEngine.SDK 3 and CheatEngine.Client 2.
   After pulling, run `git submodule update --init --recursive` and rebuild the full distribution.
+  The default build uses Microsoft.Extensions 11.0.1 and the .NET 10 build keeps 10.0.16.
   The plugin configuration and MCP protocol are unchanged.
   Developers extending the plugin can keep their Client `Configure` override.
   Direct SDK plugins must [update both lifecycle callbacks](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/7ca41f85eb31a31cd10299514fb6964c88809c35/MIGRATION.md).
