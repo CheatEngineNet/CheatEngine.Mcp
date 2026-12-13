@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 
 using Microsoft.Win32.SafeHandles;
 
@@ -95,16 +96,19 @@ internal static partial class WindowsAnchoredFiles
 		int nameLengthOffset = checked(rootOffset + IntPtr.Size);
 		int nameOffset = checked(nameLengthOffset + sizeof(uint));
 		int informationLength = checked(nameOffset + nameBytes + IntPtr.Size - sizeof(uint));
+		// The root handle is embedded in the buffer, so LibraryImport cannot retain it for us.
+		SafeHandleMarshaller<SafeFileHandle>.ManagedToUnmanagedIn root = default;
 		nint information = Marshal.AllocHGlobal(informationLength);
 		try
 		{
+			root.FromManaged(directory);
 			for (int index = 0; index < informationLength; index++)
 			{
 				Marshal.WriteByte(information, index, 0);
 			}
 
 			Marshal.WriteByte(information, 0, overwrite ? (byte) 1 : (byte) 0);
-			Marshal.WriteIntPtr(information, rootOffset, directory.DangerousGetHandle());
+			Marshal.WriteIntPtr(information, rootOffset, root.ToUnmanaged());
 			Marshal.WriteInt32(information, nameLengthOffset, nameBytes);
 			Marshal.Copy(name.ToCharArray(), 0, IntPtr.Add(information, nameOffset), name.Length);
 			int status = NtSetInformationFile(file, out _, information, checked((uint) informationLength),
@@ -113,6 +117,7 @@ internal static partial class WindowsAnchoredFiles
 		}
 		finally
 		{
+			root.Free();
 			Marshal.FreeHGlobal(information);
 		}
 	}
@@ -142,17 +147,21 @@ internal static partial class WindowsAnchoredFiles
 		}
 
 		int nameBytes = checked(name.Length * sizeof(char));
-		nint characters = Marshal.StringToHGlobalUni(name);
-		nint unicode = Marshal.AllocHGlobal(checked(IntPtr.Size * 2));
+		SafeHandleMarshaller<SafeFileHandle>.ManagedToUnmanagedIn root = default;
+		nint characters = 0;
+		nint unicode = 0;
 		try
 		{
+			root.FromManaged(directory);
+			characters = Marshal.StringToHGlobalUni(name);
+			unicode = Marshal.AllocHGlobal(checked(IntPtr.Size * 2));
 			Marshal.WriteInt16(unicode, 0, unchecked((short) nameBytes));
 			Marshal.WriteInt16(unicode, sizeof(short), unchecked((short) (nameBytes + sizeof(char))));
 			Marshal.WriteIntPtr(unicode, IntPtr.Size, characters);
 			NativeObjectAttributes attributes = new()
 			{
 				Length = checked((uint) (IntPtr.Size * 6)),
-				RootDirectory = directory.DangerousGetHandle(),
+				RootDirectory = root.ToUnmanaged(),
 				ObjectName = unicode,
 				Attributes = ObjectCaseInsensitive | ObjectDontReparse
 			};
@@ -175,6 +184,7 @@ internal static partial class WindowsAnchoredFiles
 		}
 		finally
 		{
+			root.Free();
 			Marshal.FreeHGlobal(unicode);
 			Marshal.FreeHGlobal(characters);
 		}

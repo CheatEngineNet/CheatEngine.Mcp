@@ -1,23 +1,22 @@
 # Live-test infrastructure attribution
 
-These six C# helpers are adapted from the MIT-licensed CheatEngine.Client test suite at commit
-`f88de3d843252c9139f08c71531a02f03c0516bb`:
+MCP's live tests use helpers adapted from six files in the MIT-licensed
+[CheatEngine.Client test suite](https://github.com/CheatEngineNet/CheatEngine.Client/tree/f88de3d843252c9139f08c71531a02f03c0516bb/tests/CheatEngine.Client.Tests/LiveQualification).
+The table maps the original files at commit `f88de3d843252c9139f08c71531a02f03c0516bb` to this directory.
 
-- `CheatEngineInstallation.cs`
-- `CheatEngineRegistryGuard.cs`
-- `ICheatEngineUserStateGuard.cs` (imported as `CheatEngineUserState.cs`)
-- `DebugOutputCapture.cs`
-- `RegistrySnapshot.cs`
-- `SandboxLayout.cs`
-
-Source: https://github.com/CheatEngineNet/CheatEngine.Client/tree/f88de3d843252c9139f08c71531a02f03c0516bb/tests/CheatEngine.Client.Tests/LiveQualification
+| Original Client file | MCP test files |
+| --- | --- |
+| `CheatEngineInstallation.cs` | [CheatEngineInstallation.cs](CheatEngineInstallation.cs) |
+| `CheatEngineRegistryGuard.cs` | [CheatEngineRegistryGuard.cs](CheatEngineRegistryGuard.cs) |
+| `CheatEngineUserState.cs` | [ICheatEngineUserStateGuard.cs](ICheatEngineUserStateGuard.cs) and [ICheatEngineUserStateScope.cs](ICheatEngineUserStateScope.cs) |
+| `DebugOutputCapture.cs` | [DebugOutputCapture.cs](DebugOutputCapture.cs) |
+| `RegistrySnapshot.cs` | [RegistrySnapshot.cs](RegistrySnapshot.cs) |
+| `SandboxLayout.cs` | [SandboxLayout.cs](SandboxLayout.cs) |
 
 Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.Client contributors.
-Licensed under the MIT License: the license text is in the *MIT License* section of `THIRD-PARTY-NOTICES.md` at the
-repository root, where it applies with the copyright line above. Upstream license file:
-https://github.com/CheatEngineNet/CheatEngine.Client/blob/f88de3d843252c9139f08c71531a02f03c0516bb/LICENSE
+The [MIT License](../../../../THIRD-PARTY-NOTICES.md#mit-license) applies with the copyright line above.
+See the [original license](https://github.com/CheatEngineNet/CheatEngine.Client/blob/f88de3d843252c9139f08c71531a02f03c0516bb/LICENSE).
 
-Only the namespace and attribution header were changed when importing these helpers. They preserve the
-installation-copy, debug-capture, settings-backup, and crash-recovery behavior used by this repository's live tests. The
-path predicate they require lives in the MCP test opt-in policy. These are test support files, not a source build of the
-Client library; runtime Client assemblies come exclusively from NuGet.
+The helpers copy the installation, capture debug output, back up settings and recover state after a crash.
+They use the path checks in MCP's test opt-in policy. The runtime Client assemblies are built separately
+from the pinned `externals/CheatEngine.Client` submodule.

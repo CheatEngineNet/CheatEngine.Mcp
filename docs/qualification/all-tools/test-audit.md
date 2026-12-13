@@ -42,14 +42,14 @@ Use the [test guide](../../../tests/CheatEngine.Mcp.Tests/README.md) for command
 
 ## Records and limits
 
-- [207-row tool matrix](../../../artifacts/tool-double-audit-20261027/tool-matrix.md)
-- [Combined audit and exact test outcomes](../../../artifacts/tool-double-audit-20261027/double-audit.json)
-- [Release qualification report](../../../artifacts/tool-double-audit-20261027/qualification-release-final/tool-results.json)
-- [Debug qualification report](../../../artifacts/tool-double-audit-20261027/qualification-debug-final/tool-results.json)
-- [Independent first-half review](../../../artifacts/tool-double-audit-20261027/behavior-a.md)
-  and [second-half review](../../../artifacts/tool-double-audit-20261027/behavior-b.md)
-- [Review of fixes](../../../artifacts/tool-double-audit-20261027/followup-review.md)
-  and [evidence-map closeout](../../../artifacts/tool-double-audit-20261027/evidence-closeout-review.md)
+- 207-row tool matrix (`artifacts/tool-double-audit-20261027/tool-matrix.md`)
+- Combined audit and exact test outcomes (`artifacts/tool-double-audit-20261027/double-audit.json`)
+- Release qualification report (`artifacts/tool-double-audit-20261027/qualification-release-final/tool-results.json`)
+- Debug qualification report (`artifacts/tool-double-audit-20261027/qualification-debug-final/tool-results.json`)
+- Independent first-half review (`artifacts/tool-double-audit-20261027/behavior-a.md`)
+  and second-half review (`artifacts/tool-double-audit-20261027/behavior-b.md`)
+- Review of fixes (`artifacts/tool-double-audit-20261027/followup-review.md`)
+  and evidence-map closeout (`artifacts/tool-double-audit-20261027/evidence-closeout-review.md`)
 
 These local records are ignored artifacts, with input/report digests recorded for review.
 The separate Roslyn source-file pairing analyzer included generated candidate trees and

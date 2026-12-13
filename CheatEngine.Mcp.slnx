@@ -2,6 +2,7 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig"/>
     <File Path=".gitmodules"/>
+    <File Path="CHANGELOG.md"/>
     <File Path="CONTRIBUTING.md"/>
     <File Path="Directory.Build.props"/>
     <File Path="Directory.Build.targets"/>
@@ -13,21 +14,38 @@
     <File Path="THIRD-PARTY-NOTICES.md"/>
   </Folder>
   <Folder Name="/eng/">
+    <File Path="eng/Convert-SondaCoverage.ps1"/>
+    <File Path="eng/Distribution.ps1"/>
     <File Path="eng/Publish.ps1"/>
+    <File Path="eng/Release.ps1"/>
     <File Path="eng/SourceDependencies.props"/>
     <File Path="eng/SourcePlugin.props"/>
+    <File Path="eng/Stage-QualificationPackage.ps1"/>
+    <File Path="eng/Test-InstalledCheatEngine.ps1"/>
     <File Path="eng/Tests.props"/>
+    <File Path="eng/Update-NuGetLocks.ps1"/>
   </Folder>
-  <Folder Name="/libs/">
-    <Project Path="libs/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
+  <Folder Name="/eng/dotnet10/">
+    <File Path="eng/dotnet10/global.json"/>
+    <File Path="eng/dotnet10/locks.targets"/>
+    <File Path="eng/dotnet10/Verify.ps1"/>
   </Folder>
-  <Folder Name="/srcs/">
-    <Project Path="srcs/CheatEngine.Mcp.Gateway/CheatEngine.Mcp.Gateway.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Hosting/CheatEngine.Mcp.Hosting.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Plugin/CheatEngine.Mcp.Plugin.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Prompts/CheatEngine.Mcp.Prompts.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Resources/CheatEngine.Mcp.Resources.csproj"/>
-    <Project Path="srcs/CheatEngine.Mcp.Tools/CheatEngine.Mcp.Tools.csproj"/>
+  <Folder Name="/docs/">
+    <File Path="docs/investigation-notes.md"/>
+    <File Path="docs/offline-il2cpp.md"/>
+    <File Path="docs/process-pagination.md"/>
+    <File Path="docs/qualification/all-tools/README.md"/>
+    <File Path="docs/setup.md"/>
+    <File Path="docs/structure-interchange.md"/>
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Gateway/CheatEngine.Mcp.Gateway.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Hosting/CheatEngine.Mcp.Hosting.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Plugin/CheatEngine.Mcp.Plugin.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Prompts/CheatEngine.Mcp.Prompts.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Resources/CheatEngine.Mcp.Resources.csproj"/>
+    <Project Path="src/CheatEngine.Mcp.Tools/CheatEngine.Mcp.Tools.csproj"/>
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CheatEngine.Mcp.LiveTarget/CheatEngine.Mcp.LiveTarget.csproj"/>

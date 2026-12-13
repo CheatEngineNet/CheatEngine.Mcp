@@ -4,13 +4,13 @@
     <NoWarn>$(NoWarn);CECLIENT5001;CECLIENT5002;CECLIENT5003;CECLIENT5004</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../srcs/CheatEngine.Mcp.Plugin/CheatEngine.Mcp.Plugin.csproj"/>
-    <ProjectReference Include="../../srcs/CheatEngine.Mcp.Gateway/CheatEngine.Mcp.Gateway.csproj"/>
-    <ProjectReference Include="../../srcs/CheatEngine.Mcp.Hosting/CheatEngine.Mcp.Hosting.csproj"/>
-    <ProjectReference Include="../../srcs/CheatEngine.Mcp.Prompts/CheatEngine.Mcp.Prompts.csproj"/>
-    <ProjectReference Include="../../srcs/CheatEngine.Mcp.Resources/CheatEngine.Mcp.Resources.csproj"/>
-    <ProjectReference Include="../../srcs/CheatEngine.Mcp.Tools/CheatEngine.Mcp.Tools.csproj"/>
-    <ProjectReference Include="../../libs/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Mcp.Plugin/CheatEngine.Mcp.Plugin.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Mcp.Gateway/CheatEngine.Mcp.Gateway.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Mcp.Hosting/CheatEngine.Mcp.Hosting.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Mcp.Prompts/CheatEngine.Mcp.Prompts.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Mcp.Resources/CheatEngine.Mcp.Resources.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Mcp.Tools/CheatEngine.Mcp.Tools.csproj"/>
+    <ProjectReference Include="../../src/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
     <ProjectReference Include="../CheatEngine.Mcp.LiveTarget/CheatEngine.Mcp.LiveTarget.csproj" ReferenceOutputAssembly="false"/>
   </ItemGroup>
   <ItemGroup>

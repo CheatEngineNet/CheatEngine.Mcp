@@ -206,7 +206,7 @@ public sealed class ReleaseScriptTests
 		await using DistributionFixture fixture = new();
 		await fixture.WriteReviewedManifestAsync();
 
-		RunResult run = await fixture.RunReviewedPrebuildUploadAsync(dirtySource: submodule ? " M externals/CheatEngine.Client" : " M srcs/changed.cs");
+		RunResult run = await fixture.RunReviewedPrebuildUploadAsync(dirtySource: submodule ? " M externals/CheatEngine.Client" : " M src/changed.cs");
 
 		Assert.NotEqual(0, run.ExitCode);
 		Assert.Contains(expected, run.Output, StringComparison.Ordinal);
@@ -330,7 +330,7 @@ public sealed class ReleaseScriptTests
 
 		internal async Task WriteReviewedManifestAsync()
 		{
-			string readme = Path.Combine(RepositoryPaths.Root, "srcs", "CheatEngine.Mcp.Plugin", "Distribution", "README.md");
+			string readme = Path.Combine(RepositoryPaths.Root, "src", "CheatEngine.Mcp.Plugin", "Distribution", "README.md");
 			await File.WriteAllTextAsync(Path.Combine(Distribution, "README.md"), await File.ReadAllTextAsync(readme),
 				TestContext.Current.CancellationToken);
 			foreach (string name in new[] { "LICENSE", "THIRD-PARTY-NOTICES.md" })
@@ -363,7 +363,7 @@ public sealed class ReleaseScriptTests
 				},
 				sourceFiles = new[]
 				{
-					new { distributionPath = "README.md", sourcePath = "srcs/CheatEngine.Mcp.Plugin/Distribution/README.md", sha256 = FileHash(readme) },
+					new { distributionPath = "README.md", sourcePath = "src/CheatEngine.Mcp.Plugin/Distribution/README.md", sha256 = FileHash(readme) },
 					new { distributionPath = "LICENSE", sourcePath = "LICENSE", sha256 = FileHash(Path.Combine(RepositoryPaths.Root, "LICENSE")) },
 					new { distributionPath = "THIRD-PARTY-NOTICES.md", sourcePath = "THIRD-PARTY-NOTICES.md", sha256 = FileHash(Path.Combine(RepositoryPaths.Root, "THIRD-PARTY-NOTICES.md")) }
 				},
@@ -446,6 +446,7 @@ public sealed class ReleaseScriptTests
 				string scripts = Directory.CreateDirectory(Path.Combine(_root, "eng")).FullName;
 				string copy = Path.Combine(scripts, "Release.ps1");
 				File.Copy(script, copy);
+				File.Copy(Path.Combine(RepositoryPaths.Root, "eng", "Distribution.ps1"), Path.Combine(scripts, "Distribution.ps1"));
 				script = copy;
 				start.Environment["GIT_DIR"] = Path.Combine(_root, "missing-git-directory");
 			}
@@ -473,7 +474,7 @@ function git {
 	$global:LASTEXITCODE = 0
 	if ($Arguments[0] -eq 'status') {
 		$global:releaseTestStatusCalls += 1
-		if (${{driftAfterTagLookup.ToString().ToLowerInvariant()}} -and $global:releaseTestStatusCalls -gt 2) { ' M srcs/changed.cs'; return }
+		if (${{driftAfterTagLookup.ToString().ToLowerInvariant()}} -and $global:releaseTestStatusCalls -gt 2) { ' M src/changed.cs'; return }
 		{{statusCommand}}
 	}
 	if ($Arguments[0] -eq '-C' -and $Arguments[2] -eq 'rev-parse') {
@@ -565,17 +566,11 @@ function gh { {{githubBody}} }
 				char replacement = checksum[0] == '0' ? '1' : '0';
 				await File.WriteAllTextAsync(Checksums, replacement + checksum[1..], TestContext.Current.CancellationToken);
 			}
-			string releaseScript = await File.ReadAllTextAsync(Path.Combine(RepositoryPaths.Root, "eng", "Release.ps1"),
-				TestContext.Current.CancellationToken);
-			int start = releaseScript.IndexOf("function New-ReleaseFileSnapshot", StringComparison.Ordinal);
-			int end = start < 0 ? -1 : releaseScript.IndexOf("function Assert-CosturaResourceInventory", start,
-				StringComparison.Ordinal);
-			Assert.True(start >= 0 && end > start, "Could not extract the frozen-release-input helpers.");
-			string helperFunctions = releaseScript[start..end];
+			string helpers = Path.Combine(RepositoryPaths.Root, "eng", "Distribution.ps1");
 			string helper = Path.Combine(_root, "frozen-release-inputs.ps1");
 			string script = $$"""
 $ErrorActionPreference = 'Stop'
-{{helperFunctions}}
+. '{{helpers.Replace("'", "''", StringComparison.Ordinal)}}'
 $zipSnapshot = New-ReleaseFileSnapshot '{{Zip.Replace("'", "''", StringComparison.Ordinal)}}'
 $checksumsSnapshot = New-ReleaseFileSnapshot '{{Checksums.Replace("'", "''", StringComparison.Ordinal)}}'
 try {

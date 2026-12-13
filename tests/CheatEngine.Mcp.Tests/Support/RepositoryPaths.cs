@@ -11,6 +11,12 @@ internal static class RepositoryPaths
 	internal static string GatewayExecutable => Path.Combine(Root, "artifacts", "bin", "CheatEngine.Mcp.Gateway",
 		new DirectoryInfo(AppContext.BaseDirectory).Name, "CheatEngine.Mcp.Gateway.exe");
 
+	internal static void CopyExampleSettings(string pluginDirectory)
+	{
+		const string file = "appsettings.json";
+		File.Copy(Path.Combine(Root, "src", "CheatEngine.Mcp.Plugin", file), Path.Combine(pluginDirectory, file));
+	}
+
 	private static string FindRoot()
 	{
 		DirectoryInfo? directory = new(AppContext.BaseDirectory);

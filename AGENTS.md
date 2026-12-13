@@ -4,9 +4,9 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for binding rules and complete verific
 
 ## Project Structure & Module Organization
 
-- `libs/CheatEngine.Mcp.Core/`: shared contracts, execution, jobs, Lua support, and target ownership.
-- `srcs/`: Plugin and Gateway composition roots, Hosting transport, and domain-based Tools, Resources, and Prompts projects.
-- `srcs/CheatEngine.Mcp.Resources/Knowledge/`: embedded Markdown documents and workflows.
+- `src/CheatEngine.Mcp.Core/`: shared contracts, execution, jobs, Lua support, and target ownership.
+- `src/`: Plugin and Gateway composition roots, Hosting transport, and domain-based Tools, Resources, and Prompts projects.
+- `src/CheatEngine.Mcp.Resources/Knowledge/`: embedded Markdown documents and workflows.
 - `tests/CheatEngine.Mcp.Tests/`: architecture, contract, behavior, NativeLua, and live qualification tests; snapshots live in `Contract/Golden/`.
 - `tests/CheatEngine.Mcp.LiveTarget/`: disposable native qualification target.
 - `eng/`: build, packaging, and qualification scripts; `externals/`: pinned Client and SDK source submodules; `artifacts/`: generated outputs.

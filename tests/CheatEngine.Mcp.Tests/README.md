@@ -91,7 +91,7 @@ each tool's operation and cleanup receipts must belong to the same passing sessi
 | `Prompts/` | Workflow prompt schemas, completion, validation, rendering, and linked documentation. |
 | `Hosting/` | Backend host lifecycle, instance discovery, gateway routing, resource lists, completions, and correlation. |
 | `Plugin/` | Plugin composition, configuration, lifecycle, logging, and deployment behavior. |
-| `NativeLua/` | Fixed Lua scripts exercised by the real Lua runtime. |
+| `NativeLua/` | Fixed Lua scripts exercised by the real Lua runtime. The partial test files follow `NativeLuaToolRuntimeTests.<Topic>.cs`. |
 | `LiveQualification/` | Maintainer-authorized native qualification against separate Cheat Engine instances and disposable targets. |
 | `Support/` | Client doubles, loopback hosts, composition helpers, logging captures, golden-file support, and fixtures. |
 

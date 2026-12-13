@@ -150,7 +150,7 @@ Keep GatewayProgram small.
 It should remain the composition root that calls AddCheatEngineMcpGateway followed by AddTools, AddResources, and AddPrompts.
 
 Put transport-independent gateway routing behavior in [Hosting](../CheatEngine.Mcp.Hosting).
-Put shared schema and contract behavior in [Core](../../libs/CheatEngine.Mcp.Core).
+Put shared schema and contract behavior in [Core](../CheatEngine.Mcp.Core).
 Add a concrete tool, resource, or prompt in its corresponding primitive project.
 
 Changes that affect tool schemas, resource templates, prompts, or initialization require review of the contract golden files.

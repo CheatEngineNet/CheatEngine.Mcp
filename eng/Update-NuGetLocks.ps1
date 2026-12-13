@@ -43,8 +43,8 @@ function Update-SourceNotices {
 }
 
 Invoke-LockRestore 'CheatEngine.Mcp.slnx'
-Invoke-LockRestore 'srcs/CheatEngine.Mcp.Gateway' -Properties @('-p:PublishProfile=Standalone')
+Invoke-LockRestore 'src/CheatEngine.Mcp.Gateway' -Properties @('-p:PublishProfile=Standalone')
 
 Invoke-LockRestore 'CheatEngine.Mcp.slnx' -Locked
-Invoke-LockRestore 'srcs/CheatEngine.Mcp.Gateway' -Locked -Properties @('-p:PublishProfile=Standalone')
+Invoke-LockRestore 'src/CheatEngine.Mcp.Gateway' -Locked -Properties @('-p:PublishProfile=Standalone')
 Update-SourceNotices

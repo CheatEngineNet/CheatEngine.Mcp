@@ -65,7 +65,7 @@ This deferral does not include `symbol_enable_sources` or the other release gate
   Shared gateway policy, narrow plugin status operations, test fixtures and split Record/live
   harness files retain their existing contracts; source-equivalence checks cover 32 Record
   declarations and 85 live-harness members. See the
-  [candidate verification](artifacts/maint-release-20261027/verification.json).
+  candidate verification (`artifacts/maint-release-20261027/verification.json`).
   This candidate remains `2.0.0-beta.4`, with no native-host sessions run against its binaries.
   Earlier native receipts below do not qualify it; its distribution manifests correctly report
   `releaseEligibility.eligible=false` while source/dependencies remain uncommitted.
@@ -75,11 +75,11 @@ This deferral does not include `symbol_enable_sources` or the other release gate
   **809**, and the final focused Release/Debug checks passed **82/891** after adding the last test-only edge cases.
   Watch removal now requires CE's inactive-ID confirmation, physical writes require an explicit acknowledgement,
   and source API availability is checked before effects. This is adapter evidence, not native kernel qualification.
-  See the [follow-up verification](artifacts/kernel-source-20261027/verification.json).
+  See the follow-up verification (`artifacts/kernel-source-20261027/verification.json`).
 - The repaired candidate passed separate `debugger-basic`, `debugger-events` and `debugger-execution` Windows-debugger
   sessions on 2026-10-27, with matching product hashes, restored user state, unchanged installed CE files and no cleanup
   failures. The first basic run exposed and corrected a stale fixture return-address oracle; its failed receipt is retained.
-  See the local [verification record](artifacts/release-fixes-20261027/verification.json). This does not qualify the whole
+  See the local verification record (`artifacts/release-fixes-20261027/verification.json`). This does not qualify the whole
   native catalog or establish the cause of the historical debugger failure.
 - Exact bundle 06 / current-27: **200 of 207 advertised tools verified**, seven unverified.
   This evidence belongs to that bundle, not to later source builds.

@@ -3,7 +3,7 @@
 CheatEngine.Mcp gives an AI client Cheat Engine's power over local processes, so its security boundaries matter.
 This page says which versions receive fixes, how to report a vulnerability privately, and what counts as one.
 The trust boundary is the Windows user account: each backend listens only on `127.0.0.1` and refuses every request without its per-activation bearer token, which isolates it from unauthenticated HTTP clients but not from programs running as the same user.
-What each capability gate and file policy covers is in the [safety document](srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/safety.md), which agents read as `cheatengine://docs/safety`.
+What each capability gate and file policy covers is in the [safety document](src/CheatEngine.Mcp.Resources/Knowledge/Documents/safety.md), which agents read as `cheatengine://docs/safety`.
 
 ## Supported versions
 
@@ -49,7 +49,7 @@ In scope:
 
 The gates are exposure switches, not a sandbox.
 With a gate on, the tools it covers can do anything the Cheat Engine process can do, and that is the intended behavior, not a vulnerability.
-The [tool map](srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/tool-map.md) names the gate that each tool needs, and the [safety document](srcs/CheatEngine.Mcp.Resources/Knowledge/Documents/safety.md#gates-are-switches-not-a-sandbox) lists what each gate and file policy covers.
+The [tool map](src/CheatEngine.Mcp.Resources/Knowledge/Documents/tool-map.md) names the gate that each tool needs, and the [safety document](src/CheatEngine.Mcp.Resources/Knowledge/Documents/safety.md#gates-are-switches-not-a-sandbox) lists what each gate and file policy covers.
 
 Out of scope:
 

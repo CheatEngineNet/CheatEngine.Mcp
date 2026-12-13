@@ -254,7 +254,7 @@ script helpers so the gateway catalog remains host-independent.
 Build the project from the repository root after restoring the locked solution:
 
 ```powershell
-dotnet build srcs/CheatEngine.Mcp.Plugin/CheatEngine.Mcp.Plugin.csproj --no-restore
+dotnet build src/CheatEngine.Mcp.Plugin/CheatEngine.Mcp.Plugin.csproj --no-restore
 ```
 
 Plugin-specific portable coverage is in:

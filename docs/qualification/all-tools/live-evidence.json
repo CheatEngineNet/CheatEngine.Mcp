@@ -1768,7 +1768,7 @@
     },
     {
       "name": "debugger_set_thread_ignored",
-      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerEventQualification.cs",
+      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerExecutionQualification.Events.cs",
       "testMethod": "VerifyRemainingAsync",
       "oracle": "Both independent owned loop counters advance with the exact thread's Entry breakpoint armed while ignored; unignore then stops at the exact manifest thread/RIP. Cleanup restores ignored=false, deletes the breakpoint, detaches and proves heartbeat.",
       "receipt": "all_tools_debugger_set_thread_ignored",
@@ -1777,7 +1777,7 @@
     },
     {
       "name": "debugger_start_capture",
-      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerEventQualification.cs",
+      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerExecutionQualification.Events.cs",
       "testMethod": "VerifyRemainingAsync",
       "oracle": "The execute/instruction-group capture echoes the owned target PID, Entry address and TTL; its complete non-dropping page contains one repeated group at the independently known instruction. Cheat Engine's generic Lua breakpoint callback reports threadId=0, so process and instruction identity come from the owned PID, exact code address, registers and independent target counters. Cleanup stops the job, proves its absence and checks breakpoint removal.",
       "receipt": "all_tools_debugger_start_capture",
@@ -1786,7 +1786,7 @@
     },
     {
       "name": "debugger_poll_capture",
-      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerEventQualification.cs",
+      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerExecutionQualification.Events.cs",
       "testMethod": "VerifyRemainingAsync",
       "oracle": "One complete instruction group has hitCount>=2 and threadId=0 in its current, first and last contexts because Cheat Engine's generic Lua breakpoint callback supplies no TID; the owned PID, exact IP/instruction/RIP, nonheuristic context and same RSP identify the event. Sequence is one, there are no drops or errors, and progressDone equals the group hit count.",
       "receipt": "all_tools_debugger_poll_capture",
@@ -1795,7 +1795,7 @@
     },
     {
       "name": "debugger_start_trace",
-      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerEventQualification.cs",
+      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerExecutionQualification.Events.cs",
       "testMethod": "VerifyRemainingAsync",
       "oracle": "The three-context step-into trace starts at the owned Entry and completes at the exact fixed addresses CodeStart+9,+16,+23. A distinct one-context trace after release and resume proves the earlier global hook is absent; both jobs and breakpoints are released before detach.",
       "receipt": "all_tools_debugger_start_trace",
@@ -1804,7 +1804,7 @@
     },
     {
       "name": "debugger_poll_trace",
-      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerEventQualification.cs",
+      "sourceFile": "tests/CheatEngine.Mcp.Tests/LiveQualification/LiveDebuggerExecutionQualification.Events.cs",
       "testMethod": "VerifyRemainingAsync",
       "oracle": "The completed page contains exactly the three independently encoded instruction addresses with exact owned TID, RIP and stable RSP, progress 3/3, complete sequences and no drops/errors/manual recovery. Cleanup separately proves hook admission, job absence, breakpoint absence and resumed heartbeat.",
       "receipt": "all_tools_debugger_poll_trace",

@@ -8,7 +8,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.AobFind_IncludeMapped_OverrideIsOnDuringEveryPatternScanAndEndsOnce",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaAobMappedTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.AobMapped.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal([\"401000\"], result.Results[0].Matches); Assert.Equal(new object?[] { true, true }, duringScans);",
           "requiredCases": [
@@ -129,7 +129,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.AsmV2_GenerateApiHook_JoinsCheatEnginesTwoSectionsAndPreservesEveryArgument",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaAsmDebuggerV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.AsmDebuggerV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(expectedScript, generated.Script); Assert.Equal((\"401000\", \"401005\", \"newCall\", \"x64\", true), observed globals);",
           "requiredCases": [
@@ -242,7 +242,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.CodeDisassembleBytes_SpacedText_ReachesDisassembleBytesAsContiguousDigits",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaCodeTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.Code.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(new CodeByteDisassembly(\"1000\", \"mov rax,[00001007]\"), result); Assert.Equal((\"488B0500000000\", 0x1000L), (ReadGlobal(\"receivedBytes\"), ReadGlobal(\"receivedOrigin\")));",
           "requiredCases": [
@@ -290,7 +290,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.CodeComments_StubbedApi_KeepsReadOrderAndWritesTheRequestedComment",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaCodeQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.CodeQualification.cs",
           "scope": "fixed_lua_body",
           "oracle": "Assert.Equal([new CodeComment(\"401000\", \"entry\"), new CodeComment(\"402000\", null)], read.Comments);",
           "requiredCases": [
@@ -316,7 +316,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.CodeGetFunction_StubbedApi_ReturnsBoundariesAndJumpDestination",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaCodeQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.CodeQualification.cs",
           "scope": "fixed_lua_body",
           "oracle": "Assert.Equal(new CodeLuaFunction(true, \"401020\", \"401000\", \"401080\", 128, true), result);",
           "requiredCases": [
@@ -390,7 +390,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.CodeComments_StubbedApi_KeepsReadOrderAndWritesTheRequestedComment",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaCodeQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.CodeQualification.cs",
           "scope": "fixed_lua_body",
           "oracle": "Assert.Equal(new CodeComment(\"403000\", \"updated\"), written); Assert.Equal((0x403000L, \"updated\"), globals);",
           "requiredCases": [
@@ -448,7 +448,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -464,7 +464,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -480,7 +480,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -496,7 +496,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_BreakpointLifecycle_TracksThenReleasesTheKnownOwnedBreakpoint",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known breakpoint attributes, normalized resolved address, tracked resource and deletion by owned CE breakpoint ID.",
           "requiredCases": [
@@ -528,7 +528,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -544,7 +544,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -560,7 +560,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -602,7 +602,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_CaptureTraceAndRunTo_CreateBoundedJobsWithKnownReceipts",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known target/address/TTL, capture hit at 401000, trace RAX=1, run-to continuation and ledger/job cleanup.",
           "requiredCases": [
@@ -618,7 +618,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_CaptureTraceAndRunTo_CreateBoundedJobsWithKnownReceipts",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known target/address/TTL, capture hit at 401000, trace RAX=1, run-to continuation and ledger/job cleanup.",
           "requiredCases": [
@@ -634,7 +634,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_CaptureTraceAndRunTo_CreateBoundedJobsWithKnownReceipts",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known target/address/TTL, capture hit at 401000, trace RAX=1, run-to continuation and ledger/job cleanup.",
           "requiredCases": [
@@ -650,7 +650,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_BreakpointLifecycle_TracksThenReleasesTheKnownOwnedBreakpoint",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known breakpoint attributes, normalized resolved address, tracked resource and deletion by owned CE breakpoint ID.",
           "requiredCases": [
@@ -660,7 +660,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_PageExceptionBreakpoint_UsesCheatEnginesPageExceptionMethod",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "The public adapter calls debug_setBreakpoint with address 0x401000, size 1, bptExecute=1 and bpmException=6; returned trigger/size/method match.",
           "requiredCases": [
@@ -676,7 +676,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -692,7 +692,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -708,7 +708,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_CaptureTraceAndRunTo_CreateBoundedJobsWithKnownReceipts",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known target/address/TTL, capture hit at 401000, trace RAX=1, run-to continuation and ledger/job cleanup.",
           "requiredCases": [
@@ -718,7 +718,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_WriteCapture_UsesCheatEnginesWriteTriggerAndRequestedSize",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "The public adapter arms one capture at 0x401000 with size 4 and bptWrite=3; its returned PID/address/lifetime match.",
           "requiredCases": [
@@ -734,7 +734,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_CaptureTraceAndRunTo_CreateBoundedJobsWithKnownReceipts",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known target/address/TTL, capture hit at 401000, trace RAX=1, run-to continuation and ledger/job cleanup.",
           "requiredCases": [
@@ -750,7 +750,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.DebuggerAdapter_AttachAndControlOperations_ForwardKnownArgumentsAndResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaDebuggerAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.DebuggerAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Known attachment/status/context/register/thread/stack results and exact continuation/control arguments through inert CE APIs.",
           "requiredCases": [
@@ -926,7 +926,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ExecutionAdapter_CallLocal_EnablesTheFeatureAndForwardsTheKnownResult",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -942,7 +942,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ExecutionAdapter_CallMethod_ResolvesMethodAndInstanceBeforeCalling",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -958,7 +958,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ExecutionAdapter_CallRemote_ResolvesTheFunctionAndForwardsTypedArguments",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -974,7 +974,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ExecutionAdapter_CompileC_TargetSelfForwardsFlagsAndSortsTheKnownSymbols",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -990,7 +990,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ExecutionAdapter_CompileCSharp_ExportsTheNativeCompilerArtifact",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -1006,7 +1006,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ExecutionAdapter_InjectDotNet_HoldsTheApprovedAssemblyAndForwardsEveryArgument",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -1022,7 +1022,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ExecutionAdapter_InjectLibrary_HoldsTheApprovedArtifactAndForwardsTheWaitFlag",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -1182,7 +1182,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.KernelAdapter_GetStatus_EnablesKernelFeatureAndCopiesKnownState",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -1231,7 +1231,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.KernelAdapter_ReadPhysical_EnablesKernelFeatureAndReturnsTheRequestedByteRange",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -1265,7 +1265,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.KernelAdapter_TranslateAddress_ResolvesTheVirtualAddressBeforeTheDbkCall",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -1281,7 +1281,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.KernelAdapter_WritePhysical_EnablesKernelFeatureAndForwardsEachByte",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaExecutionAdapterQualificationTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ExecutionAdapterQualification.cs",
           "scope": "adapter",
           "oracle": "Actual adapter through standalone Lua with inert CE API doubles: known result and forwarded arguments; file-backed cases also check held-file release.",
           "requiredCases": [
@@ -2076,7 +2076,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.PointerAccess_PaddedHexFacts_NormalizesMapsAndObservedAddress",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaPointerAccessTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.PointerAccess.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(PointerAccessStatus.Supported, result.Status); Assert.Equal(\"1010\", result.EffectiveAddress);",
           "requiredCases": [
@@ -2269,7 +2269,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ProcessV2_FixedEffects_ReturnObservedTypedHostState",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(88, created.ProcessId); Assert.Equal(1L, ReadGlobal(\"created\"));",
           "requiredCases": [
@@ -2317,7 +2317,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ProcessV2_FixedEffects_ReturnObservedTypedHostState",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(new long[] { 100, 200, 300 }, threads.Threads);",
           "requiredCases": [
@@ -2333,7 +2333,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ProcessV2_FixedEffects_ReturnObservedTypedHostState",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal((99, 4096L, fileName, false), opened tuple);",
           "requiredCases": [
@@ -2349,7 +2349,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ProcessV2_FixedEffects_ReturnObservedTypedHostState",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal((true, fileName), saved tuple);",
           "requiredCases": [
@@ -2365,7 +2365,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ProcessV2_Pause_IsRecordedBlocksATargetChangeAndIsResumedByTheRelease",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaProcessPauseTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ProcessPause.cs",
           "scope": "adapter",
           "oracle": "Assert.NotNull(paused.ResourceId); Assert.True(tools.Resources...);",
           "requiredCases": [
@@ -2381,7 +2381,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ProcessV2_FixedEffects_ReturnObservedTypedHostState",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(4, pointerSize.PointerSize);",
           "requiredCases": [
@@ -2738,7 +2738,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ScanV2_MainScannerFirstReadResetAndStop_UseTypedBoundedResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal((\"main\", \"ui\", \"Scanning\"), (started.ScannerName, started.Mode, started.State));",
           "requiredCases": [
@@ -2754,7 +2754,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ScanV2_MainScannerFirstReadResetAndStop_UseTypedBoundedResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(\"ResultsReady\", tools.GetStatus(...).State);",
           "requiredCases": [
@@ -2770,7 +2770,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ScanV2_MainScannerFirstReadResetAndStop_UseTypedBoundedResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(3UL, page.Count); Assert.Equal(\"ABCD\", page.Results[0].Address);",
           "requiredCases": [
@@ -2786,7 +2786,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ScanV2_MainScannerStatus_ReportsTheScanSettingsOfTheUi",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaScanOptionsTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ScanOptions.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(expected, tools.ListScanners(Token).Scanners);",
           "requiredCases": [
@@ -2802,7 +2802,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ScanV2_MainScannerComparison_UsesTheExpectedNativeControlIndex",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(\"Scanning\", status.State); Assert.Equal(expectedIndex, ReadGlobal(\"requestedComparison\"));",
           "requiredCases": [
@@ -2827,7 +2827,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ScanV2_MainScannerFirstReadResetAndStop_UseTypedBoundedResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(\"Created\", tools.Reset(...).Status!.State);",
           "requiredCases": [
@@ -2843,7 +2843,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ScanV2_MainScannerFirstReadResetAndStop_UseTypedBoundedResults",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaRuntimeProcessScanV2Tests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.RuntimeProcessScanV2.cs",
           "scope": "adapter",
           "oracle": "Assert.True(stopped.StopRequested);",
           "requiredCases": [
@@ -2859,7 +2859,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.SpeedhackV2_GetState_ReportsConfigurationAndSymbolWithoutChangingEither",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaSpeedhackToolsTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.SpeedhackTools.cs",
           "scope": "adapter",
           "oracle": "GetState returns the exact configured multiplier and absent/present symbol state for normal and non-default speeds; it leaves target wantedSpeed, hooks, set calls and owned resources unchanged.",
           "requiredCases": [
@@ -2878,7 +2878,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.SpeedhackV2_SetSpeedOne_WhileTheTargetIsSpedUp_RestoresWithoutActivating",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaSpeedhackToolsTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.SpeedhackTools.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(expected, result);",
           "requiredCases": [
@@ -2895,7 +2895,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.StructureAddElements_NewOffsets_ReportTheSortedIndicesAndRollBackARefusal",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaStructureTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.Structure.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal([4, 1], change.Indices);",
           "requiredCases": [
@@ -2959,7 +2959,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.StructureDelete_KnownThenAgain_DestroysOnceThenIsNotFound",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaStructureTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.Structure.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(new StructureDeleted(\"Enemy\"), tools.Delete(\"Enemy\", StructureToken));",
           "requiredCases": [
@@ -2991,7 +2991,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.StructureFillFromDotNet_HaltedMissingOrFound_FollowsTheCollector",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaStructureTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.Structure.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(new StructureSummary(\"Game.Player\", 8, 1), filled);",
           "requiredCases": [
@@ -3103,7 +3103,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.StructureRemoveElements_Indices_RemoveHighestFirstAndRefuseOutOfRange",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaStructureTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.Structure.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal([2, 0], change.Indices);",
           "requiredCases": [
@@ -3119,7 +3119,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.StructureSetName_StubbedStructures_RenamesInPlaceAndRefusesTakenOrMissingNames",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaStructureTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.Structure.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(new StructureSummary(\"Hero\", 32, 4), renamed);",
           "requiredCases": [
@@ -3215,7 +3215,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ModuleSymbolGetModulePreference_Stubbed_CopiesAtMost1024NamesAndRefusesAMissingHostList",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaModuleSymbolTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ModuleSymbol.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal([\"game\", \"engine\", \"kernel32\"], current.Modules);",
           "requiredCases": [
@@ -3231,7 +3231,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ModuleSymbolListRegistered_Stubbed_CopiesEveryFieldIntoTheRecord",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaModuleSymbolTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ModuleSymbol.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal(new RegisteredSymbolEntry(\"playerBase\", false, \"140000010\"), list.Symbols[0]);",
           "requiredCases": [
@@ -3297,7 +3297,7 @@
         {
           "suite": "nativeLua",
           "testMethod": "CheatEngine.Mcp.Tests.NativeLua.NativeLuaToolRuntimeTests.ModuleSymbolSetModulePreference_Stubbed_MovesModulesFirstOrReplacesAndReadsBack",
-          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaModuleSymbolTests.cs",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/NativeLua/NativeLuaToolRuntimeTests.ModuleSymbol.cs",
           "scope": "adapter",
           "oracle": "Assert.Equal([\"solo\"], replaced.Modules);",
           "requiredCases": [

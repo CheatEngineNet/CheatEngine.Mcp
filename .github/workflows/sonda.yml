@@ -54,7 +54,6 @@ jobs:
           attributes="$(git rev-parse --git-path info/attributes)"
           mkdir -p "$(dirname "$attributes")"
           printf '* text=auto eol=lf\n' > "$attributes"
-          git worktree add --detach "$RUNNER_TEMP/sonda-source" HEAD
 
           base=HEAD
           if [[ -n "$PR_BASE_SHA" ]]; then
@@ -64,7 +63,33 @@ jobs:
           elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             base="refs/remotes/origin/$DEFAULT_BRANCH"
           fi
-          base_commit="$(git rev-parse --verify "$base^{commit}")"
+          # Sonda 0.4.1 compares paths, so a moved file otherwise counts as entirely new.
+          # Reuse only the *old* blobs at their new paths. Keep edits visible to every rule.
+          base_commit="$(git merge-base HEAD "$base")"
+          scan_commit=HEAD
+          moves="$RUNNER_TEMP/sonda-moves"
+          git diff --raw --no-abbrev -z --find-renames=90% --diff-filter=R "$base_commit" HEAD -- '*.cs' > "$moves"
+          if [[ -s "$moves" ]]; then
+            export GIT_INDEX_FILE="$RUNNER_TEMP/sonda-base-index"
+            git read-tree "$base_commit"
+            while IFS= read -r -d '' meta && IFS= read -r -d '' old && IFS= read -r -d '' new; do
+              [[ "${old%/*}" == "${new%/*}" || ( ( "$old" == libs/*.cs || "$old" == srcs/*.cs ) && "$new" == "src/${old#*/}" ) ]] || continue
+              read -r mode _ blob _ <<< "$meta"
+              printf '0 %s\t%s\0' "${blob//?/0}" "$old"
+              printf '%s %s\t%s\0' "${mode#:}" "$blob" "$new"
+            done < "$moves" | git update-index -z --index-info
+            mapped_tree="$(git write-tree)"
+            unset GIT_INDEX_FILE
+
+            # Fail if the comparison changes even one base blob or the checkout being scanned.
+            git diff --exit-code --name-only --find-renames=100% --diff-filter=r "$base_commit" "$mapped_tree"
+            export GIT_AUTHOR_NAME='Sonda comparison' GIT_AUTHOR_EMAIL='sonda@localhost'
+            export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+            base_commit="$(git commit-tree "$mapped_tree" -p "$base_commit" -m 'Follow C# file moves')"
+            scan_commit="$(git commit-tree 'HEAD^{tree}' -p "$base_commit" -m 'Scan the original checkout tree')"
+            git diff --quiet HEAD "$scan_commit"
+          fi
+          git worktree add --detach "$RUNNER_TEMP/sonda-source" "$scan_commit"
           printf 'SONDA_BASE=%s\n' "$base_commit" >> "$GITHUB_ENV"
 
           config="$RUNNER_TEMP/sonda.toml"

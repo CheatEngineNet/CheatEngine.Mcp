@@ -106,6 +106,21 @@ public sealed class SpeedhackToolsTests
 	}
 
 	[Fact]
+	public void SetSpeed_AdjacentMultipliers_RetainARestoreAction()
+	{
+		foreach (double speed in new[] { double.BitDecrement(1d), double.BitIncrement(1d) })
+		{
+			StateTestHarness harness = new();
+			harness.Answer(_ => new LuaSpeedhackState(speed, true, false));
+			SpeedhackTools tools = new(harness.Dispatch, harness.Resources);
+
+			_ = tools.SetSpeed(speed, Token);
+
+			Assert.Single(harness.Resources.List());
+		}
+	}
+
+	[Fact]
 	public void SetSpeedResult_UnknownHooksInstalled_IsOmittedFromThePortableJson()
 	{
 		string json = JsonSerializer.Serialize(new SpeedhackSetResult(2, null, true, "speedhack-aaaa11-1"),

@@ -101,7 +101,7 @@ Use the same directory for the plugin and the gateway when overriding it.
 MCP_PORT parses before configuration binding so an invalid value reports its variable name clearly.
 
 The backend also receives Core execution, feature, and file-policy settings from the plugin composition root.
-Those settings are documented in the [Core README](../../libs/CheatEngine.Mcp.Core/README.md).
+Those settings are documented in the [Core README](../CheatEngine.Mcp.Core/README.md).
 
 ## Instance discovery
 

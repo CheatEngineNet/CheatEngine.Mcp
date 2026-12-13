@@ -3,6 +3,7 @@ using CheatEngine.Mcp.Core.Files;
 using CheatEngine.Mcp.Tests.Support;
 
 using Microsoft.Extensions.Options;
+using Microsoft.Win32.SafeHandles;
 
 namespace CheatEngine.Mcp.Tests.Core;
 
@@ -14,6 +15,25 @@ public sealed class McpFilePathsTests : IDisposable
 	public void Dispose()
 	{
 		_scratch.Dispose();
+	}
+
+	[Fact]
+	public void EntryExists_DisposedDirectory_RejectsTheHandleBeforeLookup()
+	{
+		SafeFileHandle directory = new();
+		directory.Dispose();
+
+		Assert.Throws<ObjectDisposedException>(() => WindowsAnchoredFiles.EntryExists(directory, "child.bin"));
+	}
+
+	[Fact]
+	public void Rename_DisposedDirectory_RejectsTheHandleBeforeRename()
+	{
+		using SafeFileHandle file = new();
+		SafeFileHandle directory = new();
+		directory.Dispose();
+
+		Assert.Throws<ObjectDisposedException>(() => WindowsAnchoredFiles.Rename(file, directory, "child.bin", false));
 	}
 
 	[Fact]

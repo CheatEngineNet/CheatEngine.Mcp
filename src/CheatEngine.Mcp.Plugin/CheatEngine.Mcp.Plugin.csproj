@@ -22,16 +22,14 @@
     <ProjectReference Include="$(CeMcpClientSourceRoot)/src/CheatEngine.Client/CheatEngine.Client.csproj"
                      />
     <!-- The plugin owns the SDK bootstrap; SourcePlugin.props imports its consumer build assets and generators. -->
-    <ProjectReference Include="$(CeMcpSdkSourceRoot)/libs/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj"
-                     />
-    <ProjectReference Include="$(CeMcpSdkSourceRoot)/libs/CheatEngine.SDK.Hosting/CheatEngine.SDK.Hosting.csproj"
-                     />
+    <ProjectReference Include="$(CeMcpSdkProjects)/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj"/>
+    <ProjectReference Include="$(CeMcpSdkProjects)/CheatEngine.SDK.Hosting/CheatEngine.SDK.Hosting.csproj"/>
     <PackageReference Include="Costura.Fody" PrivateAssets="all"/>
     <PackageReference Include="Fody" PrivateAssets="all"/>
     <PackageReference Include="ModelContextProtocol.AspNetCore"/>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../libs/CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
+    <ProjectReference Include="../CheatEngine.Mcp.Core/CheatEngine.Mcp.Core.csproj"/>
     <ProjectReference Include="../CheatEngine.Mcp.Hosting/CheatEngine.Mcp.Hosting.csproj"/>
     <ProjectReference Include="../CheatEngine.Mcp.Prompts/CheatEngine.Mcp.Prompts.csproj"/>
     <ProjectReference Include="../CheatEngine.Mcp.Resources/CheatEngine.Mcp.Resources.csproj"/>

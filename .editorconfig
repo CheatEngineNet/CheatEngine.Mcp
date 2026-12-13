@@ -115,7 +115,7 @@ dotnet_diagnostic.IDE0020.severity = warning
 dotnet_diagnostic.IDE0038.severity = warning
 
 # Local function over lambda when nothing is captured; avoids an implicit
-# display-class/delegate allocation, which matters on the AOT src/libs surface.
+# display-class/delegate allocation, which matters on the AOT product surface.
 dotnet_diagnostic.IDE0039.severity = warning
 # Mark a capture-free local function/lambda 'static' to prevent the same allocation.
 dotnet_diagnostic.IDE0062.severity = warning
@@ -319,15 +319,16 @@ dotnet_naming_style.underscore_camel_case.capitalization = camel_case
 # build. Shipping projects already enable it; tests and samples intentionally
 # retain it as an editor suggestion rather than acquiring build-only XML output.
 
-[libs/**.cs]
-dotnet_diagnostic.IDE0005.severity = error
-
-[srcs/**.cs]
+[src/**.cs]
 # This application uses MCP parameter metadata instead of publishing an XML API reference.
 dotnet_diagnostic.IDE0005.severity = suggestion
 
+# Core publishes XML documentation and can enforce unused imports during the build.
+[src/CheatEngine.Mcp.Core/**.cs]
+dotnet_diagnostic.IDE0005.severity = error
+
 [tests/**.cs]
-# Preserve behavior-oriented MSTest names: Subject_Condition_Outcome.
+# Preserve behavior-oriented xUnit names: Subject_Condition_Outcome.
 dotnet_diagnostic.CA1707.severity = none
 
 [THIRD-PARTY-NOTICES.md]

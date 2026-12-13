@@ -1,0 +1,37 @@
+# Changelog
+
+## Unreleased
+
+### Choosing a build
+
+- The default source build, including Release, produces a `net11.0` plugin. Use .NET SDK `11.0.101` to build it.
+  Check the [host setup](docs/setup.md#2-prepare-cheat-engines-net-host) before switching. The host configuration
+  selects the runtime for every managed plugin in that Cheat Engine installation.
+- The published **v2.0.0 ZIP** still targets .NET 10. For a .NET 10 source build, run
+  `pwsh -NoProfile -File eng/dotnet10/Verify.ps1` with SDK `10.0.405` installed. Use the resulting
+  `artifacts/dist/sdk10` directory. Always install the plugin and gateway from the same build.
+
+### Updating a source checkout
+
+1. Update direct project references, solution filters, scripts and CI path filters using the table below.
+   The solution name and deployed filenames are unchanged.
+2. Run `git submodule update --init --recursive` at the repository root. This checks out the reviewed
+   SDK and Client commits. Local builds resolve the runtime projects from either dependency layout.
+3. Run `dotnet restore CheatEngine.Mcp.slnx --locked-mode`, then
+   `dotnet build CheatEngine.Mcp.slnx -c Release --no-restore`. Follow the
+   [source build instructions](README.md#build-from-source) to publish the complete distribution.
+
+| Previous path | Current path |
+| --- | --- |
+| `libs/CheatEngine.Mcp.Core/` | [`src/CheatEngine.Mcp.Core/`](src/CheatEngine.Mcp.Core/) |
+| `srcs/CheatEngine.Mcp.Plugin/` | [`src/CheatEngine.Mcp.Plugin/`](src/CheatEngine.Mcp.Plugin/) |
+| `srcs/CheatEngine.Mcp.Gateway/` | [`src/CheatEngine.Mcp.Gateway/`](src/CheatEngine.Mcp.Gateway/) |
+| `srcs/` for Hosting, Prompts, Resources and Tools | [`src/`](src/) with the same project names |
+
+### Fixes
+
+- Gateway schema generation now preserves case-sensitive property names. When adding the required
+  `instanceId` argument, the gateway keeps an existing `InstanceId` property distinct and removes duplicate
+  requirements for the exact routing key. Existing clients can keep their tool calls and settings.
+- The plugin retains directory handles for the duration of native calls. Publication and ZIP creation now
+  check the same file inventory, hashes and source revisions.

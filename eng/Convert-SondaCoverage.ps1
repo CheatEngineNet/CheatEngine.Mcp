@@ -22,8 +22,8 @@ foreach ($report in $reports) {
             $filename = $filename.Substring($rootPrefix.Length)
         }
 
-        # Scope line coverage to product code and generators.
-        if ($filename -notmatch '^(libs|src|srcs|source-generators|analyzers|native)/') {
+        # All MCP product projects live under src/. Exclude tests and pinned dependencies.
+        if ($filename -notmatch '^src/') {
             [void] $class.ParentNode.RemoveChild($class)
             continue
         }

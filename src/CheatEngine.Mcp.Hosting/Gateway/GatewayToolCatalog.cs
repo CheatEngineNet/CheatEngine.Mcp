@@ -5,9 +5,6 @@ using System.Text.Json.Serialization.Metadata;
 
 using CheatEngine.Mcp.Core.Contract;
 
-#if NET10_0
-using ModelContextProtocol; // GetTypeInfo<T> is built into System.Text.Json starting with .NET 11.
-#endif
 using ModelContextProtocol.Protocol;
 
 namespace CheatEngine.Mcp.Hosting.Gateway;
@@ -23,8 +20,6 @@ internal sealed class GatewayToolCatalog(GatewayPrimitiveCatalog primitives)
 
 	/// <summary>The routing argument's description, repeated in every routed tool, so it stays short.</summary>
 	internal const string InstanceIdDescription = $"Instance id from {CheatEngineToolNames.InstanceList}.";
-
-	private static readonly JsonSerializerOptions ProtocolJson = CreateProtocolJson();
 
 	private readonly Lazy<Listing> _listing = new(() => new Listing(Create(primitives.Catalog)));
 
@@ -65,51 +60,42 @@ internal sealed class GatewayToolCatalog(GatewayPrimitiveCatalog primitives)
 	/// <returns>The routed tool.</returns>
 	internal static Tool AddRoutingArgument(Tool tool)
 	{
-		JsonTypeInfo<Tool> typeInfo = ProtocolJson.GetTypeInfo<Tool>();
-		JsonObject node = JsonSerializer.SerializeToNode(tool, typeInfo)!.AsObject();
+		JsonTypeInfo<Tool> typeInfo = GatewayCatalogJson.ToolMetadata;
+		// JSON Schema property names are ordinal even when the protocol serializer reads members case-insensitively.
+		JsonObject node = JsonObject.Create(JsonSerializer.SerializeToElement(tool, typeInfo))!;
 		JsonObject schema = node["inputSchema"] as JsonObject ?? new JsonObject { ["type"] = "object" };
-		JsonObject properties = new()
+		if (schema["properties"] is not JsonObject properties)
 		{
-			[InstanceIdArgumentName] =
-				new JsonObject { ["type"] = "string", ["description"] = InstanceIdDescription }
-		};
-		if (schema["properties"] is JsonObject declared)
+			properties = new JsonObject();
+			schema["properties"] = properties;
+		}
+
+		properties.Remove(InstanceIdArgumentName);
+		properties.Insert(0, InstanceIdArgumentName,
+			new JsonObject { ["type"] = "string", ["description"] = InstanceIdDescription });
+
+		if (schema["required"] is not JsonArray required)
 		{
-			foreach ((string name, JsonNode? value) in declared)
+			required = new JsonArray();
+			schema["required"] = required;
+		}
+
+		for (int index = required.Count - 1; index >= 0; index--)
+		{
+			if (required[index] is JsonValue name && name.TryGetValue(out string? text) &&
+				string.Equals(text, InstanceIdArgumentName, StringComparison.Ordinal))
 			{
-				if (!string.Equals(name, InstanceIdArgumentName, StringComparison.Ordinal))
-				{
-					properties[name] = value?.DeepClone();
-				}
+				required.RemoveAt(index);
 			}
 		}
 
-		JsonArray required = new(JsonValue.Create(InstanceIdArgumentName));
-		if (schema["required"] is JsonArray declaredRequired)
-		{
-			foreach (JsonNode? value in declaredRequired)
-			{
-				if (value is not JsonValue name || !name.TryGetValue(out string? text) ||
-					!string.Equals(text, InstanceIdArgumentName, StringComparison.Ordinal))
-				{
-					required.Add(value?.DeepClone());
-				}
-			}
-		}
-
-		schema["properties"] = properties;
-		schema["required"] = required;
+		required.Insert(0, JsonValue.Create(InstanceIdArgumentName));
 		if (schema.Parent is null)
 		{
 			node["inputSchema"] = schema;
 		}
 
 		return node.Deserialize(typeInfo)!;
-	}
-
-	private static JsonSerializerOptions CreateProtocolJson()
-	{
-		return CheatEngineMcpJson.CreateOptions(new CheatEngineMcpPrimitiveOptions());
 	}
 
 	private sealed class Listing(IReadOnlyList<Tool> tools)

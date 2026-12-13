@@ -9,8 +9,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(CeMcpClientSourceRoot)/src/CheatEngine.Client/CheatEngine.Client.csproj"
-                     />
+    <ProjectReference Include="$(CeMcpClientSourceRoot)/src/CheatEngine.Client/CheatEngine.Client.csproj"/>
     <PackageReference Include="ModelContextProtocol"/>
   </ItemGroup>
   <ItemGroup>
