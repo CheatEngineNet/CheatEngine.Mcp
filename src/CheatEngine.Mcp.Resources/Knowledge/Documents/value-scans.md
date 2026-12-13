@@ -65,6 +65,7 @@ independent session.
 - `scan_next` keeps the type and defaults to the previous result. Main clears Compare to saved, Percent, Not,
   Lua formula and Repeat.
 - For a completed named scan, `scan_save_results(scannerName="hp", savedResultName="start")` saves a baseline.
+  Choose a name other than `FIRST`, `TMP` or `UNDO`. If CE cannot reopen the copy, use another name or reset.
   Use `scan_get_details(scannerName="hp")` to list names. Compare with
   `scan_next(scannerName="hp", comparison="changed", savedResultName="start")`. Reset or deletion clears names.
 - A named scanner, like main, refuses a second `scan_first` with `invalid_state` until `scan_reset` clears it.

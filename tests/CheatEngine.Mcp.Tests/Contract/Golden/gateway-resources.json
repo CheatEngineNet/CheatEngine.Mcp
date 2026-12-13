@@ -230,7 +230,7 @@
       "uri": "cheatengine://docs/value-scans",
       "description": "Main versus named scanners, first and next scan comparisons, float precision and rounding, signed compares, narrowing, snapshots and sampling, one-shot value search, and verifying candidates.",
       "mimeType": "text/markdown",
-      "size": 24731
+      "size": 24841
     },
     {
       "name": "doc_value_types",

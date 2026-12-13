@@ -23,7 +23,7 @@ public sealed partial class ScanTools
 	public ScanSaveResult SaveResults(
 		[Description(IndependentScanner)] string scannerName,
 		[Description(
-			"A new name of 1 to 64 ASCII letters, digits, underscores or hyphens. Names are case-insensitive. FIRST is reserved.")]
+			"A new name of 1 to 64 ASCII letters, digits, underscores or hyphens. Names are case-insensitive. FIRST, TMP and UNDO are reserved.")]
 		string savedResultName,
 		CancellationToken cancellationToken = default)
 	{
@@ -164,10 +164,11 @@ public sealed partial class ScanTools
 	private static void CheckSavedName(string? name)
 	{
 		if (name is not { Length: > 0 and <= 64 } ||
+			name.Equals("TMP", StringComparison.OrdinalIgnoreCase) || name.Equals("UNDO", StringComparison.OrdinalIgnoreCase) ||
 			name.Any(static c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-')))
 		{
 			throw CheatEngineToolException.InvalidArgument("savedResultName",
-				"use 1 to 64 ASCII letters, digits, underscores or hyphens.");
+				"use 1 to 64 ASCII letters, digits, underscores or hyphens. TMP and UNDO are reserved.");
 		}
 	}
 }

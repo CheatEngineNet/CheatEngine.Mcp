@@ -14,23 +14,30 @@ namespace CheatEngine.Mcp.Tests.Tools.Scan;
 
 public sealed partial class ScanToolsV2Tests
 {
+	private const string PrimaryScanner = "alpha";
+	private const string MixedResultName = "before_1-A";
+	private const string BeforeBaseline = "before";
+	private const string ChangedComparison = "changed";
+	private const string FirstScanBaseline = "FIRST";
+	private const string SavedBaseline = "saved";
+
 	[Fact]
 	public void SaveResults_CompletedScanner_KeepsBoundedNamesAndMetadataOnThatSessionOnly()
 	{
 		SessionProbe alpha = new(new Address(0x1111), "25", supportsDetails: true);
 		SessionProbe beta = new(new Address(0x2222), "50", supportsDetails: true);
 		using ScanTools tools = CreateTools([alpha, beta]);
-		tools.First("alpha", value: "25", cancellationToken: Token);
+		tools.First(PrimaryScanner, value: "25", cancellationToken: Token);
 		tools.First("beta", value: "50", cancellationToken: Token);
 
-		ScanSaveResult saved = tools.SaveResults("alpha", "before_1-A", Token);
-		tools.SaveResults("alpha", new string('b', 64), Token);
-		ScanDetailsResult page = tools.GetDetails("alpha", 1, Token);
+		ScanSaveResult saved = tools.SaveResults(PrimaryScanner, MixedResultName, Token);
+		tools.SaveResults(PrimaryScanner, new string('b', 64), Token);
+		ScanDetailsResult page = tools.GetDetails(PrimaryScanner, 1, Token);
 
-		Assert.Equal(new ScanSaveResult("alpha", "before_1-A"), saved);
-		Assert.Equal(("alpha", "ResultsReady", 2, true), (page.ScannerName, page.State, page.SavedResultCount,
+		Assert.Equal(new ScanSaveResult(PrimaryScanner, MixedResultName), saved);
+		Assert.Equal((PrimaryScanner, "ResultsReady", 2, true), (page.ScannerName, page.State, page.SavedResultCount,
 			page.NamesTruncated));
-		Assert.Equal("before_1-A", Assert.Single(page.SavedResultNames));
+		Assert.Equal(MixedResultName, Assert.Single(page.SavedResultNames));
 		Assert.Equal(new ScanSummary(1, false, "25", false, "first"), page.Summary);
 		Assert.Null(page.Progress);
 		Assert.Empty(tools.GetDetails("beta", cancellationToken: Token).SavedResultNames);
@@ -39,7 +46,7 @@ public sealed partial class ScanToolsV2Tests
 		JsonElement wire = JsonSerializer.SerializeToElement(page, ScanJsonContext.Default.ScanDetailsResult);
 		Assert.False(wire.TryGetProperty("progress", out _));
 		Assert.Equal("25", wire.GetProperty("summary").GetProperty("lastScanValue").GetString());
-		Assert.Equal("before_1-A", JsonSerializer.SerializeToElement(saved, ScanJsonContext.Default.ScanSaveResult)
+		Assert.Equal(MixedResultName, JsonSerializer.SerializeToElement(saved, ScanJsonContext.Default.ScanSaveResult)
 			.GetProperty("savedResultName").GetString());
 	}
 
@@ -64,7 +71,7 @@ public sealed partial class ScanToolsV2Tests
 	}
 
 	[Theory]
-	[InlineData("changed", null, ValueScanComparison.Changed)]
+	[InlineData(ChangedComparison, null, ValueScanComparison.Changed)]
 	[InlineData("unchanged", null, ValueScanComparison.Unchanged)]
 	[InlineData("increased", null, ValueScanComparison.Increased)]
 	[InlineData("decreased", null, ValueScanComparison.Decreased)]
@@ -76,13 +83,13 @@ public sealed partial class ScanToolsV2Tests
 		SessionProbe probe = new(new Address(0x1111), "25", supportsDetails: true);
 		using ScanTools tools = CreateTools([probe]);
 		tools.First("test", value: "25", cancellationToken: Token);
-		tools.SaveResults("test", "before", Token);
+		tools.SaveResults("test", BeforeBaseline, Token);
 
-		ScanState result = tools.Next("test", value, comparison, savedResultName: "before", cancellationToken: Token);
+		ScanState result = tools.Next("test", value, comparison, savedResultName: BeforeBaseline, cancellationToken: Token);
 
 		Assert.True(result.ResultsReady);
 		Assert.Equal((expected, value), (probe.LastNext!.Value.Comparison, probe.LastNext.Value.Value?.Text));
-		Assert.Equal("before", probe.LastBaseline);
+		Assert.Equal(BeforeBaseline, probe.LastBaseline);
 		Assert.Equal(0, probe.NextCalls);
 		tools.Next("test", value, comparison, cancellationToken: Token);
 		Assert.Equal(1, probe.NextCalls);
@@ -99,12 +106,12 @@ public sealed partial class ScanToolsV2Tests
 		using ScanTools tools = CreateTools([probe]);
 		tools.First("test", value: "25", cancellationToken: Token);
 
-		ScanState result = tools.Next("test", comparison: "changed", savedResultName: "FIRST",
+		ScanState result = tools.Next("test", comparison: ChangedComparison, savedResultName: FirstScanBaseline,
 			cancellationToken: request.Token);
 
 		Assert.True(request.IsCancellationRequested);
 		Assert.True(result.ResultsReady);
-		Assert.Equal("FIRST", probe.LastBaseline);
+		Assert.Equal(FirstScanBaseline, probe.LastBaseline);
 	}
 
 	[Fact]
@@ -123,11 +130,11 @@ public sealed partial class ScanToolsV2Tests
 		using ScanTools tools = CreateTools([probe]);
 		tools.First("test", value: "25", cancellationToken: Token);
 
-		Assert.Throws<CheatEngineOperationCanceledException>(() => tools.Next("test", comparison: "changed",
-			savedResultName: "FIRST", cancellationToken: request.Token));
+		Assert.Throws<CheatEngineOperationCanceledException>(() => tools.Next("test", comparison: ChangedComparison,
+			savedResultName: FirstScanBaseline, cancellationToken: request.Token));
 
 		Assert.Equal(ValueScanSessionState.ResultsReady, probe.State);
-		Assert.Equal("FIRST", probe.LastBaseline);
+		Assert.Equal(FirstScanBaseline, probe.LastBaseline);
 	}
 
 	[Fact]
@@ -141,12 +148,12 @@ public sealed partial class ScanToolsV2Tests
 		tools.First("test", value: "25", cancellationToken: Token);
 
 		ToolError error = Assert.Throws<CheatEngineToolException>(() =>
-			tools.Next("test", comparison: "changed", savedResultName: "FIRST", cancellationToken: Token)).Error;
+			tools.Next("test", comparison: ChangedComparison, savedResultName: FirstScanBaseline, cancellationToken: Token)).Error;
 
 		Assert.Equal((ToolErrorKind.PartialEffect, ToolHostEffect.Started, false),
 			(error.Kind, error.HostEffect, error.Retryable));
 		Assert.Equal("Scanning", error.Details!.Value.GetProperty("state").GetString());
-		Assert.Equal("FIRST", error.Details.Value.GetProperty("savedResultName").GetString());
+		Assert.Equal(FirstScanBaseline, error.Details.Value.GetProperty("savedResultName").GetString());
 		Assert.True(tools.Delete("test", Token).Removed);
 	}
 
@@ -157,17 +164,17 @@ public sealed partial class ScanToolsV2Tests
 
 		AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.SaveResults("main", "baseline", Token));
 		AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.GetDetails("main", cancellationToken: Token));
-		AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.Next(comparison: "changed",
-			savedResultName: "FIRST", cancellationToken: Token));
+		AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.Next(comparison: ChangedComparison,
+			savedResultName: FirstScanBaseline, cancellationToken: Token));
 		AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.Next("test", "5",
-			savedResultName: "FIRST", cancellationToken: Token));
+			savedResultName: FirstScanBaseline, cancellationToken: Token));
 		AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.SaveResults("test", "fIrSt", Token));
 		AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.GetDetails("test", 0, Token));
 		AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.GetDetails("test", 257, Token));
-		foreach (string name in new[] { "", "../other", "é", "with spaces", new string('x', 65) })
+		foreach (string name in new[] { "", "../other", "é", "tMp", "UNDO", "with spaces", new string('x', 65) })
 		{
 			AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.SaveResults("test", name, Token));
-			AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.Next("test", comparison: "changed",
+			AssertRefusal(ToolErrorKind.InvalidArgument, () => tools.Next("test", comparison: ChangedComparison,
 				savedResultName: name, cancellationToken: Token));
 		}
 	}
@@ -177,18 +184,18 @@ public sealed partial class ScanToolsV2Tests
 	{
 		SessionProbe probe = new(new Address(0x1111), "25", supportsDetails: true);
 		using ScanTools tools = CreateTools([probe]);
-		AssertRefusal(ToolErrorKind.NotFound, () => tools.SaveResults("test", "saved", Token));
+		AssertRefusal(ToolErrorKind.NotFound, () => tools.SaveResults("test", SavedBaseline, Token));
 		tools.First("test", value: "25", cancellationToken: Token);
-		tools.SaveResults("test", "saved", Token);
+		tools.SaveResults("test", SavedBaseline, Token);
 		AssertRefusal(ToolErrorKind.HostRefused, () => tools.SaveResults("test", "Saved", Token));
 		Assert.Single(probe.SavedNames);
 
 		tools.Reset("test", Token);
 		AssertRefusal(ToolErrorKind.InvalidState, () => tools.GetDetails("test", cancellationToken: Token));
-		AssertRefusal(ToolErrorKind.InvalidState, () => tools.SaveResults("test", "saved", Token));
+		AssertRefusal(ToolErrorKind.InvalidState, () => tools.SaveResults("test", SavedBaseline, Token));
 		tools.First("test", value: "25", cancellationToken: Token);
-		AssertRefusal(ToolErrorKind.NotFound, () => tools.Next("test", comparison: "changed",
-			savedResultName: "saved", cancellationToken: Token));
+		AssertRefusal(ToolErrorKind.NotFound, () => tools.Next("test", comparison: ChangedComparison,
+			savedResultName: SavedBaseline, cancellationToken: Token));
 		Assert.Null(probe.LastBaseline);
 		tools.Delete("test", Token);
 		AssertRefusal(ToolErrorKind.NotFound, () => tools.GetDetails("test", cancellationToken: Token));
@@ -216,11 +223,11 @@ public sealed partial class ScanToolsV2Tests
 		using ScanTools tools = CreateTools([probe]);
 		tools.First("test", value: "25", cancellationToken: Token);
 
-		AssertRefusal(ToolErrorKind.Unsupported, () => tools.SaveResults("test", "before", Token));
+		AssertRefusal(ToolErrorKind.Unsupported, () => tools.SaveResults("test", BeforeBaseline, Token));
 		AssertRefusal(ToolErrorKind.Unsupported, () => tools.GetDetails("test", cancellationToken: Token));
-		AssertRefusal(ToolErrorKind.Unsupported, () => tools.Next("test", comparison: "changed",
-			savedResultName: "FIRST", cancellationToken: Token));
-		Assert.True(tools.Next("test", comparison: "changed", cancellationToken: Token).ResultsReady);
+		AssertRefusal(ToolErrorKind.Unsupported, () => tools.Next("test", comparison: ChangedComparison,
+			savedResultName: FirstScanBaseline, cancellationToken: Token));
+		Assert.True(tools.Next("test", comparison: ChangedComparison, cancellationToken: Token).ResultsReady);
 	}
 
 	private static void AssertRefusal(ToolErrorKind kind, Action call)
@@ -281,7 +288,7 @@ public sealed partial class ScanToolsV2Tests
 					return null;
 				case "StartNextScan":
 					string baseline = (string) arguments[1]!;
-					if (baseline != "FIRST" && !SavedNames.Contains(baseline, StringComparer.OrdinalIgnoreCase))
+					if (baseline != FirstScanBaseline && !SavedNames.Contains(baseline, StringComparer.OrdinalIgnoreCase))
 					{
 						throw new CheatEngineFailure(CheatEngineFailureKind.NotFound, "ValueScans.StartNextScan",
 							"No such comparison.", hostEffect: CheatEngineHostEffect.NotStarted).ToException(token);

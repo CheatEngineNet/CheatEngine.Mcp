@@ -45,6 +45,7 @@ public sealed class ClientObservationTests
 	public void TableStatus_ExactLookup_DistinguishesMissingFromSavedAttachment(bool found)
 	{
 		StateTestHarness harness = new();
+		const string attachmentName = "Δ.txt";
 		ITableDetailsClient reader = ClientTestDouble.Create<ITableDetailsClient>((method, arguments) =>
 		{
 			if (method.Name == nameof(ITableDetailsClient.GetLoadedTableVersion))
@@ -53,15 +54,15 @@ public sealed class ClientObservationTests
 			}
 
 			Assert.Equal(nameof(ITableDetailsClient.TryFindAttachment), method.Name);
-			Assert.Equal("Δ.txt", arguments![0]);
-			arguments[1] = found ? new TableAttachmentInfo("Δ.txt", false) : default;
+			Assert.Equal(attachmentName, arguments![0]);
+			arguments[1] = found ? new TableAttachmentInfo(attachmentName, false) : default;
 			arguments[2] = found ? default : new CheatEngineFailure(CheatEngineFailureKind.NotFound, "lookup", "Absent.");
 			return found;
 		});
 
-		TableStatus status = new TableStatusTools(harness.Dispatch, reader).GetStatus("Δ.txt", Token);
+		TableStatus status = new TableStatusTools(harness.Dispatch, reader).GetStatus(attachmentName, Token);
 
-		Assert.Equal(found ? new TableStatus(45, true, "Δ.txt", false) : new TableStatus(45, false), status);
+		Assert.Equal(found ? new TableStatus(45, true, attachmentName, false) : new TableStatus(45, false), status);
 		Assert.Equal(1, harness.Dispatches);
 		Assert.Empty(harness.LuaCalls);
 	}

@@ -11,6 +11,8 @@ namespace CheatEngine.Mcp.Tests.Tools.Record;
 
 public sealed partial class RecordToolsTests
 {
+	private const string GetRecordCall = "Tables.GetRecord";
+
 	[Fact]
 	public void Get_Default_OmitsDiagnosticsWithoutConsultingTheDetailsService()
 	{
@@ -21,7 +23,7 @@ public sealed partial class RecordToolsTests
 		RecordGetResult result = new RecordReadTools(target.Dispatch, details).Get([4], cancellationToken: Token);
 
 		Assert.Null(result.Diagnostics);
-		Assert.Equal(["Tables.GetRecord"], target.Calls);
+		Assert.Equal([GetRecordCall], target.Calls);
 		string json = JsonSerializer.Serialize(result, RecordJsonContext.Default.RecordGetResult);
 		Assert.DoesNotContain("diagnostics", json, StringComparison.Ordinal);
 	}
@@ -48,7 +50,7 @@ public sealed partial class RecordToolsTests
 			includeDiagnostics: true, cancellationToken: Token);
 
 		Assert.Equal([8, 4, 9], inspected);
-		Assert.Equal(["Tables.GetRecord", "Tables.GetRecord", "Tables.GetRecord"], target.Calls);
+		Assert.Equal([GetRecordCall, GetRecordCall, GetRecordCall], target.Calls);
 		Assert.Equal(1, target.Dispatcher.Calls);
 		Assert.Empty(target.LuaSources);
 		RecordDiagnostics[] diagnostics = Assert.IsType<RecordDiagnostics[]>(result.Diagnostics);
@@ -77,7 +79,7 @@ public sealed partial class RecordToolsTests
 
 		Assert.Equal(dropdown, Assert.Single(result.Records).Dropdown);
 		Assert.Equal(new RecordDiagnostics(4, false, null), Assert.Single(result.Diagnostics!));
-		Assert.Equal(["Tables.GetRecord", "Lua.Execute"], target.Calls);
+		Assert.Equal([GetRecordCall, "Lua.Execute"], target.Calls);
 		Assert.Equal(1, target.Dispatcher.Calls);
 	}
 

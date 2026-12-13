@@ -554,18 +554,19 @@ public sealed class McpLiveQualificationTests(LiveQualificationFixture fixture)
 			(scannerB["scannerName"]!.GetValue<string>(), scannerB["mode"]!.GetValue<string>()));
 		sandbox.Record("all_tools_scan_list_scanners", listed.DeepClone());
 
+		const string baselineName = "baseline";
 		JsonNode saved = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanSaveResults,
-			new Dictionary<string, object?> { ["scannerName"] = "independent-one", ["savedResultName"] = "baseline" });
-		Assert.Equal("baseline", saved["savedResultName"]!.GetValue<string>());
+			new Dictionary<string, object?> { ["scannerName"] = "independent-one", ["savedResultName"] = baselineName });
+		Assert.Equal(baselineName, saved["savedResultName"]!.GetValue<string>());
 		JsonNode details = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanGetDetails,
 			new Dictionary<string, object?> { ["scannerName"] = "independent-one" });
 		Assert.NotNull(details["summary"]);
 		Assert.Contains(details["savedResultNames"]!.AsArray(),
-			name => string.Equals(name!.GetValue<string>(), "baseline", StringComparison.OrdinalIgnoreCase));
+			name => string.Equals(name!.GetValue<string>(), baselineName, StringComparison.OrdinalIgnoreCase));
 		JsonNode other = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanGetDetails,
 			new Dictionary<string, object?> { ["scannerName"] = "independent-two" });
 		Assert.DoesNotContain(other["savedResultNames"]!.AsArray(),
-			name => string.Equals(name!.GetValue<string>(), "baseline", StringComparison.OrdinalIgnoreCase));
+			name => string.Equals(name!.GetValue<string>(), baselineName, StringComparison.OrdinalIgnoreCase));
 
 		await WriteMemoryAsync(instanceA, sandbox.HostA.TargetAddress, 20260932);
 		await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanNext,
@@ -576,7 +577,7 @@ public sealed class McpLiveQualificationTests(LiveQualificationFixture fixture)
 			{
 				["scannerName"] = "independent-one",
 				["comparison"] = "changed",
-				["savedResultName"] = "baseline"
+				["savedResultName"] = baselineName
 			});
 		AssertScanContains(
 			await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanListResults,

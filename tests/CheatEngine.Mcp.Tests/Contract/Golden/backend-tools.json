@@ -18699,7 +18699,7 @@
           "type": "string"
         },
         "savedResultName": {
-          "description": "A new name of 1 to 64 ASCII letters, digits, underscores or hyphens. Names are case-insensitive. FIRST is reserved.",
+          "description": "A new name of 1 to 64 ASCII letters, digits, underscores or hyphens. Names are case-insensitive. FIRST, TMP and UNDO are reserved.",
           "type": "string"
         }
       },
