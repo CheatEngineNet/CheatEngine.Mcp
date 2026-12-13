@@ -4,6 +4,10 @@
 
 ### Choosing a build
 
+- Source builds use CheatEngine.SDK 3 and CheatEngine.Client 2. Run `git submodule update --init --recursive`
+  after pulling and rebuild the full distribution. The plugin configuration and MCP protocol are unchanged.
+  Developers extending the plugin can keep their Client `Configure` override. Direct SDK plugins must
+  [update both lifecycle callbacks](https://github.com/CheatEngineNet/CheatEngine.SDK/blob/main/MIGRATION.md).
 - The default source build, including Release, produces a `net11.0` plugin. Use .NET SDK `11.0.101` to build it.
   Check the [host setup](docs/setup.md#2-prepare-cheat-engines-net-host) before switching. The host configuration
   selects the runtime for every managed plugin in that Cheat Engine installation.

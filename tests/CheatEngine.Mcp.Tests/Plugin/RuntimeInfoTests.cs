@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Reflection;
 
 using CheatEngine.Client.Hosting;
@@ -67,10 +66,8 @@ public sealed class RuntimeInfoTests
 		using PluginLogSink log = new();
 		try
 		{
-			// Client Hosting creates one builder per enable through its internal constructor.
-			CheatEnginePluginBuilder builder = (CheatEnginePluginBuilder) Activator.CreateInstance(
-				typeof(CheatEnginePluginBuilder), BindingFlags.Instance | BindingFlags.NonPublic, null,
-				[typeof(CheatEngineMcpPlugin).Assembly], CultureInfo.InvariantCulture)!;
+			CheatEnginePluginBuilder builder = TestPluginBuilder.Create();
+			using ConfigurationManager configuration = builder.Configuration;
 
 			builder.AddCheatEngineMcp(new McpPluginEnvironment(dataDirectory, static _ => null), log);
 
