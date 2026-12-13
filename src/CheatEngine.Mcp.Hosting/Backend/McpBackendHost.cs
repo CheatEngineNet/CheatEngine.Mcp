@@ -182,7 +182,7 @@ internal sealed partial class McpBackendHost(
 				server.ServerInfo = new Implementation
 				{
 					Name = options.ServerName,
-					Version = runtime.Version ?? "2.0.0"
+					Version = runtime.Version ?? HostingVersion.Current
 				};
 				server.ServerInstructions = manifest.BackendInstructions;
 			})

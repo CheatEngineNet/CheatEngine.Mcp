@@ -5,7 +5,7 @@ This page covers what you need to build, test and submit a change.
 The binding rules for code and for AI coding agents are on this page.
 Each project's `README.md` states its role and dependencies, the [test project README](tests/CheatEngine.Mcp.Tests/README.md) describes the test layout, and [Build from source](README.md#build-from-source) describes packaging.
 
-> **Status.** The repository exposes the 2.0.0 (v2) contract.
+> **Status.** CheatEngine.Mcp 2.1.0 exposes the v2 contract.
 > Anything marked **(v2, in progress)** is an adopted design that the code does not implement yet.
 
 ## Ground rules

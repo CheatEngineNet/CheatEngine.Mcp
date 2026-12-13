@@ -18,7 +18,7 @@ public sealed class InstancePublication : IDisposable
 		Guid activation = Guid.NewGuid();
 		Descriptor = new InstanceDescriptor($"ce-{process.Id}-{activation:N}", name, activation, process.Id,
 			process.StartTime.ToUniversalTime().Ticks, "http://127.0.0.1:0/", RandomNumberGenerator.GetHexString(64),
-			pluginVersion ?? typeof(InstancePublication).Assembly.GetName().Version?.ToString() ?? "2.0.0");
+			pluginVersion ?? HostingVersion.Current);
 	}
 
 	public InstanceDescriptor Descriptor

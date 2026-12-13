@@ -9,8 +9,8 @@ What each capability gate and file policy covers is in the [safety document](src
 
 | Version | Supported |
 |---|---|
-| 2.0.0, in development on the latest `main` | Yes |
-| Anything older than 2.0.0 | No; update to the latest `main` |
+| Current release (2.1.0) and latest `main` | Yes |
+| Older releases | Update to the current release for fixes. |
 
 Fixes land on `main`; there are no maintained release branches.
 

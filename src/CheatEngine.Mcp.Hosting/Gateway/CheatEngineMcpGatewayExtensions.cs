@@ -36,7 +36,7 @@ public static class CheatEngineMcpGatewayExtensions
 					server.ServerInfo = new Implementation
 					{
 						Name = "CheatEngine.Mcp.Gateway",
-						Version = version ?? "2.0.0"
+						Version = version ?? HostingVersion.Current
 					};
 				})
 				.WithStdioServerTransport();

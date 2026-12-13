@@ -399,7 +399,7 @@ internal sealed partial class BackendConnectionPool : IAsyncDisposable, IDisposa
 			return await McpClient.CreateAsync(_transport,
 				new McpClientOptions
 				{
-					ClientInfo = new Implementation { Name = "CheatEngine.Mcp.Gateway", Version = "2.0.0" },
+					ClientInfo = new Implementation { Name = "CheatEngine.Mcp.Gateway", Version = HostingVersion.Current },
 					Capabilities = new ClientCapabilities(),
 					ProtocolVersion = BackendProtocolVersion,
 					InitializationTimeout = ConnectTimeout
