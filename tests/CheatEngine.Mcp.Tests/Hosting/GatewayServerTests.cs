@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 using CheatEngine.Mcp.Core.Contract;
+using CheatEngine.Mcp.Hosting.Gateway;
 using CheatEngine.Mcp.Tests.Support;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -224,6 +225,7 @@ public sealed class GatewayServerTests
 
 		Assert.Equal(2, backend.ForwardedCallCount);
 		Assert.Equal(1, backend.InitializeCount);
+		Assert.Equal(typeof(BackendConnectionPool).Assembly.GetName().Version?.ToString(), Assert.Single(backend.InitializeClientVersions));
 	}
 
 	[Fact]

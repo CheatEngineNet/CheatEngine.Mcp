@@ -28,7 +28,7 @@ The four optional capability switches default to enabled.
 
 Use a matching gateway and plugin build.
 Reconnect your MCP client after an upgrade to refresh its tool list.
-The gateway advertises the tools automatically.
+The gateway advertises 213 tools automatically, including `instance_list`.
 Discovery starts no scans, callbacks or debugger sessions.
 
 - Ask which table is loaded or whether an attachment is present with `table_get_status`.
@@ -43,13 +43,16 @@ Discovery starts no scans, callbacks or debugger sessions.
 
 <a id="1-get-the-deployment-files"></a>
 
-Choose a matching plugin and gateway from **one build**.
-The host runtime depends on which files you use.
+Download [CheatEngine.Mcp 2.1.0 for Windows x64](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.1.0) and extract `CheatEngine.Mcp-2.1.0-win-x64.zip`.
+Use the plugin and gateway from the same build.
 
 | Build | Cheat Engine host | Where to start |
 | --- | --- | --- |
-| Current source, including Release | .NET 11 x64 | [Build locally](#build-from-source) |
-| [Published v2.0.0 ZIP](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.0.0) | .NET 10 x64 | Extract the ZIP and use its README. |
+| 2.1.0 ZIP or default source build | .NET 11 x64 | Follow the steps below. |
+| 2.1.0 compatibility build | .NET 10 x64 | [Build from source](docs/setup.md#build-from-source) with SDK 10.0.405. |
+
+If you are upgrading from the .NET 10 release (v2.0.0), check the host configuration before loading the new DLL.
+All managed plugins in that installation share the selected runtime.
 
 <a id="2-prepare-cheat-engines-net-host"></a>
 <a id="3-enable-the-plugin"></a>
@@ -57,7 +60,7 @@ The host runtime depends on which files you use.
 
 1. Put the files together in a permanent folder, such as `C:\Tools\CheatEngine.Mcp`.
 2. Close Cheat Engine and [check its host configuration](docs/setup.md#2-prepare-cheat-engines-net-host).
-   The current build needs the x64 .NET, Windows Desktop and ASP.NET Core runtimes on 11.0.1 or a later 11.0.x patch.
+   The release ZIP needs the x64 .NET, Windows Desktop and ASP.NET Core runtimes on 11.0.1 or a later 11.0.x patch.
    The gateway is self-contained.
 3. Open **Edit > Settings > Plugins** in Cheat Engine.
    Add and enable **`CheatEngine.Mcp.dll`**.

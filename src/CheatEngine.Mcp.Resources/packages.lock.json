@@ -114,7 +114,7 @@
       "cheatengine.mcp.tools": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Mcp.Core": "[2.0.0, )"
+          "CheatEngine.Mcp.Core": "[2.1.0, )"
         }
       },
       "cheatengine.sdk.abi": {

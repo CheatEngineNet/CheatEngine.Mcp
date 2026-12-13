@@ -170,6 +170,12 @@ internal sealed class FakeBackend : IAsyncDisposable
 		get;
 	} = new();
 
+	/// <summary>Gateway versions advertised to this backend during initialization.</summary>
+	internal ConcurrentQueue<string> InitializeClientVersions
+	{
+		get;
+	} = new();
+
 	internal Dictionary<string, JsonElement> LastArguments
 	{
 		get;
@@ -312,6 +318,8 @@ internal sealed class FakeBackend : IAsyncDisposable
 					backend._initializeRequested.TrySetResult();
 					backend.InitializeProtocolVersions.Enqueue(
 						initialize.Params?["protocolVersion"]?.GetValue<string>() ?? string.Empty);
+					backend.InitializeClientVersions.Enqueue(
+						initialize.Params?["clientInfo"]?["version"]?.GetValue<string>() ?? string.Empty);
 					TaskCompletionSource? gate = Volatile.Read(ref backend._initializeGate);
 					if (gate is not null)
 					{
