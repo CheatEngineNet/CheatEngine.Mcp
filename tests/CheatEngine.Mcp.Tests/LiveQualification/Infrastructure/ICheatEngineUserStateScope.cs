@@ -1,3 +1,5 @@
+// Adapted from CheatEngine.Client (MIT); see NOTICE.md.
+
 namespace CheatEngine.Mcp.Tests.LiveQualification.Infrastructure;
 
 /// <summary>A backed-up user state; disposing it restores and verifies the state if <see cref="Restore" /> did not.</summary>
