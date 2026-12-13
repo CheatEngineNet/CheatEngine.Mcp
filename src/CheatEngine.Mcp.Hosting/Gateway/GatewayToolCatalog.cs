@@ -61,39 +61,35 @@ internal sealed class GatewayToolCatalog(GatewayPrimitiveCatalog primitives)
 	internal static Tool AddRoutingArgument(Tool tool)
 	{
 		JsonTypeInfo<Tool> typeInfo = GatewayCatalogJson.ToolMetadata;
-		JsonObject node = JsonSerializer.SerializeToNode(tool, typeInfo)!.AsObject();
+		// JSON Schema property names are ordinal even when the protocol serializer reads members case-insensitively.
+		JsonObject node = JsonObject.Create(JsonSerializer.SerializeToElement(tool, typeInfo))!;
 		JsonObject schema = node["inputSchema"] as JsonObject ?? new JsonObject { ["type"] = "object" };
-		JsonObject properties = new()
+		if (schema["properties"] is not JsonObject properties)
 		{
-			[InstanceIdArgumentName] =
-				new JsonObject { ["type"] = "string", ["description"] = InstanceIdDescription }
-		};
-		if (schema["properties"] is JsonObject declared)
+			properties = new JsonObject();
+			schema["properties"] = properties;
+		}
+
+		properties.Remove(InstanceIdArgumentName);
+		properties.Insert(0, InstanceIdArgumentName,
+			new JsonObject { ["type"] = "string", ["description"] = InstanceIdDescription });
+
+		if (schema["required"] is not JsonArray required)
 		{
-			foreach ((string name, JsonNode? value) in declared)
+			required = new JsonArray();
+			schema["required"] = required;
+		}
+
+		for (int index = required.Count - 1; index >= 0; index--)
+		{
+			if (required[index] is JsonValue name && name.TryGetValue(out string? text) &&
+				string.Equals(text, InstanceIdArgumentName, StringComparison.Ordinal))
 			{
-				if (!string.Equals(name, InstanceIdArgumentName, StringComparison.Ordinal))
-				{
-					properties[name] = value?.DeepClone();
-				}
+				required.RemoveAt(index);
 			}
 		}
 
-		JsonArray required = new(JsonValue.Create(InstanceIdArgumentName));
-		if (schema["required"] is JsonArray declaredRequired)
-		{
-			foreach (JsonNode? value in declaredRequired)
-			{
-				if (value is not JsonValue name || !name.TryGetValue(out string? text) ||
-					!string.Equals(text, InstanceIdArgumentName, StringComparison.Ordinal))
-				{
-					required.Add(value?.DeepClone());
-				}
-			}
-		}
-
-		schema["properties"] = properties;
-		schema["required"] = required;
+		required.Insert(0, JsonValue.Create(InstanceIdArgumentName));
 		if (schema.Parent is null)
 		{
 			node["inputSchema"] = schema;

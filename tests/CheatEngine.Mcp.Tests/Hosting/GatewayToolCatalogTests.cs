@@ -80,6 +80,48 @@ public sealed class GatewayToolCatalogTests
 	}
 
 	[Fact]
+	public void AddRoutingArgument_ExistingRoutingArgument_PreservesOrderAndIsolation()
+	{
+		Tool backend = new()
+		{
+			Name = "example",
+			InputSchema = Parse("""
+			                    {
+			                      "type": "object",
+			                      "properties": {
+			                        "first": { "x-extra": { "nested": [1,2] } },
+			                        "instanceId": { "type": "integer" },
+			                        "InstanceId": { "type": "boolean" },
+			                        "last": { "type": "string" }
+			                      },
+			                      "required": ["first","instanceId","InstanceId","instanceId","last"],
+			                      "x-schema": { "nested": [3,4] }
+			                    }
+			                    """),
+			Meta = new JsonObject { ["extension"] = new JsonObject { ["nested"] = "original" } }
+		};
+		string original = Serialize(backend).ToJsonString();
+
+		Tool first = GatewayToolCatalog.AddRoutingArgument(backend);
+		Tool second = GatewayToolCatalog.AddRoutingArgument(backend);
+
+		JsonElement properties = first.InputSchema.GetProperty("properties");
+		Assert.Equal(["instanceId", "first", "InstanceId", "last"],
+			properties.EnumerateObject().Select(static property => property.Name));
+		Assert.Equal("string", properties.GetProperty("instanceId").GetProperty("type").GetString());
+		Assert.Equal("boolean", properties.GetProperty("InstanceId").GetProperty("type").GetString());
+		Assert.Equal(["instanceId", "first", "InstanceId", "last"],
+			first.InputSchema.GetProperty("required").EnumerateArray().Select(static entry => entry.GetString()));
+		Assert.True(JsonElement.DeepEquals(backend.InputSchema.GetProperty("properties").GetProperty("first"),
+			properties.GetProperty("first")));
+		Assert.True(JsonElement.DeepEquals(backend.InputSchema.GetProperty("x-schema"), first.InputSchema.GetProperty("x-schema")));
+		Assert.True(JsonElement.DeepEquals(first.InputSchema, second.InputSchema));
+		first.Meta!["extension"]!["nested"] = "changed";
+		Assert.Equal("original", second.Meta!["extension"]!["nested"]!.GetValue<string>());
+		Assert.Equal(original, Serialize(backend).ToJsonString());
+	}
+
+	[Fact]
 	public void ForBackend_UpstreamMeta_KeepsOnlyStringTraceContext()
 	{
 		JsonObject upstream = new()
