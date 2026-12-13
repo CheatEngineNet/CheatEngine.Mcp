@@ -11,8 +11,8 @@ Client and SDK are built from Git submodules, not restored as NuGet packages. Th
 
 | Component | Source commit | License | Copyright | Shipped in |
 |---|---|---|---|---|
-| CheatEngine.Client | e440a4e54728c22ea77dfc2bd25802d71189f852 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.Client contributors | Embedded plugin dependencies and gateway |
-| CheatEngine.SDK | 23f13dff370b36cd1c3040767b06accca9d4e1c5 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.SDK contributors | Six SDK runtime assemblies in the plugin and gateway; native `cheatengine-sdk-lua-bridge.dll` in the plugin |
+| CheatEngine.Client | 74a00d4b311673eb32bb40a81a83f85ccfa6ee0a | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.Client contributors | Embedded plugin dependencies and gateway |
+| CheatEngine.SDK | 3a1776beeb5e51066499126a944c6da32ad9c049 | MIT | Copyright (c) 2026 AriusII, ShadowNineX and CheatEngine.SDK contributors | Six SDK runtime assemblies in the plugin and gateway; native `cheatengine-sdk-lua-bridge.dll` in the plugin |
 
 ## NuGet packages
 
@@ -66,8 +66,8 @@ SDK changes the runtime version, update this table.
 
 | Component | Upstream license file |
 |---|---|
-| CheatEngine.Client | <https://github.com/CheatEngineNet/CheatEngine.Client/blob/e440a4e54728c22ea77dfc2bd25802d71189f852/LICENSE> (the recorded submodule commit) |
-| CheatEngine.SDK | <https://github.com/CheatEngineNet/CheatEngine.SDK/blob/23f13dff370b36cd1c3040767b06accca9d4e1c5/LICENSE> (the recorded submodule commit) |
+| CheatEngine.Client | <https://github.com/CheatEngineNet/CheatEngine.Client/blob/74a00d4b311673eb32bb40a81a83f85ccfa6ee0a/LICENSE> (the recorded submodule commit) |
+| CheatEngine.SDK | <https://github.com/CheatEngineNet/CheatEngine.SDK/blob/3a1776beeb5e51066499126a944c6da32ad9c049/LICENSE> (the recorded submodule commit) |
 | Microsoft.Extensions.AI.Abstractions 10.11.1 | <https://github.com/dotnet/extensions/blob/4ce23635cd1397ca82f7bc4e1acaa5eb4a79fb53/LICENSE> (the source commit of the package) |
 | ModelContextProtocol 2.4.1 | <https://github.com/modelcontextprotocol/csharp-sdk/blob/668a3f817e379f3b74353328ea75b9ac476c56eb/LICENSE> and <https://github.com/modelcontextprotocol/csharp-sdk/blob/668a3f817e379f3b74353328ea75b9ac476c56eb/THIRD-PARTY-NOTICES.txt> (the source commit of the packages) |
 | .NET runtime packs 11.0.1 and 10.0.16 | `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the runtime packs |
