@@ -2749,6 +2749,22 @@
       "remaining": "Native success, side effects and cleanup on the exact product bundle remain unverified."
     },
     {
+      "name": "scan_get_details",
+      "cases": [
+        {
+          "suite": "portable",
+          "testMethod": "CheatEngine.Mcp.Tests.Tools.Scan.ScanToolsV2Tests.SaveResults_CompletedScanner_KeepsBoundedNamesAndMetadataOnThatSessionOnly",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/Tools/Scan/ScanToolsV2Tests.Details.cs",
+          "scope": "adapter",
+          "oracle": "Assert.Equal(new ScanSummary(1, false, \"25\", false, \"first\"), page.Summary);",
+          "requiredCases": [
+            "CheatEngine.Mcp.Tests.Tools.Scan.ScanToolsV2Tests.SaveResults_CompletedScanner_KeepsBoundedNamesAndMetadataOnThatSessionOnly"
+          ]
+        }
+      ],
+      "remaining": "The portable case covers the adapter. Native qualification requires separate receipts for the exact bundle."
+    },
+    {
       "name": "scan_get_status",
       "cases": [
         {
@@ -2836,6 +2852,22 @@
         }
       ],
       "remaining": "Native success, side effects and cleanup on the exact product bundle remain unverified."
+    },
+    {
+      "name": "scan_save_results",
+      "cases": [
+        {
+          "suite": "portable",
+          "testMethod": "CheatEngine.Mcp.Tests.Tools.Scan.ScanToolsV2Tests.SaveResults_CompletedScanner_KeepsBoundedNamesAndMetadataOnThatSessionOnly",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/Tools/Scan/ScanToolsV2Tests.Details.cs",
+          "scope": "adapter",
+          "oracle": "Assert.Equal(new ScanSaveResult(\"alpha\", \"before_1-A\"), saved);",
+          "requiredCases": [
+            "CheatEngine.Mcp.Tests.Tools.Scan.ScanToolsV2Tests.SaveResults_CompletedScanner_KeepsBoundedNamesAndMetadataOnThatSessionOnly"
+          ]
+        }
+      ],
+      "remaining": "The portable case covers the adapter. Native qualification requires separate receipts for the exact bundle."
     },
     {
       "name": "scan_stop",
@@ -3226,6 +3258,22 @@
       "remaining": "Native success, side effects and cleanup on the exact product bundle remain unverified."
     },
     {
+      "name": "symbol_get_status",
+      "cases": [
+        {
+          "suite": "portable",
+          "testMethod": "CheatEngine.Mcp.Tests.Tools.Symbol.SymbolStatusToolTests.GetStatus_RequestedEmptyRegistry_PassesLimitAndReturnsAnEmptyArray",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/Tools/Symbol/SymbolStatusToolTests.cs",
+          "scope": "adapter",
+          "oracle": "Assert.True(status.SymbolsLoaded) and check the returned empty list.",
+          "requiredCases": [
+            "CheatEngine.Mcp.Tests.Tools.Symbol.SymbolStatusToolTests.GetStatus_RequestedEmptyRegistry_PassesLimitAndReturnsAnEmptyArray"
+          ]
+        }
+      ],
+      "remaining": "The portable case covers the adapter. Native qualification requires separate receipts for the exact bundle."
+    },
+    {
       "name": "symbol_list_registered",
       "cases": [
         {
@@ -3322,6 +3370,22 @@
         }
       ],
       "remaining": "Native success, side effects and cleanup on the exact product bundle remain unverified."
+    },
+    {
+      "name": "table_get_status",
+      "cases": [
+        {
+          "suite": "portable",
+          "testMethod": "CheatEngine.Mcp.Tests.Tools.ClientObservationTests.TableStatus_NoLookup_PreservesVersionZeroAndOmitsFileFields",
+          "sourceFile": "tests/CheatEngine.Mcp.Tests/Tools/ClientObservationTests.cs",
+          "scope": "adapter",
+          "oracle": "Assert.Equal(new TableStatus(0), status);",
+          "requiredCases": [
+            "CheatEngine.Mcp.Tests.Tools.ClientObservationTests.TableStatus_NoLookup_PreservesVersionZeroAndOmitsFileFields"
+          ]
+        }
+      ],
+      "remaining": "The portable case covers the adapter. Native qualification requires separate receipts for the exact bundle."
     },
     {
       "name": "table_inspect",

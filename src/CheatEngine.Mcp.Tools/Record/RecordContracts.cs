@@ -108,7 +108,28 @@ public sealed record RecordPage(
 /// <summary>The records copied by one identifier lookup.</summary>
 public sealed record RecordGetResult(
 	[property: Description("The copied records in the same order as the requested ids.")]
-	RecordEntry[] Records);
+	RecordEntry[] Records)
+{
+	/// <summary>One observation per copied record when explicitly requested.</summary>
+	[Description(
+		"Present only when includeDiagnostics is true. One observation per record in request order. " +
+		"CE reports these fields separately from the record snapshot, so they can change between reads.")]
+	public RecordDiagnostics[]? Diagnostics
+	{
+		get;
+		init;
+	}
+}
+
+/// <summary>Copied Client diagnostics for a single record, with no live object handles.</summary>
+public sealed record RecordDiagnostics(
+	[property: Description("The id of the corresponding entry in records.")]
+	int Id,
+	[property: Description(
+		"CE's cached readability flag, omitted when unavailable. False before the first value read is inconclusive.")]
+	bool? CachedReadability,
+	[property: Description("Elapsed asynchronous activation time in milliseconds, omitted while idle.")]
+	long? ProcessingMilliseconds);
 
 /// <summary>The records found by a bounded search of the whole address list.</summary>
 public sealed record RecordFindResult(

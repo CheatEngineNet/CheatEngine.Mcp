@@ -133,7 +133,7 @@ public static class CheatEngineToolNames
 	/// <summary>The <c>memory_read_samples</c> tool.</summary>
 	public const string MemoryReadSamples = "memory_read_samples";
 
-	// scan (8)
+	// scan (10)
 
 	/// <summary>The <c>scan_first</c> tool.</summary>
 	public const string ScanFirst = "scan_first";
@@ -141,8 +141,14 @@ public static class CheatEngineToolNames
 	/// <summary>The <c>scan_next</c> tool.</summary>
 	public const string ScanNext = "scan_next";
 
+	/// <summary>The <c>scan_save_results</c> tool.</summary>
+	public const string ScanSaveResults = "scan_save_results";
+
 	/// <summary>The <c>scan_get_status</c> tool.</summary>
 	public const string ScanGetStatus = "scan_get_status";
+
+	/// <summary>The <c>scan_get_details</c> tool.</summary>
+	public const string ScanGetDetails = "scan_get_details";
 
 	/// <summary>The <c>scan_list_results</c> tool.</summary>
 	public const string ScanListResults = "scan_list_results";
@@ -237,7 +243,7 @@ public static class CheatEngineToolNames
 	/// <summary>The <c>module_find_patches</c> tool.</summary>
 	public const string ModuleFindPatches = "module_find_patches";
 
-	// symbol (10)
+	// symbol (11)
 
 	/// <summary>The <c>symbol_resolve</c> tool.</summary>
 	public const string SymbolResolve = "symbol_resolve";
@@ -253,6 +259,9 @@ public static class CheatEngineToolNames
 
 	/// <summary>The <c>symbol_list_registered</c> tool.</summary>
 	public const string SymbolListRegistered = "symbol_list_registered";
+
+	/// <summary>The <c>symbol_get_status</c> tool.</summary>
+	public const string SymbolGetStatus = "symbol_get_status";
 
 	/// <summary>The <c>symbol_get_module_preference</c> tool.</summary>
 	public const string SymbolGetModulePreference = "symbol_get_module_preference";
@@ -399,10 +408,13 @@ public static class CheatEngineToolNames
 	/// <summary>The <c>record_clear</c> tool.</summary>
 	public const string RecordClear = "record_clear";
 
-	// table (5)
+	// table (6)
 
 	/// <summary>The <c>table_inspect</c> tool.</summary>
 	public const string TableInspect = "table_inspect";
+
+	/// <summary>The <c>table_get_status</c> tool.</summary>
+	public const string TableGetStatus = "table_get_status";
 
 	/// <summary>The <c>table_load</c> tool.</summary>
 	public const string TableLoad = "table_load";
@@ -732,7 +744,9 @@ public static class CheatEngineToolNames
 		MemoryReadSamples,
 		ScanFirst,
 		ScanNext,
+		ScanSaveResults,
 		ScanGetStatus,
+		ScanGetDetails,
 		ScanListResults,
 		ScanListScanners,
 		ScanReset,
@@ -767,6 +781,7 @@ public static class CheatEngineToolNames
 		SymbolRegister,
 		SymbolUnregister,
 		SymbolListRegistered,
+		SymbolGetStatus,
 		SymbolGetModulePreference,
 		SymbolSetModulePreference,
 		SymbolReload,
@@ -813,6 +828,7 @@ public static class CheatEngineToolNames
 		RecordSetDropdown,
 		RecordClear,
 		TableInspect,
+		TableGetStatus,
 		TableLoad,
 		TableSave,
 		TableListFiles,

@@ -14,7 +14,8 @@ public static class TableToolsBuilderExtensions
 			ArgumentNullException.ThrowIfNull(builder);
 			return builder
 				.AddJsonTypeInfoResolver(TableJsonContext.Default)
-				.AddToolType<TableTools>();
+				.AddToolType<TableTools>()
+				.AddToolType<TableStatusTools>();
 		}
 	}
 }

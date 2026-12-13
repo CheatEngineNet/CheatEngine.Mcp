@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Client tools
+
+- Rebuild both binaries from the same revision and refresh the MCP tool list. Existing calls keep their defaults.
+  The four new calls are `scan_save_results`, `scan_get_details`, `symbol_get_status` and `table_get_status`.
+- Independent scans can use a saved comparison with `scan_next.savedResultName`. Resetting or deleting the
+  scanner discards its baselines. The visible scanner still compares to its previous results.
+- Request `record_get.includeDiagnostics` or `code_get_comments.includeHeaders` for additional metadata.
+  The optional `debugger_get_status.paused` flag describes a target pause. Keep using `broken` for a stopped context.
+  Supplied-byte previews use the Client decoder when available.
+
 ### Choosing a build
 
 - Source builds use CheatEngine.SDK 3 and CheatEngine.Client 2.

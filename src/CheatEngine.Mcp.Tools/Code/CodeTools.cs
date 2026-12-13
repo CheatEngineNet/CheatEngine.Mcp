@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Text;
 
 using CheatEngine.Client;
@@ -27,15 +28,17 @@ public sealed class CodeTools
 	internal const string JobKind = "code";
 
 	private readonly ToolDispatch _dispatch;
+	private readonly IInstructionDetailsClient? _details;
 	private readonly JobRegistry _jobs;
 	private int _dissectState;
 
 	/// <summary>Creates the code tools; no Client work occurs during construction.</summary>
-	public CodeTools(ToolDispatch dispatch, JobRegistry jobs)
+	public CodeTools(ToolDispatch dispatch, JobRegistry jobs, IInstructionDetailsClient? details = null)
 	{
 		ArgumentNullException.ThrowIfNull(dispatch);
 		ArgumentNullException.ThrowIfNull(jobs);
 		_dispatch = dispatch;
+		_details = details;
 		_jobs = jobs;
 	}
 
@@ -130,6 +133,24 @@ public sealed class CodeTools
 			MemoryTargets.RequireExpression(origin, "origin");
 		}
 
+		if (_details is not null)
+		{
+			byte[] input = Convert.FromHexString(bytes);
+			return _dispatch.Run(CheatEngineToolNames.CodeDisassembleBytes, token =>
+			{
+				Address start = origin is null ? default : MemoryTargets.Resolve(_dispatch.Client, origin, "origin", token);
+				try
+				{
+					return new CodeByteDisassembly(HexFormat.Address(start), _details.DisassembleBytes(input, start, token));
+				}
+				catch (ArgumentOutOfRangeException error) when (error.ParamName == "bytes")
+				{
+					throw CheatEngineToolException.LimitExceeded("hexadecimalBytes", "The preview exceeds the Client read limit.");
+				}
+			}, cancellationToken);
+		}
+
+		// Lightweight hosts without the Client detail service retain the existing preview path.
 		CodeLuaByteDisassembly decoded = _dispatch.RunLua(CheatEngineToolNames.CodeDisassembleBytes,
 			CodeScripts.DisassembleBytes, CodeLuaJsonContext.Default.CodeLuaByteDisassembly, cancellationToken,
 			bytes, origin);
@@ -379,10 +400,12 @@ public sealed class CodeTools
 		Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
 	[McpMeta(McpDispatchClass.MetaKey, McpDispatchClass.Short)]
 	[Description(
-		"Read user-defined Memory View comments at 1 to 256 addresses. A result with comment null means no comment is set at that address.")]
+		"Read user-defined Memory View comments at 1 to 256 addresses. A missing comment means none is set. Use includeHeaders to also read the separate address headers for up to 32 entries.")]
 	public CodeComments GetComments(
 		[Description("The addresses or expressions to inspect, 1 to 256 entries.")]
 		string[] addresses,
+		[Description("Include the address header for each comment. An empty string means there is no header.")]
+		bool includeHeaders = false,
 		CancellationToken cancellationToken = default)
 	{
 		if (addresses is null || addresses.Length is < 1 or > MaximumCommentAddresses)
@@ -397,11 +420,47 @@ public sealed class CodeTools
 			expressions[index] = MemoryTargets.RequireExpression(addresses[index], $"addresses[{index}]");
 		}
 
-		CodeLuaComments comments = _dispatch.RunLua(CheatEngineToolNames.CodeGetComments, CodeScripts.GetComments,
-			CodeLuaJsonContext.Default.CodeLuaComments, cancellationToken, (object) expressions);
-		return new CodeComments([
-			.. comments.Comments.Select(comment => new CodeComment(comment.Address, comment.Comment))
-		]);
+		if (includeHeaders && addresses.Length > 32)
+		{
+			throw CheatEngineToolException.LimitExceeded("addresses", "Include headers for at most 32 addresses per request.");
+		}
+
+		if (includeHeaders && _details is null)
+		{
+			throw CheatEngineToolException.Unsupported("This activation cannot read address headers.", CheatEngineToolNames.CodeGetComments);
+		}
+
+		return _dispatch.Run(CheatEngineToolNames.CodeGetComments, token =>
+		{
+			CodeLuaComments comments = _dispatch.ExecuteLua(CheatEngineToolNames.CodeGetComments, CodeScripts.GetComments,
+				CodeLuaJsonContext.Default.CodeLuaComments, token, (object) expressions);
+			CodeComment[] result = new CodeComment[comments.Comments.Length];
+			for (int index = 0; index < result.Length; index++)
+			{
+				CodeLuaComment comment = comments.Comments[index];
+				string? header = null;
+				if (includeHeaders)
+				{
+					// Use the address CE already resolved so an expression cannot change between the two reads.
+					Address address = new(ulong.Parse(comment.Address, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture));
+					header = _details!.GetHeader(address, token);
+					if (header.Length > MaximumCommentLength)
+					{
+						throw CheatEngineToolException.LimitExceeded("includeHeaders", "An address header exceeds 4096 characters.");
+					}
+				}
+
+				result[index] = new CodeComment(comment.Address, comment.Comment, header);
+			}
+
+			return new CodeComments(result);
+		}, cancellationToken);
+	}
+
+	/// <summary>Reads comments without requesting headers.</summary>
+	public CodeComments GetComments(string[] addresses, CancellationToken cancellationToken)
+	{
+		return GetComments(addresses, false, cancellationToken);
 	}
 
 	/// <summary>Sets one user-defined Memory View comment.</summary>

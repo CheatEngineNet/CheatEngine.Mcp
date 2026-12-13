@@ -1,5 +1,7 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 
+using CheatEngine.Client.Inspection;
 using CheatEngine.Mcp.Core.Contract;
 using CheatEngine.Mcp.Core.Files;
 using CheatEngine.Mcp.Tests.Core;
@@ -7,6 +9,7 @@ using CheatEngine.Mcp.Tests.Support;
 using CheatEngine.Mcp.Tests.Tools.Modules;
 using CheatEngine.Mcp.Tools.Modules;
 using CheatEngine.Mcp.Tools.Symbol;
+using CheatEngine.SDK.Engine.Inspection;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -55,6 +58,50 @@ public sealed class ModuleSymbolPipelineTests : IDisposable
 		Assert.Equal(ToolHostEffect.NotStarted, error.HostEffect);
 		Assert.False(error.Retryable);
 		Assert.Contains("module_list", error.Hint, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public async Task SymbolStatus_OptionalLists_UseActivationServiceAndOmitUnrequestedMetadata()
+	{
+		ModuleSymbolTarget target = new();
+		IInspectionDetailsClient details = ClientTestDouble.Create<IInspectionDetailsClient>((method, _) =>
+			method.Name switch
+			{
+				nameof(IInspectionDetailsClient.GetSymbolsLoaded) => false,
+				nameof(IInspectionDetailsClient.GetRegisteredSymbolLists) => ImmutableArray.Create(
+					new RegisteredSymbolListInfo("plugin", 42), new RegisteredSymbolListInfo(null, 7)),
+				_ => throw new NotSupportedException(method.Name)
+			});
+		await using Activation activation = await Activation.StartAsync(target, _scratch, details);
+
+		CallToolResult readiness = await activation.Pipeline.CallAsync(CheatEngineToolNames.SymbolGetStatus);
+		JsonElement summary = Assert.IsType<JsonElement>(readiness.StructuredContent);
+		Assert.False(summary.GetProperty("symbolsLoaded").GetBoolean());
+		Assert.False(summary.TryGetProperty("registeredLists", out _));
+		CallToolResult result = await activation.Pipeline.CallAsync(CheatEngineToolNames.SymbolGetStatus,
+			"""{"listLimit":2}""");
+		JsonElement content = Assert.IsType<JsonElement>(result.StructuredContent);
+		JsonElement lists = content.GetProperty("registeredLists");
+		Assert.Equal(2, lists.GetArrayLength());
+		Assert.Equal("plugin", lists[0].GetProperty("name").GetString());
+		Assert.Equal(42, lists[0].GetProperty("processId").GetInt32());
+		Assert.False(lists[1].TryGetProperty("name", out _));
+		Assert.Equal(7, lists[1].GetProperty("processId").GetInt32());
+		Assert.Equal(2, target.Dispatcher.Calls);
+		Assert.Equal(0, target.TotalClientCalls);
+	}
+
+	[Fact]
+	public async Task SymbolStatus_NoInspectionService_ReturnsUnsupportedWithoutDispatch()
+	{
+		ModuleSymbolTarget target = new();
+		await using Activation activation = await Activation.StartAsync(target, _scratch);
+
+		CallToolResult result = await activation.Pipeline.CallAsync(CheatEngineToolNames.SymbolGetStatus);
+
+		ToolError error = TestMcpPipeline.AssertError(result, ToolErrorKind.Unsupported);
+		Assert.Equal(ToolHostEffect.NotStarted, error.HostEffect);
+		Assert.Equal(0, target.Dispatcher.Calls);
 	}
 
 	[Fact]
@@ -157,10 +204,15 @@ public sealed class ModuleSymbolPipelineTests : IDisposable
 		}
 
 		internal static async Task<Activation> StartAsync(ModuleSymbolTarget target,
-			McpFileScratch scratch)
+			McpFileScratch scratch, IInspectionDetailsClient? details = null)
 		{
 			ServiceCollection services = new();
 			services.AddSingleton(target.Client);
+			if (details is not null)
+			{
+				services.AddScoped<IInspectionDetailsClient>(_ => details);
+			}
+
 			services.AddLogging();
 			services.AddScoped<IFixedLuaExecutor, PluginFixedLuaExecutor>();
 			services.AddSingleton(new McpFilePaths(new McpFileOptions(), Path.Combine(scratch.Root, "registry"),
@@ -178,6 +230,7 @@ public sealed class ModuleSymbolPipelineTests : IDisposable
 				root.GetRequiredService<IOptions<CheatEngineMcpPrimitiveOptions>>().Value;
 			McpPrimitiveTargets targets = McpPrimitiveTargets.Resolve(scope.ServiceProvider, manifest);
 			Assert.IsType<SymbolRegistrationTools>(targets.Get(typeof(SymbolRegistrationTools)));
+			Assert.IsType<SymbolStatusTools>(targets.Get(typeof(SymbolStatusTools)));
 			Assert.IsType<ModulePatchTools>(targets.Get(typeof(ModulePatchTools)));
 			TestMcpPipeline pipeline =
 				await TestMcpPipeline.StartAsync(manifest, McpPrimitiveBinding.FromTargets(targets));

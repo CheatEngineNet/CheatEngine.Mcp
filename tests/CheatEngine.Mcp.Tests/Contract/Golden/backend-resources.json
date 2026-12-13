@@ -6,7 +6,7 @@
       "uri": "cheatengine://docs/address-expressions",
       "description": "Where Cheat Engine address expressions are accepted, their grammar and pointer notations, and the strict number formats some parameters and outputs use instead.",
       "mimeType": "text/markdown",
-      "size": 17145
+      "size": 17465
     },
     {
       "name": "doc_aob_signatures",
@@ -46,7 +46,7 @@
       "uri": "cheatengine://docs/cheat-tables",
       "description": "Address-list records: types, writing-safe creation, pointer chains and \u002Boffset fields, freezing, script records, groups and deletes, loading and saving cheat tables with their switch checks, and robust tables.",
       "mimeType": "text/markdown",
-      "size": 24509
+      "size": 24789
     },
     {
       "name": "doc_code_analysis",
@@ -54,7 +54,7 @@
       "uri": "cheatengine://docs/code-analysis",
       "description": "Reading disassembly, function graphs, dissector references and strings, imports and RIP-relative globals to learn what a value means, where its base comes from and where to patch.",
       "mimeType": "text/markdown",
-      "size": 24519
+      "size": 24712
     },
     {
       "name": "doc_configuration",
@@ -78,7 +78,7 @@
       "uri": "cheatengine://docs/debugger",
       "description": "Debugger interfaces and gates, the four breakpoint slots and methods, find-what-writes captures and data-hit heuristics, traces, registers and stepping, and how to leave the target running.",
       "mimeType": "text/markdown",
-      "size": 24792
+      "size": 24670
     },
     {
       "name": "doc_emulators",
@@ -198,7 +198,7 @@
       "uri": "cheatengine://docs/tool-map",
       "description": "Every tool by domain with its purpose, the setting (gate) it needs and its dispatch class; the running schema stays the authority for parameters and results.",
       "mimeType": "text/markdown",
-      "size": 27241
+      "size": 27651
     },
     {
       "name": "doc_troubleshooting_scans",
@@ -230,7 +230,7 @@
       "uri": "cheatengine://docs/value-scans",
       "description": "Main versus named scanners, first and next scan comparisons, float precision and rounding, signed compares, narrowing, snapshots and sampling, one-shot value search, and verifying candidates.",
       "mimeType": "text/markdown",
-      "size": 24770
+      "size": 24731
     },
     {
       "name": "doc_value_types",
@@ -246,7 +246,7 @@
       "uri": "cheatengine://docs/workflows",
       "description": "Read first: scope, session start, ids, scanners, jobs, cleanup, gates, errors, live resources and the index of guided workflows.",
       "mimeType": "text/markdown",
-      "size": 27022
+      "size": 27138
     },
     {
       "name": "doc_x64_injection",

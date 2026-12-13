@@ -167,11 +167,13 @@ runtime_release_resources | Release retained resources | false,true,true,false |
 runtime_stop_job | Stop a job | false,true,true,false | short | -
 scan_delete | Delete independent scanner | false,true,true,false | short | -
 scan_first | Start value scan | false,true,false,false | host_scan | -
+scan_get_details | Get independent scan details | true,false,true,false | short | -
 scan_get_status | Get scan status | true,false,true,false | short | -
 scan_list_results | List scan results | true,false,true,false | short | -
 scan_list_scanners | List scanners | true,false,true,false | short | -
 scan_next | Narrow value scan | false,true,false,false | host_scan | -
 scan_reset | Reset scan | false,true,true,false | short | -
+scan_save_results | Save scan baseline | false,false,false,false | host_scan | -
 scan_stop | Stop scan | false,true,true,false | short | -
 speedhack_get_state | Get speedhack state | true,false,true,false | short | -
 speedhack_set_speed | Set speedhack speed | false,true,false,false | may_prompt | target_code_execution
@@ -196,12 +198,14 @@ symbol_add_module | Load symbols from a file | false,false,true,true | blocking_
 symbol_enable_sources | Enable system symbol sources | false,false,true,true | blocking_native | -
 symbol_find | Find symbols | true,false,true,false | host_scan | -
 symbol_get_module_preference | Get module preference | true,false,true,false | short | -
+symbol_get_status | Check symbol readiness | true,false,true,false | short | -
 symbol_list_registered | List registered symbols | true,false,true,false | blocking_native | -
 symbol_register | Register a symbol | false,false,false,false | short | -
 symbol_reload | Reload symbols | false,false,true,false | short | -
 symbol_resolve | Resolve addresses and names | true,false,true,false | short | -
 symbol_set_module_preference | Set module preference | false,true,true,false | short | -
 symbol_unregister | Unregister a symbol | false,true,true,false | short | -
+table_get_status | Get loaded table status | true,false,true,false | short | -
 table_inspect | Inspect cheat table | true,false,true,true | short | -
 table_list_files | List table files | true,false,true,true | short | -
 table_list_records | List saved table records | true,false,true,true | short | -

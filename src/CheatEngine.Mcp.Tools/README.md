@@ -42,24 +42,24 @@ preserve the complete catalog and its ordering.
 
 ## Tool domains
 
-The current v2 catalog contains 208 backend tools in 23 domains.
+The current v2 catalog contains 212 backend tools in 23 domains.
 
 | Folder and registration | Tools | Scope |
 | --- | ---: | --- |
 | `Runtime/` - `AddRuntimeTools()` | 6 | Server and capability information, resource cleanup, and jobs. |
 | `Processes/` - `AddProcessTools()` | 9 | Process discovery, target selection, pause and resume operations. |
 | `Memory/` - `AddMemoryTools()` | 21 | Reads, writes, string discovery, vtable inspection, protection, allocations, files, snapshots, and samples. |
-| `Scan/` - `AddScanTools()` | 8 | Main value-scanner lifecycle, criteria, results, and named scanners. |
+| `Scan/` - `AddScanTools()` | 10 | Main scanner lifecycle and independent scans with saved comparisons and summaries. |
 | `Aob/` - `AddAobTools()` | 3 | Array-of-bytes search and signature generation. |
 | `Pointer/` - `AddPointerTools()` | 16 | Supplied access facts, batch chains, maps, references, scans, and persisted scan files. |
 | `Modules/` - `AddModuleTools()` | 5 | Module inventory, PE exports and imports, and patch inspection. |
-| `Symbol/` - `AddSymbolTools()` | 10 | Symbol resolution, search, sources, modules, and registrations. |
+| `Symbol/` - `AddSymbolTools()` | 11 | Symbol readiness, list metadata, resolution, search, sources and registrations. |
 | `Speedhack/` - `AddSpeedhackTools()` | 2 | Speedhack state and speed changes. |
 | `Util/` - `AddUtilTools()` | 2 | Typed value conversion and 64-bit expression evaluation. |
 | `Code/` - `AddCodeTools()` | 14 | Disassembly, decoding, code analysis, graphs, comments, and jobs. |
 | `Asm/` - `AddAsmTools()` | 8 | Assembly, script checks, patches, injection, and API-hook templates. |
-| `Record/` - `AddRecordTools()` | 14 | Address-list records, grouping, scripts, dropdowns, and cleanup. |
-| `Table/` - `AddTableTools()` | 5 | Saved-table inspection and record search, table loading and saving, and file listing. |
+| `Record/` - `AddRecordTools()` | 14 | Address-list records, diagnostics, grouping, scripts, dropdowns and cleanup. |
+| `Table/` - `AddTableTools()` | 6 | Loaded table status, attachment metadata, saved records, loading, saving and file listing. |
 | `Structures/` - `AddStructureTools()` | 17 | Structure Dissect definitions, elements, values, comparison, C headers, and interchange. |
 | `Debugger/` - `AddDebuggerTools()` | 18 | Debugger sessions, breakpoints, threads, context, capture, traces, and stepping. |
 | `Exec/` - `AddExecTools()` | 7 | Native and managed injection, calls, and C/C# compilation. |

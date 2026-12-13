@@ -1,9 +1,9 @@
 # Debugger methods
 
-Use Cheat Engine's (CE) debugger to learn which instruction writes or reads a value, which addresses an instruction
-touches, to stop a thread and read its registers, or to trace the path that decides an outcome. Read this page before
-attaching and before you finish a task that used the debugger. Prefer a scan ([value scans](value-scans.md)) or plain
-disassembly ([code analysis](code-analysis.md)) when they answer the question: they need no debugger.
+Read this page before attaching and during cleanup. Prefer [value scans](value-scans.md) or
+[disassembly](code-analysis.md) when they answer the question.
+`debugger_get_status` can report `paused` independently of a debugger. Only `broken` confirms a stopped context.
+An omitted `paused` flag means the observation was unavailable.
 
 Responsible use: attach only to single-player or offline software the user owns or may modify, never to online,
 competitive or anti-cheat-protected titles ([safety](safety.md)). A debugger changes the target's timing, a stopped

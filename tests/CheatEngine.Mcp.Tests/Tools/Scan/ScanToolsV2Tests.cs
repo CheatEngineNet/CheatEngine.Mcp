@@ -24,7 +24,7 @@ using Xunit.Sdk;
 namespace CheatEngine.Mcp.Tests.Tools.Scan;
 
 /// <summary>Independent Client scan lifecycle tests for the v2 scan tools.</summary>
-public sealed class ScanToolsV2Tests
+public sealed partial class ScanToolsV2Tests
 {
 	private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -432,6 +432,8 @@ public sealed class ScanToolsV2Tests
 	[Theory]
 	[InlineData(nameof(ScanTools.First), McpDispatchClass.HostScan)]
 	[InlineData(nameof(ScanTools.Next), McpDispatchClass.HostScan)]
+	[InlineData(nameof(ScanTools.SaveResults), McpDispatchClass.HostScan)]
+	[InlineData(nameof(ScanTools.GetDetails), McpDispatchClass.Short)]
 	[InlineData(nameof(ScanTools.GetStatus), McpDispatchClass.Short)]
 	[InlineData(nameof(ScanTools.ListResults), McpDispatchClass.Short)]
 	[InlineData(nameof(ScanTools.Reset), McpDispatchClass.Short)]
@@ -484,14 +486,14 @@ public sealed class ScanToolsV2Tests
 		return false;
 	}
 
-	private sealed class SessionProbe
+	private sealed partial class SessionProbe
 	{
 		private readonly Queue<LeaseReleaseOutcome> _outcomes;
 		private bool _manualRecovery;
 		private bool _released;
 
 		public SessionProbe(Address address, string value, IEnumerable<LeaseReleaseKind>? outcomes = null,
-			IEnumerable<LeaseReleaseOutcome>? releaseOutcomes = null)
+			IEnumerable<LeaseReleaseOutcome>? releaseOutcomes = null, bool supportsDetails = false)
 		{
 			Address = address;
 			Value = value;
@@ -502,7 +504,9 @@ public sealed class ScanToolsV2Tests
 
 			_outcomes = new Queue<LeaseReleaseOutcome>(releaseOutcomes ?? (outcomes ?? [LeaseReleaseKind.Released])
 				.Select(static kind => new LeaseReleaseOutcome(kind, CheatEngineHostEffect.Completed)));
-			Session = ClientTestDouble.Create<IValueScanSession>(Handle);
+			Session = supportsDetails
+				? ClientTestDouble.Create<IValueScanDetailsSession>(Handle)
+				: ClientTestDouble.Create<IValueScanSession>(Handle);
 		}
 
 		public Address Address
@@ -588,7 +592,7 @@ public sealed class ScanToolsV2Tests
 				"Release" => Release(),
 				"get_IsReleased" => _released,
 				"get_RequiresManualRecovery" => _manualRecovery,
-				_ => throw new XunitException($"Unexpected session call: {method.Name}.")
+				_ => HandleDetails(method, arguments!)
 			};
 		}
 
@@ -611,6 +615,7 @@ public sealed class ScanToolsV2Tests
 		private object? Reset()
 		{
 			ResetCalls++;
+			SavedNames.Clear();
 			State = ValueScanSessionState.Created;
 			return null;
 		}

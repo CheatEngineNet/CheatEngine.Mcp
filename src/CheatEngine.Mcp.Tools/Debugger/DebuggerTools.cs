@@ -2,20 +2,21 @@ using System.ComponentModel;
 using System.Globalization;
 
 using CheatEngine.Client;
+using CheatEngine.Client.Inspection;
 using CheatEngine.Client.Processes;
 using CheatEngine.Client.Results;
 using CheatEngine.Mcp.Core.Contract;
 using CheatEngine.Mcp.Core.Features;
 using CheatEngine.Mcp.Core.Jobs;
+using CheatEngine.SDK.Engine.Inspection;
 
 using ModelContextProtocol.Server;
 
 namespace CheatEngine.Mcp.Tools.Debugger;
 
 /// <summary>
-///     The <c>debugger_*</c> tools. CheatEngine.Client intentionally exposes no debugger API yet, so each host operation
-///     uses a fixed Lua body through <see cref="ToolDispatch" /> and every lasting breakpoint is recorded as a resource or
-///     Lua job.
+///     The <c>debugger_*</c> tools. Typed Client observations complement the context checks in the fixed Lua
+///     operations. Every lasting breakpoint is recorded as a resource or Lua job.
 /// </summary>
 [McpServerToolType]
 public sealed class DebuggerTools
@@ -29,6 +30,7 @@ public sealed class DebuggerTools
 	private static readonly TimeSpan PreparedBreakpointLifetime = TimeSpan.FromSeconds(5);
 
 	private readonly ToolDispatch _dispatch;
+	private readonly IInspectionDetailsClient? _inspection;
 	private readonly JobRegistry _jobs;
 	private readonly Lock _preparedBreakpointGate = new();
 	private readonly TargetResources _resources;
@@ -37,7 +39,8 @@ public sealed class DebuggerTools
 	private long _preparedBreakpointGeneration;
 
 	/// <summary>Creates the activation-scoped debugger tools.</summary>
-	public DebuggerTools(ToolDispatch dispatch, JobRegistry jobs, TargetResources resources, TimeProvider? time = null)
+	public DebuggerTools(ToolDispatch dispatch, JobRegistry jobs, TargetResources resources, TimeProvider? time = null,
+		IInspectionDetailsClient? inspection = null)
 	{
 		ArgumentNullException.ThrowIfNull(dispatch);
 		ArgumentNullException.ThrowIfNull(jobs);
@@ -46,6 +49,7 @@ public sealed class DebuggerTools
 		_jobs = jobs;
 		_resources = resources;
 		_time = time ?? TimeProvider.System;
+		_inspection = inspection;
 	}
 
 	/// <summary>Attaches the selected Cheat Engine debugger interface.</summary>
@@ -128,11 +132,21 @@ public sealed class DebuggerTools
 	[Description(
 		"Reads Cheat Engine's debugger state. broken is proven by obtaining the context. reportedBroken is CE's optional " +
 		"advisory flag and is omitted when CE does not return a boolean. Poll after debugger_break_thread because a break " +
-		"request is asynchronous.")]
+		"request is asynchronous. paused reports the target pause flag independently. It cannot prove a breakpoint stop.")]
 	public DebuggerStatus GetStatus(CancellationToken cancellationToken = default)
 	{
-		return _dispatch.RunLua(CheatEngineToolNames.DebuggerGetStatus, DebuggerLuaScripts.Status,
-			DebuggerJsonContext.Default.DebuggerStatus, cancellationToken);
+		return _dispatch.Run(CheatEngineToolNames.DebuggerGetStatus, token =>
+		{
+			DebuggerStatus status = _dispatch.ExecuteLua(CheatEngineToolNames.DebuggerGetStatus, DebuggerLuaScripts.Status,
+				DebuggerJsonContext.Default.DebuggerStatus, token);
+			// A paused process may have no debugger. Never infer a usable context from the pause flag.
+			return _inspection is not null && _inspection.TryGetDebuggerObservation(out DebuggerObservation observation, out _, token)
+				? status with
+				{
+					Paused = observation.IsPaused
+				}
+				: status;
+		}, cancellationToken);
 	}
 
 	/// <summary>Requests that a target thread stop at the next safe debugger opportunity.</summary>

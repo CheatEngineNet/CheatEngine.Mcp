@@ -14,7 +14,7 @@ namespace CheatEngine.Mcp.Tools.Record;
 
 /// <summary>Reads bounded copied address-list records through the typed Client table API.</summary>
 [McpServerToolType]
-public sealed class RecordReadTools(ToolDispatch dispatch)
+public sealed class RecordReadTools(ToolDispatch dispatch, ITableDetailsClient? details = null)
 {
 	/// <summary>Pages the whole address list, nested records included, or one record's immediate children.</summary>
 	[McpServerTool(Name = CheatEngineToolNames.RecordList, Title = "List address-list records", ReadOnly = true,
@@ -94,17 +94,27 @@ public sealed class RecordReadTools(ToolDispatch dispatch)
 		"host change. A pointer record carries its offsets in dereference order, in the signed hexadecimal form " +
 		"record_update takes. With includeDropdown true each record also carries its dropdown list and options, in " +
 		"the shape record_set_dropdown takes: at most 1024 items per record, and 4096 items and 1048576 bytes of " +
-		"item text per call in id order, with truncated marking a list cut by these bounds.")]
+		"item text per call in id order, with truncated marking a list cut by these bounds. " +
+		"Set includeDiagnostics to return a separate diagnostics array with cached readability and elapsed " +
+		"activation time for each id. This does not read the record value a second time.")]
 	public RecordGetResult Get(
 		[Description(
 			"The distinct current record ids to copy, from 1 to 256 entries, from record_list, record_find or a mutation result.")]
 		int[] ids,
 		[Description("Whether to copy each record's dropdown list and options as dropdown; false by default.")]
 		bool includeDropdown = false,
+		[Description("Include per-record diagnostics in request order. Defaults to false.")]
+		bool includeDiagnostics = false,
 		CancellationToken cancellationToken = default)
 	{
 		RecordArguments.Batch(ids, "ids");
 		ValidateUniqueIds(ids, "ids");
+		ITableDetailsClient? reader = includeDiagnostics
+			? details ?? throw CheatEngineToolException.Unsupported(
+				"Record diagnostics require the Client table details service. Omit includeDiagnostics to read records.",
+				CheatEngineToolNames.RecordGet)
+			: null;
+
 		ICheatEngineClient client = dispatch.Client;
 		return dispatch.Run<RecordGetResult>(CheatEngineToolNames.RecordGet, token =>
 		{
@@ -114,8 +124,35 @@ public sealed class RecordReadTools(ToolDispatch dispatch)
 				? RecordDropdowns.Read(dispatch, CheatEngineToolNames.RecordGet, ids, token)
 				: null;
 			return new RecordGetResult(RecordEntries.Map(dispatch, CheatEngineToolNames.RecordGet, records, token,
-				dropdowns));
+				dropdowns))
+			{
+				Diagnostics = reader is null ? null : ReadDiagnostics(reader, records, token)
+			};
 		}, cancellationToken);
+	}
+
+	/// <summary>Copies records with optional dropdowns and no diagnostics.</summary>
+	/// <param name="ids">The distinct current record ids.</param>
+	/// <param name="includeDropdown">Whether to include the dropdown options for each record.</param>
+	/// <param name="cancellationToken">The request cancellation.</param>
+	/// <returns>The copied records in request order.</returns>
+	public RecordGetResult Get(int[] ids, bool includeDropdown, CancellationToken cancellationToken)
+	{
+		return Get(ids, includeDropdown, false, cancellationToken);
+	}
+
+	private static RecordDiagnostics[] ReadDiagnostics(ITableDetailsClient client, MemoryRecordSnapshot[] records,
+		CancellationToken cancellationToken)
+	{
+		RecordDiagnostics[] result = new RecordDiagnostics[records.Length];
+		for (int index = 0; index < records.Length; index++)
+		{
+			MemoryRecordId id = records[index].Id;
+			MemoryRecordDiagnostics observed = client.GetDiagnostics(id, cancellationToken);
+			result[index] = new RecordDiagnostics(id.Value, observed.CachedReadability, observed.ProcessingMilliseconds);
+		}
+
+		return result;
 	}
 
 	/// <summary>Copies records without their dropdowns, as the live record resource projects them.</summary>

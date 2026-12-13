@@ -5,6 +5,24 @@ using CheatEngine.Mcp.Core.Contract;
 
 namespace CheatEngine.Mcp.Tools.Symbol;
 
+/// <summary>CE symbol handler readiness and optional registered list metadata.</summary>
+/// <param name="SymbolsLoaded">Whether the handler reported that loading was complete.</param>
+/// <param name="RegisteredLists">The full list metadata in CE order, omitted when no list copy was requested.</param>
+public sealed record SymbolStatusResult(
+	[property: Description("Whether the CE symbol handler is ready. Independent providers may still be loading.")]
+	bool SymbolsLoaded,
+	[property: Description("Registered symbol lists in CE order. Omitted for listLimit=0, empty when none are registered.")]
+	SymbolListSummary[]? RegisteredLists = null);
+
+/// <summary>A registered list's label and optional process identifier, without its symbols.</summary>
+/// <param name="Name">The label supplied by CE, when present.</param>
+/// <param name="ProcessId">The list's process identifier, when present.</param>
+public sealed record SymbolListSummary(
+	[property: Description("The registered list label supplied by CE, when present.")]
+	string? Name = null,
+	[property: Description("The process ID associated with this list, when reported. This does not establish process identity.")]
+	int? ProcessId = null);
+
 /// <summary>The resolution of each requested expression, in request order.</summary>
 /// <param name="Items">One entry per expression.</param>
 public sealed record SymbolResolveResult(

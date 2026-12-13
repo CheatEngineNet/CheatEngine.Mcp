@@ -2,7 +2,7 @@
 
 **[Current MCP documentation](https://cheatenginenet.github.io/docs/mcp/)**
 
-The current catalog contains 208 backend tools plus gateway `instance_list`. A verified native
+The current catalog contains 212 backend tools plus gateway `instance_list`. A verified native
 case needs exact candidate identity, successful operation receipts, an independent result
 or effect oracle, and cleanup evidence where applicable. Routing, refusals, portable tests
 and Lua adapter tests do not establish native tool success.

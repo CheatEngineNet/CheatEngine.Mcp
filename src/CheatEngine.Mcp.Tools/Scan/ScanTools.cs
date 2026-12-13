@@ -30,7 +30,7 @@ namespace CheatEngine.Mcp.Tools.Scan;
 ///     </para>
 /// </remarks>
 [McpServerToolType]
-public sealed class ScanTools : IDisposable
+public sealed partial class ScanTools : IDisposable
 {
 	private const int MaximumScanners = 32;
 	private const int MaximumScannerNameLength = 256;
@@ -185,7 +185,7 @@ public sealed class ScanTools : IDisposable
 		Destructive = true, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
 	[McpMeta(McpDispatchClass.MetaKey, McpDispatchClass.HostScan)]
 	[Description(
-		"Narrow a completed scan against its previous results, with the value type of its first scan. main returns at once with state Scanning (poll scan_get_status) and uses Cheat Engine's own settings; a named scanner scans synchronously and blocks Cheat Engine until the scan ends, which grows with its result count. increased, decreased, changed and unchanged take no value; string, wstring and bytes scans support exact only. Float and double values are written with floatDecimals decimals (default 6 and 12).")]
+		"Narrow a completed scan against its previous results, or a saved baseline for an independent scanner. Keep the value type of the first scan. main returns at once with state Scanning (poll scan_get_status) and uses Cheat Engine's own settings; a named scanner scans synchronously and blocks Cheat Engine until the scan ends, which grows with its result count. increased, decreased, changed and unchanged take no value; string, wstring and bytes scans support exact only. Float and double values are written with floatDecimals decimals (default 6 and 12).")]
 	public ScanState Next(
 		[Description("main (default) or an existing independent scanner name.")]
 		string scannerName = MainScanner,
@@ -200,11 +200,19 @@ public sealed class ScanTools : IDisposable
 		[Description(
 			"Decimals written for float or double values, 0 to 15; default 6 for float and 12 for double. Only for float and double scans.")]
 		int? floatDecimals = null,
+		[Description(
+			"Named scanners only. A scan_save_results name or FIRST for changed, unchanged, increased, decreased, increasedBy or decreasedBy. Omit to compare against the previous scan.")]
+		string? savedResultName = null,
 		CancellationToken cancellationToken = default)
 	{
 		CheckName(scannerName);
 		ValueScanComparison parsed = ScanCriteria.ParseNextComparison(comparison);
 		ScanCriteria.CheckArguments(parsed, value, upperValue, floatDecimals);
+		if (savedResultName is not null)
+		{
+			CheckBaseline(scannerName, savedResultName, parsed);
+		}
+
 		if (scannerName == MainScanner)
 		{
 			return _dispatch.Run(CheatEngineToolNames.ScanNext, token =>
@@ -230,8 +238,14 @@ public sealed class ScanTools : IDisposable
 					NoResultsHint);
 			}
 
-			session.NextScan(ScanCriteria.Next(type, parsed, value, upperValue, floatDecimals), token);
-			return Describe(scannerName, session);
+			ValueScanNextRequest request = ScanCriteria.Next(type, parsed, value, upperValue, floatDecimals);
+			if (savedResultName is not null)
+			{
+				return NarrowWithBaseline(scannerName, RequireDetails(session), request, savedResultName, token);
+			}
+
+			session.NextScan(request, token);
+			return Describe(scannerName, session, _dispatch.Client.Stopping);
 		}, cancellationToken);
 	}
 
@@ -255,7 +269,7 @@ public sealed class ScanTools : IDisposable
 		}
 
 		return _dispatch.Run(CheatEngineToolNames.ScanGetStatus,
-			_ => ScanStatusResult.From(Describe(scannerName, Find(scannerName))), cancellationToken);
+			token => ScanStatusResult.From(Describe(scannerName, Find(scannerName), token)), cancellationToken);
 	}
 
 	/// <summary>Reads a bounded page of scan results.</summary>
@@ -335,7 +349,7 @@ public sealed class ScanTools : IDisposable
 					ScanScripts.MainStatusScript, ScanJsonContext.Default.ScanUiStatus, token))
 			];
 			scanners.AddRange(_sessions.OrderBy(static item => item.Key, StringComparer.Ordinal)
-				.Select(item => Describe(item.Key, item.Value)));
+				.Select(item => Describe(item.Key, item.Value, token)));
 			return new ScanScannerList([.. scanners]);
 		}, cancellationToken);
 	}
@@ -386,7 +400,8 @@ public sealed class ScanTools : IDisposable
 			}
 
 			_valueTypes.Remove(scannerName);
-			return new ScanReleaseResult(scannerName, false, false, false, Describe(scannerName, session));
+			return new ScanReleaseResult(scannerName, false, false, false,
+				Describe(scannerName, session, _dispatch.Client.Stopping));
 		}, cancellationToken);
 	}
 
@@ -485,7 +500,7 @@ public sealed class ScanTools : IDisposable
 		IValueScanSession session = GetOrCreate(name);
 		session.FirstScan(request, cancellationToken);
 		_valueTypes[name] = request.ValueType;
-		return Describe(name, session);
+		return Describe(name, session, _dispatch.Client.Stopping);
 	}
 
 	private ScanReleaseResult Release(string name, CancellationToken cancellationToken)
@@ -509,11 +524,11 @@ public sealed class ScanTools : IDisposable
 				: "Recover the scan session manually, then release its retained resource.");
 	}
 
-	private ScanState Describe(string name, IValueScanSession session)
+	private ScanState Describe(string name, IValueScanSession session, CancellationToken cancellationToken)
 	{
 		return new ScanState(name, "independent", session.State.ToString(),
 			session.State == ValueScanSessionState.Scanning, session.State == ValueScanSessionState.ResultsReady,
-			session.State == ValueScanSessionState.ResultsReady ? session.GetResultCount() : null,
+			session.State == ValueScanSessionState.ResultsReady ? session.GetResultCount(cancellationToken) : null,
 			_valueTypes.TryGetValue(name, out ValueScanValueType type) ? ScanCriteria.Name(type) : null);
 	}
 
