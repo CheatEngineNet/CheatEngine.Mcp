@@ -39,20 +39,23 @@ public sealed class SourceBuildProfileTests
 			WriteCompilerProject(sdkGenerators, "CheatEngine.SDK.SourceGenerators.Shared");
 			WriteCompilerProject(clientGenerators, "CheatEngine.Client.SourceGenerators.Lua");
 
-			string eng = Path.Combine(RepositoryPaths.Root, "eng");
-			const string target = "InspectCompilerProjects";
-			XDocument fixture = new(new XElement("Project",
-				new XElement("PropertyGroup", new XElement("RepoRoot", root + Path.DirectorySeparatorChar)),
-				new XElement("Import", new XAttribute("Project", Path.Combine(eng, "SourceDependencies.props"))),
-				new XElement("Import", new XAttribute("Project", Path.Combine(eng, "SourcePlugin.props"))),
-				new XElement("Target", new XAttribute("Name", target),
-					new XElement("Error", new XAttribute("Condition", "!Exists('%(ProjectReference.FullPath)')"),
-						new XAttribute("Text", "Missing compiler project %(ProjectReference.Identity)")),
-					new XElement("Message", new XAttribute("Importance", "high"),
-						new XAttribute("Text", "CompilerProjects=@(ProjectReference->Count())")))));
-			(int exitCode, string output) = await RunProfileAsync(fixture, target);
+			XDocument fixture = XDocument.Parse("""
+				<Project>
+				  <Import Project="$(TestEng)/SourceDependencies.props" />
+				  <Import Project="$(TestEng)/SourcePlugin.props" />
+				  <Target Name="InspectCompilerProjects">
+				    <Error Condition="!Exists('%(ProjectReference.FullPath)')"
+				           Text="Missing compiler project %(ProjectReference.Identity)" />
+				    <Error Condition="'@(ProjectReference->Count())' != '6'"
+				           Text="Expected six compiler projects, got @(ProjectReference)" />
+				  </Target>
+				</Project>
+				""");
+			fixture.Root!.AddFirst(new XElement("PropertyGroup",
+				new XElement("RepoRoot", root + Path.DirectorySeparatorChar),
+				new XElement("TestEng", Path.Combine(RepositoryPaths.Root, "eng"))));
+			(int exitCode, string output) = await RunProfileAsync(fixture, "InspectCompilerProjects");
 			Assert.True(exitCode == 0, output);
-			Assert.Contains("CompilerProjects=6", output, StringComparison.Ordinal);
 		}
 		finally
 		{
