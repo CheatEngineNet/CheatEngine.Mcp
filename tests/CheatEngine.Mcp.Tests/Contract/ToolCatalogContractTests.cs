@@ -26,17 +26,17 @@ public sealed class ToolCatalogContractTests
 		{ "runtime", 6 },
 		{ "process", 9 },
 		{ "memory", 21 },
-		{ "scan", 8 },
+		{ "scan", 10 },
 		{ "aob", 3 },
 		{ "pointer", 16 },
 		{ "module", 5 },
-		{ "symbol", 10 },
+		{ "symbol", 11 },
 		{ "speedhack", 2 },
 		{ "util", 2 },
 		{ "code", 14 },
 		{ "asm", 8 },
 		{ "record", 14 },
-		{ "table", 5 },
+		{ "table", 6 },
 		{ "structure", 17 },
 		{ "debugger", 18 },
 		{ "exec", 7 },
@@ -49,15 +49,15 @@ public sealed class ToolCatalogContractTests
 	};
 
 	[Fact]
-	public void ToolNames_Constants_Are209UniqueNamesSplitBetweenBackendAndGateway()
+	public void ToolNames_Constants_Are213UniqueNamesSplitBetweenBackendAndGateway()
 	{
 		string[] constants = [.. typeof(CheatEngineToolNames).GetFields(BindingFlags.Public | BindingFlags.Static)
 			.Where(static field => field.IsLiteral)
 			.Select(static field => (string) field.GetRawConstantValue()!)];
 
-		Assert.Equal(209, constants.Length);
+		Assert.Equal(213, constants.Length);
 		Assert.Equal(constants.Order(StringComparer.Ordinal), CheatEngineToolNames.All.Order(StringComparer.Ordinal));
-		Assert.Equal(208, CheatEngineToolNames.Backend.Count);
+		Assert.Equal(212, CheatEngineToolNames.Backend.Count);
 		Assert.Equal([CheatEngineToolNames.InstanceList],
 			CheatEngineToolNames.All.Except(CheatEngineToolNames.Backend));
 	}

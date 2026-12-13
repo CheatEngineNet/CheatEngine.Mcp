@@ -33,6 +33,7 @@ public sealed class RuntimeProcessScanV2ContractTests
 			CheatEngineToolNames.ProcessSetPaused, CheatEngineToolNames.ProcessListThreads,
 			CheatEngineToolNames.ProcessSetPointerSize,
 			CheatEngineToolNames.ScanFirst, CheatEngineToolNames.ScanNext, CheatEngineToolNames.ScanGetStatus,
+			CheatEngineToolNames.ScanGetDetails, CheatEngineToolNames.ScanSaveResults,
 			CheatEngineToolNames.ScanListResults, CheatEngineToolNames.ScanListScanners,
 			CheatEngineToolNames.ScanReset, CheatEngineToolNames.ScanDelete, CheatEngineToolNames.ScanStop
 		];

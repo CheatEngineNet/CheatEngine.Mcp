@@ -32,14 +32,15 @@ public sealed class McpContractRulesTests
 		"memory_find_strings", "memory_read_vtable",
 		"memory_list_regions", "memory_set_protection", "memory_allocate", "memory_free", "memory_copy",
 		"memory_compare", "memory_hash", "memory_dump_to_file", "memory_load_from_file",
-		"scan_first", "scan_next", "scan_get_status", "scan_list_results", "scan_list_scanners", "scan_reset",
+		"scan_first", "scan_next", "scan_save_results", "scan_get_status", "scan_get_details",
+		"scan_list_results", "scan_list_scanners", "scan_reset",
 		"scan_delete", "scan_stop",
 		"aob_find", "aob_generate_signature",
 		"pointer_read_chain", "pointer_read_chains", "pointer_get_access_info", "pointer_find_references", "pointer_create_map", "pointer_list_maps",
 		"pointer_delete_map", "pointer_find_paths", "pointer_rescan_paths", "pointer_list_paths", "pointer_list_scans",
 		"pointer_delete_scan", "pointer_save_map", "pointer_load_map", "pointer_save_scan", "pointer_load_scan",
 		"module_list", "module_get", "module_list_exports", "module_find_patches",
-		"symbol_resolve", "symbol_register", "symbol_unregister", "symbol_list_registered",
+		"symbol_resolve", "symbol_register", "symbol_unregister", "symbol_list_registered", "symbol_get_status",
 		"symbol_get_module_preference", "symbol_set_module_preference", "symbol_reload", "symbol_add_module",
 		"symbol_enable_sources",
 		"speedhack_get_state", "speedhack_set_speed",
@@ -52,7 +53,7 @@ public sealed class McpContractRulesTests
 		"record_list", "record_get", "record_find", "record_get_selected", "record_select", "record_create",
 		"record_update", "record_set_active", "record_delete", "record_move", "record_group", "record_set_script",
 		"record_clear",
-		"table_inspect", "table_load", "table_save", "table_list_files", "table_list_records",
+		"table_inspect", "table_get_status", "table_load", "table_save", "table_list_files", "table_list_records",
 		"structure_list", "structure_get", "structure_create", "structure_delete", "structure_add_elements",
 		"structure_update_elements", "structure_remove_elements", "structure_autoguess", "structure_fill_from_dotnet",
 		"structure_get_pdb_layout", "structure_read", "structure_write_element", "structure_compare",
@@ -80,10 +81,10 @@ public sealed class McpContractRulesTests
 		"il2cpp_import_dump", "il2cpp_find_types", "il2cpp_find_members", "il2cpp_resolve_method", "il2cpp_delete_dump");
 
 	[Fact]
-	public void PlanCatalogNames_Count_Is208()
+	public void PlanCatalogNames_Count_Is212()
 	{
-		Assert.Equal(208, PlanCatalogNames.Count);
-		Assert.Equal(208, PlanCatalogNames.Select(static row => row.Data).Distinct(StringComparer.Ordinal).Count());
+		Assert.Equal(212, PlanCatalogNames.Count);
+		Assert.Equal(212, PlanCatalogNames.Select(static row => row.Data).Distinct(StringComparer.Ordinal).Count());
 	}
 
 	[Fact]

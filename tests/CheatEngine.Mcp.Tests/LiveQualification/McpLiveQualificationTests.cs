@@ -200,6 +200,23 @@ public sealed class McpLiveQualificationTests(LiveQualificationFixture fixture)
 			recordId = createdRecord["id"]!.GetValue<int>();
 			Assert.Equal("CheatEngine.Mcp live target A", createdRecord["description"]!.GetValue<string>());
 
+			step = "typed Client observations";
+			JsonNode loaded = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.TableGetStatus);
+			Assert.True(loaded["tableVersion"]!.GetValue<int>() >= 0);
+			JsonNode symbols = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.SymbolGetStatus);
+			_ = symbols["symbolsLoaded"]!.GetValue<bool>();
+			JsonNode inspected = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.RecordGet,
+				new Dictionary<string, object?> { ["ids"] = new[] { recordId.Value }, ["includeDiagnostics"] = true });
+			JsonNode diagnostic = Assert.Single(inspected["diagnostics"]!.AsArray())!;
+			Assert.Equal(recordId.Value, diagnostic["id"]!.GetValue<int>());
+			Assert.Null(diagnostic["processingMilliseconds"]);
+			JsonNode preview = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.CodeDisassembleBytes,
+				new Dictionary<string, object?> { ["hexadecimalBytes"] = "90" });
+			Assert.Contains("nop", preview["text"]!.GetValue<string>(), StringComparison.OrdinalIgnoreCase);
+			JsonNode annotations = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.CodeGetComments,
+				new Dictionary<string, object?> { ["addresses"] = new[] { sandbox.HostA.TargetAddress }, ["includeHeaders"] = true });
+			_ = Assert.Single(annotations["comments"]!.AsArray())!["header"]!.GetValue<string>();
+
 			step = "instance A address-list freeze";
 			await SuccessfulCallAsync(instanceA, CheatEngineToolNames.RecordUpdate,
 				new Dictionary<string, object?>
@@ -227,6 +244,7 @@ public sealed class McpLiveQualificationTests(LiveQualificationFixture fixture)
 			Assert.True(debuggerState["stateValid"]!.GetValue<bool>());
 			Assert.False(debuggerState["attached"]!.GetValue<bool>());
 			Assert.False(debuggerState["broken"]!.GetValue<bool>());
+			Assert.False(debuggerState["paused"]!.GetValue<bool>());
 			sandbox.Record("all_tools_debugger_get_status", debuggerState.DeepClone());
 			speedhackAttempted = true;
 			await AssertSpeedAsync(sandbox, instanceA, 0.5, recordEvidence: true);
@@ -536,9 +554,31 @@ public sealed class McpLiveQualificationTests(LiveQualificationFixture fixture)
 			(scannerB["scannerName"]!.GetValue<string>(), scannerB["mode"]!.GetValue<string>()));
 		sandbox.Record("all_tools_scan_list_scanners", listed.DeepClone());
 
+		const string baselineName = "baseline";
+		JsonNode saved = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanSaveResults,
+			new Dictionary<string, object?> { ["scannerName"] = "independent-one", ["savedResultName"] = baselineName });
+		Assert.Equal(baselineName, saved["savedResultName"]!.GetValue<string>());
+		JsonNode details = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanGetDetails,
+			new Dictionary<string, object?> { ["scannerName"] = "independent-one" });
+		Assert.NotNull(details["summary"]);
+		Assert.Contains(details["savedResultNames"]!.AsArray(),
+			name => string.Equals(name!.GetValue<string>(), baselineName, StringComparison.OrdinalIgnoreCase));
+		JsonNode other = await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanGetDetails,
+			new Dictionary<string, object?> { ["scannerName"] = "independent-two" });
+		Assert.DoesNotContain(other["savedResultNames"]!.AsArray(),
+			name => string.Equals(name!.GetValue<string>(), baselineName, StringComparison.OrdinalIgnoreCase));
+
 		await WriteMemoryAsync(instanceA, sandbox.HostA.TargetAddress, 20260932);
 		await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanNext,
 			new Dictionary<string, object?> { ["scannerName"] = "independent-one", ["value"] = "20260932" });
+		// The value has not changed since the preceding exact scan. Only the saved result differs.
+		await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanNext,
+			new Dictionary<string, object?>
+			{
+				["scannerName"] = "independent-one",
+				["comparison"] = "changed",
+				["savedResultName"] = baselineName
+			});
 		AssertScanContains(
 			await SuccessfulCallAsync(instanceA, CheatEngineToolNames.ScanListResults,
 				new Dictionary<string, object?> { ["scannerName"] = "independent-one" }), sandbox.HostA.TargetAddress,

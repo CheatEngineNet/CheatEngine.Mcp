@@ -99,7 +99,9 @@ synchronously, can include mapped memory and is a resource until deleted.
 | Tool | Gate | Purpose |
 |---|---|---|
 | `scan_first` | | Start a first value scan. `host_scan` |
-| `scan_next` | | Narrow the results against the previous scan. `host_scan` |
+| `scan_next` | | Narrow against the previous scan or a named baseline. `host_scan` |
+| `scan_save_results` | | Save an independent scanner's results as a baseline. `host_scan` |
+| `scan_get_details` | | Read independent scan progress or a summary and saved names. |
 | `scan_get_status` | | Read a scanner's state and result count, and for `main` CE's scan settings. |
 | `scan_list_results` | | Page results: addresses and CE's display values. |
 | `scan_list_scanners` | | List `main` and up to 32 named scanners. |
@@ -162,6 +164,7 @@ Guide: [address expressions](address-expressions.md).
 | `symbol_find` | | Find symbols whose names contain a text, optionally in one module. `host_scan` |
 | `symbol_register` | | Register a named symbol owned by this activation. |
 | `symbol_unregister` | | Unregister a symbol this activation registered. |
+| `symbol_get_status` | | Check symbol readiness and optional list metadata. |
 | `symbol_list_registered` | | Prepare/page registered symbols for five seconds. `blocking_native` |
 | `symbol_get_module_preference` | | Read which module wins when several define a name. |
 | `symbol_set_module_preference` | | Change the module precedence of later lookups. |
@@ -203,7 +206,7 @@ Guide: [code analysis](code-analysis.md). Operands print as absolute hex, withou
 | `code_find_strings` | | Page the strings the dissector found. |
 | `code_list_functions` | | Page the functions the dissector found. |
 | `code_clear_dissect` | | Clear the dissector's data; refused while a dissect job runs. |
-| `code_get_comments` | | Read Memory View comments at up to 256 addresses. |
+| `code_get_comments` | | Read comments at up to 256 addresses or include headers for up to 32. |
 | `code_set_comment` | | Set the Memory View comment at one address. |
 
 ## asm
@@ -233,7 +236,7 @@ Offsets are written as for pointers, and reads return them.
 | Tool | Gate | Purpose |
 |---|---|---|
 | `record_list` | | Page the whole address list, nested records included, or one parent's children. |
-| `record_get` | | Read 1 to 256 records by id, optionally with their dropdown lists. |
+| `record_get` | | Read 1 to 256 records by id, optionally with dropdowns or diagnostics. |
 | `record_find` | | Find records at any depth by description, address, type or state. |
 | `record_get_selected` | | Read the selected record. |
 | `record_select` | | Select a record, visibly to the user. |
@@ -255,6 +258,7 @@ protected, binary or unparseable table needs UL, AA and TCE.
 
 | Tool | Gate | Purpose |
 |---|---|---|
+| `table_get_status` | | Check the loaded format version and an optional attachment. |
 | `table_inspect` | | Inspect a saved table for counts, embedded file names and load requirements. |
 | `table_list_files` | | List table files under `CheatEngineClient:AllowedTableRoots`. |
 | `table_list_records` | | Browse or search saved XML records in file order with parent context. |
@@ -295,7 +299,7 @@ or a ceserver connection is refused (`unsupported`).
 |---|---|---|
 | `debugger_attach` | →TCE/KA | Attach the debugger; check the interface actually used. `may_prompt` |
 | `debugger_detach` | | Continue, unpause, detach; refused while any MCP resource holds target state. |
-| `debugger_get_status` | | Read the debugger state. |
+| `debugger_get_status` | | Read debugger state and the optional target pause flag. |
 | `debugger_break_thread` | | Ask a thread to break. |
 | `debugger_set_breakpoint` | | Set a tracked execute, access or write breakpoint. |
 | `debugger_delete_breakpoint` | | Delete a breakpoint this activation set. |

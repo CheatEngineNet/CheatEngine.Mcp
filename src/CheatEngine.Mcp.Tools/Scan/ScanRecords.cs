@@ -86,6 +86,55 @@ internal static class ScanStateText
 	internal const string Error = "The host error reported by a completed UI scan, when any.";
 }
 
+/// <summary>A saved comparison in an independent scan session.</summary>
+public sealed record ScanSaveResult(
+	[property: Description("The independent scanner that owns the baseline.")]
+	string ScannerName,
+	[property: Description("The confirmed comparison name for scan_next in this session.")]
+	string SavedResultName);
+
+/// <summary>One independent scanner's running counters or completed metadata.</summary>
+public sealed record ScanDetailsResult(
+	[property: Description("The independent scanner name.")]
+	string ScannerName,
+	[property: Description("Scanning for a progress sample or ResultsReady for completed metadata.")]
+	string State,
+	[property: Description("Saved names in host order, including FIRST if listed. Empty while scanning.")]
+	string[] SavedResultNames,
+	[property: Description("The total number of saved names before truncation, omitted while scanning.")]
+	int? SavedResultCount,
+	[property: Description("Whether the completed scanner has more names than maximumNames.")]
+	bool NamesTruncated,
+	[property: Description("Metadata from the last completed scan, omitted while scanning.")]
+	ScanSummary? Summary = null,
+	[property: Description("Current host counters, omitted after completion.")]
+	ScanProgress? Progress = null);
+
+/// <summary>Completed scan metadata, without reading any match rows.</summary>
+public sealed record ScanSummary(
+	[property: Description("The host's count when available.")]
+	ulong? FoundCount,
+	[property: Description("Whether the last scan was an unknown initial value scan, when available.")]
+	bool? LastScanWasRegionScan,
+	[property: Description("The host's last scan text when available, at most 4096 UTF-8 bytes.")]
+	string? LastScanValue,
+	[property: Description("Whether the host's last scan text was shortened.")]
+	bool ValueTruncated,
+	[property: Description("The host's scan type text when available, at most 128 UTF-8 bytes.")]
+	string? LastScanType);
+
+/// <summary>One sample of the scanner's work counters.</summary>
+public sealed record ScanProgress(
+	[property: Description("Total work reported by the host, possibly zero at startup.")]
+	ulong TotalAddressesToScan,
+	[property: Description("Work already scanned at this sample.")]
+	ulong CurrentlyScanned,
+	[property: Description("Matches reported so far.")]
+	ulong ResultsFound);
+
+/// <summary>A saved comparison started but its final result could not be reported.</summary>
+public sealed record ScanBaselineFailure(string ScannerName, string SavedResultName, string State);
+
 /// <summary>One bounded value-scan match.</summary>
 public sealed record ScanMatch(
 	[property: Description("The matched address, uppercase hexadecimal without 0x.")]

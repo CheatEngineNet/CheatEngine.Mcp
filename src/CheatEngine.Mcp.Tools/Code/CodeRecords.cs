@@ -159,7 +159,9 @@ public sealed record CodeComment(
 	[property: Description("The resolved address, uppercase hexadecimal without 0x.")]
 	string Address,
 	[property: Description("The user comment, or null when no comment is set.")]
-	string? Comment);
+	string? Comment,
+	[property: Description("Separate address header if requested. An empty string means none is set.")]
+	string? Header = null);
 
 /// <summary>The comments for a bounded batch of addresses.</summary>
 public sealed record CodeComments(

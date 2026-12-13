@@ -67,6 +67,8 @@ record_set_dropdown
 runtime_get_overview
 runtime_list_jobs
 runtime_list_resources
+scan_get_details
+scan_save_results
 scan_stop
 structure_export
 structure_generate_c_header
@@ -74,6 +76,8 @@ structure_import
 structure_set_name
 symbol_add_module
 symbol_find
+symbol_get_status
+table_get_status
 table_inspect
 table_list_files
 table_list_records

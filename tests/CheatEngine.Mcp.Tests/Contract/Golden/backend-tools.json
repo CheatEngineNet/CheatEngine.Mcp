@@ -1532,7 +1532,7 @@
   {
     "name": "code_get_comments",
     "title": "Get code comments",
-    "description": "Read user-defined Memory View comments at 1 to 256 addresses. A result with comment null means no comment is set at that address.",
+    "description": "Read user-defined Memory View comments at 1 to 256 addresses. A missing comment means none is set. Use includeHeaders to also read the separate address headers for up to 32 entries.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1542,6 +1542,11 @@
           "items": {
             "type": "string"
           }
+        },
+        "includeHeaders": {
+          "description": "Include the address header for each comment. An empty string means there is no header.",
+          "type": "boolean",
+          "default": false
         }
       },
       "required": [
@@ -1564,6 +1569,11 @@
               "comment": {
                 "description": "The user comment, or null when no comment is set.",
                 "type": "string"
+              },
+              "header": {
+                "description": "Separate address header if requested. An empty string means none is set.",
+                "type": "string",
+                "default": null
               }
             },
             "required": [
@@ -2216,6 +2226,11 @@
         "comment": {
           "description": "The user comment, or null when no comment is set.",
           "type": "string"
+        },
+        "header": {
+          "description": "Separate address header if requested. An empty string means none is set.",
+          "type": "string",
+          "default": null
         }
       },
       "required": [
@@ -2922,7 +2937,7 @@
   {
     "name": "debugger_get_status",
     "title": "Get debugger status",
-    "description": "Reads Cheat Engine\u0027s debugger state. broken is proven by obtaining the context. reportedBroken is CE\u0027s optional advisory flag and is omitted when CE does not return a boolean. Poll after debugger_break_thread because a break request is asynchronous.",
+    "description": "Reads Cheat Engine\u0027s debugger state. broken is proven by obtaining the context. reportedBroken is CE\u0027s optional advisory flag and is omitted when CE does not return a boolean. Poll after debugger_break_thread because a break request is asynchronous. paused reports the target pause flag independently. It cannot prove a breakpoint stop.",
     "inputSchema": {
       "type": "object",
       "properties": {}
@@ -2968,6 +2983,11 @@
         "error": {
           "description": "A bounded host message when the state could not be read.",
           "type": "string",
+          "default": null
+        },
+        "paused": {
+          "description": "Cheat Engine\u0027s target pause flag, omitted if unavailable. Only broken confirms a debugger context.",
+          "type": "boolean",
           "default": null
         }
       },
@@ -14931,7 +14951,7 @@
   {
     "name": "record_get",
     "title": "Get address-list records",
-    "description": "Copy 1 to 256 records by their current Cheat Engine identifiers. Identifiers expire when a table load reaches Cheat Engine; list records again after a table load. A missing id fails the whole read before any host change. A pointer record carries its offsets in dereference order, in the signed hexadecimal form record_update takes. With includeDropdown true each record also carries its dropdown list and options, in the shape record_set_dropdown takes: at most 1024 items per record, and 4096 items and 1048576 bytes of item text per call in id order, with truncated marking a list cut by these bounds.",
+    "description": "Copy 1 to 256 records by their current Cheat Engine identifiers. Identifiers expire when a table load reaches Cheat Engine; list records again after a table load. A missing id fails the whole read before any host change. A pointer record carries its offsets in dereference order, in the signed hexadecimal form record_update takes. With includeDropdown true each record also carries its dropdown list and options, in the shape record_set_dropdown takes: at most 1024 items per record, and 4096 items and 1048576 bytes of item text per call in id order, with truncated marking a list cut by these bounds. Set includeDiagnostics to return a separate diagnostics array with cached readability and elapsed activation time for each id. This does not read the record value a second time.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -14944,6 +14964,11 @@
         },
         "includeDropdown": {
           "description": "Whether to copy each record\u0027s dropdown list and options as dropdown; false by default.",
+          "type": "boolean",
+          "default": false
+        },
+        "includeDiagnostics": {
+          "description": "Include per-record diagnostics in request order. Defaults to false.",
           "type": "boolean",
           "default": false
         }
@@ -15089,6 +15114,30 @@
               "active",
               "childCount",
               "asyncProcessing"
+            ]
+          }
+        },
+        "diagnostics": {
+          "description": "Present only when includeDiagnostics is true. One observation per record in request order. CE reports these fields separately from the record snapshot, so they can change between reads.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The id of the corresponding entry in records.",
+                "type": "integer"
+              },
+              "cachedReadability": {
+                "description": "CE\u0027s cached readability flag, omitted when unavailable. False before the first value read is inconclusive.",
+                "type": "boolean"
+              },
+              "processingMilliseconds": {
+                "description": "Elapsed asynchronous activation time in milliseconds, omitted while idle.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id"
             ]
           }
         }
@@ -17947,6 +17996,126 @@
     }
   },
   {
+    "name": "scan_get_details",
+    "title": "Get independent scan details",
+    "description": "Read completed scan metadata and saved comparison names without reading any match rows. Independent scans normally run synchronously. If a scan is still running, only progress counters are available.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scannerName": {
+          "description": "An existing independent scanner name. The visible main scanner is excluded.",
+          "type": "string"
+        },
+        "maximumNames": {
+          "description": "Maximum saved names to return, 1 to 256.",
+          "type": "integer",
+          "default": 64
+        }
+      },
+      "required": [
+        "scannerName"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "scannerName": {
+          "description": "The independent scanner name.",
+          "type": "string"
+        },
+        "state": {
+          "description": "Scanning for a progress sample or ResultsReady for completed metadata.",
+          "type": "string"
+        },
+        "savedResultNames": {
+          "description": "Saved names in host order, including FIRST if listed. Empty while scanning.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "savedResultCount": {
+          "description": "The total number of saved names before truncation, omitted while scanning.",
+          "type": "integer"
+        },
+        "namesTruncated": {
+          "description": "Whether the completed scanner has more names than maximumNames.",
+          "type": "boolean"
+        },
+        "summary": {
+          "description": "Metadata from the last completed scan, omitted while scanning.",
+          "type": "object",
+          "properties": {
+            "foundCount": {
+              "description": "The host\u0027s count when available.",
+              "type": "integer"
+            },
+            "lastScanWasRegionScan": {
+              "description": "Whether the last scan was an unknown initial value scan, when available.",
+              "type": "boolean"
+            },
+            "lastScanValue": {
+              "description": "The host\u0027s last scan text when available, at most 4096 UTF-8 bytes.",
+              "type": "string"
+            },
+            "valueTruncated": {
+              "description": "Whether the host\u0027s last scan text was shortened.",
+              "type": "boolean"
+            },
+            "lastScanType": {
+              "description": "The host\u0027s scan type text when available, at most 128 UTF-8 bytes.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "valueTruncated"
+          ],
+          "default": null
+        },
+        "progress": {
+          "description": "Current host counters, omitted after completion.",
+          "type": "object",
+          "properties": {
+            "totalAddressesToScan": {
+              "description": "Total work reported by the host, possibly zero at startup.",
+              "type": "integer"
+            },
+            "currentlyScanned": {
+              "description": "Work already scanned at this sample.",
+              "type": "integer"
+            },
+            "resultsFound": {
+              "description": "Matches reported so far.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "totalAddressesToScan",
+            "currentlyScanned",
+            "resultsFound"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "scannerName",
+        "state",
+        "savedResultNames",
+        "namesTruncated"
+      ]
+    },
+    "annotations": {
+      "title": "Get independent scan details",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "_meta": {
+      "cheatengine/dispatchClass": "short"
+    }
+  },
+  {
     "name": "scan_get_status",
     "title": "Get scan status",
     "description": "Read main\u0027s live UI scan state or the state of an independent Client session. Scanning means work is still in progress. For main it also returns settings, read-only: the Cheat Engine options that main\u0027s scans use (range, protection boxes, fast scan, active memory only, pause, Hex, rounding, simple values only, case sensitive, code page) and the MEM_PRIVATE, MEM_IMAGE and MEM_MAPPED settings, which apply to named scanners too. Check them when main finds nothing or far too much.",
@@ -18313,7 +18482,7 @@
   {
     "name": "scan_next",
     "title": "Narrow value scan",
-    "description": "Narrow a completed scan against its previous results, with the value type of its first scan. main returns at once with state Scanning (poll scan_get_status) and uses Cheat Engine\u0027s own settings; a named scanner scans synchronously and blocks Cheat Engine until the scan ends, which grows with its result count. increased, decreased, changed and unchanged take no value; string, wstring and bytes scans support exact only. Float and double values are written with floatDecimals decimals (default 6 and 12).",
+    "description": "Narrow a completed scan against its previous results, or a saved baseline for an independent scanner. Keep the value type of the first scan. main returns at once with state Scanning (poll scan_get_status) and uses Cheat Engine\u0027s own settings; a named scanner scans synchronously and blocks Cheat Engine until the scan ends, which grows with its result count. increased, decreased, changed and unchanged take no value; string, wstring and bytes scans support exact only. Float and double values are written with floatDecimals decimals (default 6 and 12).",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -18340,6 +18509,11 @@
         "floatDecimals": {
           "description": "Decimals written for float or double values, 0 to 15; default 6 for float and 12 for double. Only for float and double scans.",
           "type": "integer",
+          "default": null
+        },
+        "savedResultName": {
+          "description": "Named scanners only. A scan_save_results name or FIRST for changed, unchanged, increased, decreased, increasedBy or decreasedBy. Omit to compare against the previous scan.",
+          "type": "string",
           "default": null
         }
       }
@@ -18511,6 +18685,55 @@
     },
     "_meta": {
       "cheatengine/dispatchClass": "short"
+    }
+  },
+  {
+    "name": "scan_save_results",
+    "title": "Save scan baseline",
+    "description": "Save a completed independent scan for comparison with scan_next. Names belong to this scanner until reset or deletion. Up to 256 names including FIRST if listed. Saving can block Cheat Engine while it copies results to temporary storage.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scannerName": {
+          "description": "An existing independent scanner name. The visible main scanner is excluded.",
+          "type": "string"
+        },
+        "savedResultName": {
+          "description": "A new name of 1 to 64 ASCII letters, digits, underscores or hyphens. Names are case-insensitive. FIRST, TMP and UNDO are reserved.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scannerName",
+        "savedResultName"
+      ]
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "scannerName": {
+          "description": "The independent scanner that owns the baseline.",
+          "type": "string"
+        },
+        "savedResultName": {
+          "description": "The confirmed comparison name for scan_next in this session.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scannerName",
+        "savedResultName"
+      ]
+    },
+    "annotations": {
+      "title": "Save scan baseline",
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    },
+    "_meta": {
+      "cheatengine/dispatchClass": "host_scan"
     }
   },
   {
@@ -20615,6 +20838,63 @@
     }
   },
   {
+    "name": "symbol_get_status",
+    "title": "Check symbol readiness",
+    "description": "Check whether Cheat Engine\u0027s symbol handler has finished loading without waiting. Independent providers may still be loading. Optionally include registered symbol list names and process IDs. No symbol definitions or addresses are read. The call fails if the requested list limit is exceeded or a name exceeds 512 characters.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "listLimit": {
+          "description": "0 skips registered lists. Set 1 to 128 to include all lists up to this limit.",
+          "type": "integer",
+          "default": 0
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "symbolsLoaded": {
+          "description": "Whether the CE symbol handler is ready. Independent providers may still be loading.",
+          "type": "boolean"
+        },
+        "registeredLists": {
+          "description": "Registered symbol lists in CE order. Omitted for listLimit=0, empty when none are registered.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "description": "The registered list label supplied by CE, when present.",
+                "type": "string",
+                "default": null
+              },
+              "processId": {
+                "description": "The process ID associated with this list, when reported. This does not establish process identity.",
+                "type": "integer",
+                "default": null
+              }
+            }
+          },
+          "default": null
+        }
+      },
+      "required": [
+        "symbolsLoaded"
+      ]
+    },
+    "annotations": {
+      "title": "Check symbol readiness",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    },
+    "_meta": {
+      "cheatengine/dispatchClass": "short"
+    }
+  },
+  {
     "name": "symbol_list_registered",
     "title": "List registered symbols",
     "description": "Page every symbol registered in Cheat Engine (by tables, Auto Assembler scripts, Lua and this plugin), marking with ownedByMcp the ones this activation registered and can unregister. Allocation symbols carry their size. Filter with nameContains, then page with offset and limit (at most 1000); at most 8192 symbols are copied. Cheat Engine fully enumerates its registered-symbol table before that copy cap, so the native read can block Cheat Engine for seconds. A successful call explicitly prepares that unfiltered bounded copy for the symbols resource for five seconds.",
@@ -21129,6 +21409,58 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": false
+    },
+    "_meta": {
+      "cheatengine/dispatchClass": "short"
+    }
+  },
+  {
+    "name": "table_get_status",
+    "title": "Get loaded table status",
+    "description": "Read the last loaded table format version from Cheat Engine. Supply attachmentName to check whether a named embedded file exists and will be omitted on save. This does not read the file contents or open a table. Use table_inspect for a saved table on disk.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "attachmentName": {
+          "description": "Exact embedded file name, up to 4096 UTF-8 bytes. Omit to read only the table version.",
+          "type": "string",
+          "default": null
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "tableVersion": {
+          "description": "Format version of the last loaded table. Zero can be a host default.",
+          "type": "integer"
+        },
+        "attachmentFound": {
+          "description": "Whether the named file exists. Omitted when no lookup was requested.",
+          "type": "boolean",
+          "default": null
+        },
+        "attachmentName": {
+          "description": "The stored file name when found.",
+          "type": "string",
+          "default": null
+        },
+        "doNotSave": {
+          "description": "True when Cheat Engine will omit the file on save. Only present for a found file.",
+          "type": "boolean",
+          "default": null
+        }
+      },
+      "required": [
+        "tableVersion"
+      ]
+    },
+    "annotations": {
+      "title": "Get loaded table status",
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
     },
     "_meta": {
       "cheatengine/dispatchClass": "short"

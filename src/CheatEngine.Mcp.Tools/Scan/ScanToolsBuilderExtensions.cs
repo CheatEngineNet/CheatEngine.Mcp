@@ -2,7 +2,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace CheatEngine.Mcp.Tools.Scan;
 
-/// <summary>The composition entry point of the <c>scan</c> tool domain (8 tools in the v2 catalog).</summary>
+/// <summary>The composition entry point of the <c>scan</c> tool domain.</summary>
 public static class ScanToolsBuilderExtensions
 {
 	extension(ICheatEngineMcpBuilder builder)

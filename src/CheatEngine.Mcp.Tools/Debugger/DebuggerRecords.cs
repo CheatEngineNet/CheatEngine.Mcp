@@ -108,7 +108,9 @@ public sealed record DebuggerStatus(
 	[property: Description("The active debugger interface when attached.")]
 	DebuggerInterface? ActiveInterface = null,
 	[property: Description("A bounded host message when the state could not be read.")]
-	string? Error = null);
+	string? Error = null,
+	[property: Description("Cheat Engine's target pause flag, omitted if unavailable. Only broken confirms a debugger context.")]
+	bool? Paused = null);
 
 /// <summary>The asynchronous break request sent to one target thread.</summary>
 public sealed record DebuggerBreakRequested(

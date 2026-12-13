@@ -82,6 +82,8 @@ consent, backups and undo: [safety](safety.md).
   until done, so scope it:
   `scan_first(scannerName="hp", value="100", startAddress="...", endAddress="...", writable="required")`;
   `scan_first.includeMapped` adds mapped memory such as emulator RAM.
+- Named scanners support `scan_save_results`.
+  Use `scan_get_details` to choose a `savedResultName` for `scan_next`.
 - `scan_reset` clears a scanner and keeps it (after a target change, delete it instead); `scan_delete` or `scan_stop`
   releases a named one. A running main scan and every named scanner block a target change
   ([value-scans](value-scans.md), [troubleshooting-scans](troubleshooting-scans.md)).
