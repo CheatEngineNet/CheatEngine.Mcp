@@ -54,7 +54,8 @@ Record reads and record changes return the same record object: `id`, `index` (po
 
 - `table_get_status(attachmentName="notes.txt")` checks the loaded version and embedded file metadata.
 - `record_get(ids=[4], includeDiagnostics=true)` adds cached readability and elapsed activation time.
-  Missing flags are unknown. False before the first read is inconclusive.
+  Missing flags are unknown.
+  False before the first read is inconclusive.
 
 - `record_list(offset=0, limit=100)` pages the whole list in pre-order: each record is followed by its nested records,
   collapsed groups included, and `total` counts every record (limit up to 1000; no `nextOffset` on the last page).

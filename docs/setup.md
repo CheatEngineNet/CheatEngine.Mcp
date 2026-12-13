@@ -320,7 +320,8 @@ This output is for qualification only.
 Run a fresh locked restore with the root SDK when switching back to development.
 
 Client and SDK build from the Git submodules in [`externals/`](../.gitmodules), with exact commits recorded by this repository.
-Normal builds use the recorded commits. Update both submodules together so the plugin and Client share one SDK revision.
+Normal builds use the recorded commits.
+Update both submodules together so the plugin and Client share one SDK revision.
 Other NuGet dependencies are centrally versioned in [`Directory.Packages.props`](../Directory.Packages.props) and locked per project.
 The plugin is framework-dependent inside Cheat Engine; the gateway is published as a self-contained Windows x64 Native AOT executable.
 The [contributor guide](../CONTRIBUTING.md#build-and-test) covers CI checks, formatting, contract snapshots, and packaging.

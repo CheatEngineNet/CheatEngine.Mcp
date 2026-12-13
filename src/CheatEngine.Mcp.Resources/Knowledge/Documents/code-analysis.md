@@ -270,8 +270,9 @@ managed games keep literals in metadata ([Mono and .NET](mono-and-dotnet.md)).
 
 `code_get_comments(addresses=["game.exe+1A2B40"])` returns one `comment` per address, in request order; CE 7.7 gives an
 empty string where none is set (the schema allows null): treat both as no comment.
-Set `includeHeaders` to true for up to 32 addresses to read the separate `header` field. An empty header means none
-is set. Headers are read-only and the call refuses any over 4096 characters.
+Set `includeHeaders` to true for up to 32 addresses to read the separate `header` field.
+An empty header means none is set.
+Headers are read-only and the call refuses any over 4096 characters.
 `code_set_comment(address="game.exe+1A2B40", comment="MCP: applies damage")` replaces the comment (up to 4096
 characters) and returns the new text, so read the old one first; an empty `comment` deletes it. Comments are CE state
 the user sees, saved with the cheat table: write them only when the user wants notes kept, prefixed (`MCP:`).

@@ -3,12 +3,14 @@
 ## Goal
 
 Find `{description}` showing `{currentValue}`, type `{valueType}` (`auto` lets you choose).
-Use only authorized offline software. Get consent for each write and record.
+Use only authorized offline software.
+Get consent for each write and record.
 
 ## Steps
 
 1. `process_get_current()`: confirm the target ([attach](attach-and-orient.md) if `isOpen` is false).
-   Check `scan_get_status()` for `Created`. Otherwise ask before `scan_reset()` or use a named scanner.
+   Check `scan_get_status()` for `Created`.
+   Otherwise ask before `scan_reset()` or use a named scanner.
 2. For `auto`: `int32` for a whole number (above 2147483647: Decisions), `string` for text (`wstring` for UTF-16);
    numbers are decimal, no `0x`. A shown decimal, `float` or `double` needs `between` over the display's rounding:
    [find a float value](find-float-value.md).
@@ -34,7 +36,8 @@ Use only authorized offline software. Get consent for each write and record.
   it (alignment 2 for int16, none for byte or text):
   `scan_first(scannerName="value1", valueType="<type>", comparison="exact", value="{currentValue}", writable="required", alignment=4)`,
   then `scan_next(scannerName="value1", comparison="exact", value="<new value>")`, without polling.
-  For comparisons, `scan_save_results` saves a baseline. `scan_get_details` lists its name.
+  For comparisons, `scan_save_results` saves a baseline.
+  `scan_get_details` lists its name.
 - No results: reset, then try `float` with `between`, `double`, `int16`, `int64`, `byte`, then scaled values (x10,
   x100, 0..1). Main inherits CE's range, Writable, fast-scan, rounding and MEM_* settings, which
   `scan_get_status.settings` shows: [when a scan finds nothing](../Documents/troubleshooting-scans.md). Emulators:

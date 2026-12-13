@@ -26,15 +26,18 @@ The four optional capability switches default to enabled.
 
 ### Inspect the current instance
 
-Use a matching gateway and plugin build. Reconnect your MCP client after an upgrade to refresh its tool list.
-The gateway advertises the tools automatically. Discovery starts no scans, callbacks or debugger sessions.
+Use a matching gateway and plugin build.
+Reconnect your MCP client after an upgrade to refresh its tool list.
+The gateway advertises the tools automatically.
+Discovery starts no scans, callbacks or debugger sessions.
 
-- Ask which table is loaded or whether an attachment is present with `table_get_status`. Use `record_get` with
-  `includeDiagnostics: true` to check a record's cached readability and elapsed activation time.
-- Check `symbol_get_status` before relying on names. Use `code_get_comments` with `includeHeaders: true` to
-  distinguish a line comment from an address header. The `paused` flag in `debugger_get_status` is separate from `broken`.
-- On a completed independent scanner, save a baseline with `scan_save_results`, list it with `scan_get_details`
-  and pass `savedResultName` to `scan_next`. The [scan guide](src/CheatEngine.Mcp.Resources/Knowledge/Documents/value-scans.md) explains the lifetime of a saved result.
+- Ask which table is loaded or whether an attachment is present with `table_get_status`.
+  Use `record_get` with `includeDiagnostics: true` to check a record's cached readability and elapsed activation time.
+- Check `symbol_get_status` before relying on names.
+  Use `code_get_comments` with `includeHeaders: true` to distinguish a line comment from an address header.
+  The `paused` flag in `debugger_get_status` is separate from `broken`.
+- On a completed independent scanner, save a baseline with `scan_save_results`, list it with `scan_get_details` and pass `savedResultName` to `scan_next`.
+  The [scan guide](src/CheatEngine.Mcp.Resources/Knowledge/Documents/value-scans.md) explains the lifetime of a saved result.
 
 ## Install and connect
 

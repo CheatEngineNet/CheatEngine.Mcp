@@ -177,9 +177,11 @@ More on encodings: [value types](value-types.md).
 
 ## Finding and naming addresses
 
-Check `symbol_get_status()` before depending on symbol names. A ready CE symbol handler does not guarantee every
-provider is ready. Set `listLimit` from 1 to 128 to include all registered list labels and process IDs within
-that bound. The tool refuses an oversized result. It never waits for symbols to finish loading.
+Check `symbol_get_status()` before depending on symbol names.
+A ready CE symbol handler does not guarantee every provider is ready.
+Set `listLimit` from 1 to 128 to include all registered list labels and process IDs within that bound.
+The tool refuses an oversized result.
+It never waits for symbols to finish loading.
 
 - **Search by name:** `symbol_find(nameContains="Health", module="game.exe")` searches registered symbols, registered
   symbol lists ({$C} functions, IL2CPP methods as CE enumerates them) and the main list (exports, PDB); not .NET,

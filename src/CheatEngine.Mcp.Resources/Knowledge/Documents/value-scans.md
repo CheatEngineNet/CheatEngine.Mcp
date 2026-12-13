@@ -31,8 +31,9 @@ independent session.
   `scan_reset(scannerName="main")`, or use a named scanner instead.
 - For main, `scan_get_status.settings` shows, read-only, the Cheat Engine settings its scans use, MEM_* region boxes
   included (these apply to named scans too). Check them when main finds nothing or far too much.
-- A named scanner leaves the user's found list alone. Limit it to one module or region. Scanning everything can
-  block CE for seconds or much longer for an unknown-value baseline.
+- A named scanner leaves the user's found list alone.
+  Limit it to one module or region.
+  Scanning everything can block CE for seconds or much longer for an unknown-value baseline.
 - Names are case-sensitive, 1 to 256 characters; only the exact lowercase `main` is main (`Main` is a named scanner).
   `scan_first` creates a named session on first use. The other `scan_*` tools fail with `not_found` for an unknown
   name and never fall back to main. `scan_list_scanners` and the live resource `cheatengine://instance/scanners` list
@@ -62,12 +63,14 @@ independent session.
 
 - `string`, `wstring` and `bytes` scans take `exact` only. `upperValue` is accepted only by `between`. A comparison
   that needs no value refuses one.
-- `scan_next` keeps the type and defaults to the previous result. Main clears Compare to saved, Percent, Not,
-  Lua formula and Repeat.
+- `scan_next` keeps the type and defaults to the previous result.
+  Main clears Compare to saved, Percent, Not, Lua formula and Repeat.
 - For a completed named scan, `scan_save_results(scannerName="hp", savedResultName="start")` saves a baseline.
-  Choose a name other than `FIRST`, `TMP` or `UNDO`. If CE cannot reopen the copy, use another name or reset.
-  Use `scan_get_details(scannerName="hp")` to list names. Compare with
-  `scan_next(scannerName="hp", comparison="changed", savedResultName="start")`. Reset or deletion clears names.
+  Choose a name other than `FIRST`, `TMP` or `UNDO`.
+  If CE cannot reopen the copy, use another name or reset.
+  Use `scan_get_details(scannerName="hp")` to list names.
+  Compare with `scan_next(scannerName="hp", comparison="changed", savedResultName="start")`.
+  Reset or deletion clears names.
 - A named scanner, like main, refuses a second `scan_first` with `invalid_state` until `scan_reset` clears it.
 - A refused argument fails with `invalid_argument` or `limit_exceeded` and `hostEffect` `not_started`.
 

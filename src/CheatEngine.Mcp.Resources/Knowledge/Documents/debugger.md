@@ -1,8 +1,9 @@
 # Debugger methods
 
-Read this page before attaching and during cleanup. Prefer [value scans](value-scans.md) or
-[disassembly](code-analysis.md) when they answer the question.
-`debugger_get_status` can report `paused` independently of a debugger. Only `broken` confirms a stopped context.
+Read this page before attaching and during cleanup.
+Prefer [value scans](value-scans.md) or [disassembly](code-analysis.md) when they answer the question.
+`debugger_get_status` can report `paused` independently of a debugger.
+Only `broken` confirms a stopped context.
 An omitted `paused` flag means the observation was unavailable.
 
 Responsible use: attach only to single-player or offline software the user owns or may modify, never to online,
