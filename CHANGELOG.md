@@ -16,7 +16,9 @@
 1. Update direct project references, solution filters, scripts and CI path filters using the table below.
    The solution name and deployed filenames are unchanged.
 2. Run `git submodule update --init --recursive` at the repository root. This checks out the reviewed
-   SDK and Client commits. Local builds resolve the runtime projects from either dependency layout.
+   SDK and Client commits in `externals/`. Keep that folder at the repository root.
+   The plugin resolves analyzers and generators in the new `src/` layout and in older checkouts
+   with separate `analyzers/` and `source-generators/` folders. No manual project edits are needed.
 3. Run `dotnet restore CheatEngine.Mcp.slnx --locked-mode`, then
    `dotnet build CheatEngine.Mcp.slnx -c Release --no-restore`. Follow the
    [source build instructions](README.md#build-from-source) to publish the complete distribution.

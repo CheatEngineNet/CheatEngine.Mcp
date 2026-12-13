@@ -35,7 +35,10 @@ Each project's `README.md` states its role and dependencies, the [test project R
 
 All seven product projects live under `src/`.
 Keep the source dependency paths in [SourceDependencies.props](eng/SourceDependencies.props).
-It selects `src/` or the previous `libs/` layout independently for each pinned checkout.
+Keep both checkouts in the root `externals/` directory. The build looks for SDK analyzers and SDK and Client
+generators directly under each dependency's `src/`. Older revisions can still use `analyzers/` and
+`source-generators/` for compiler projects or `libs/` for runtime projects. Each lookup checks a project file,
+so an empty folder left after switching revisions does not affect the build.
 When updating a dependency, use a merged revision and verify both SDK builds before changing the recorded commit.
 
 [Distribution.ps1](eng/Distribution.ps1) defines the packaged files and their provenance checks for both publishing and ZIP creation.

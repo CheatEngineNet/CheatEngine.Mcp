@@ -11,17 +11,17 @@
     <Content Include="$(_CheatEngineSdkLuaBridgePath)" Link="cheatengine-sdk-lua-bridge.dll"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" Visible="false"/>
     <!-- Analyzer ProjectReferences are not transitive; the plugin compiler needs the same components as a package consumer. -->
-    <ProjectReference Include="$(CeMcpSdkSourceRoot)/analyzers/CheatEngine.SDK.Analyzers/CheatEngine.SDK.Analyzers.csproj"
+    <ProjectReference Include="$(CeMcpSdkAnalyzers)/CheatEngine.SDK.Analyzers/CheatEngine.SDK.Analyzers.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(CeMcpSdkSourceRoot)/analyzers/CheatEngine.SDK.Analyzers.CodeFixes/CheatEngine.SDK.Analyzers.CodeFixes.csproj"
+    <ProjectReference Include="$(CeMcpSdkAnalyzers)/CheatEngine.SDK.Analyzers.CodeFixes/CheatEngine.SDK.Analyzers.CodeFixes.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(CeMcpSdkSourceRoot)/source-generators/CheatEngine.SDK.SourceGenerators.EntryPoint/CheatEngine.SDK.SourceGenerators.EntryPoint.csproj"
+    <ProjectReference Include="$(CeMcpSdkGenerators)/CheatEngine.SDK.SourceGenerators.EntryPoint/CheatEngine.SDK.SourceGenerators.EntryPoint.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(CeMcpSdkSourceRoot)/source-generators/CheatEngine.SDK.SourceGenerators.LuaBindings/CheatEngine.SDK.SourceGenerators.LuaBindings.csproj"
+    <ProjectReference Include="$(CeMcpSdkGenerators)/CheatEngine.SDK.SourceGenerators.LuaBindings/CheatEngine.SDK.SourceGenerators.LuaBindings.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(CeMcpSdkSourceRoot)/source-generators/CheatEngine.SDK.SourceGenerators.Shared/CheatEngine.SDK.SourceGenerators.Shared.csproj"
+    <ProjectReference Include="$(CeMcpSdkGenerators)/CheatEngine.SDK.SourceGenerators.Shared/CheatEngine.SDK.SourceGenerators.Shared.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
-    <ProjectReference Include="$(CeMcpClientSourceRoot)/source-generators/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj"
+    <ProjectReference Include="$(CeMcpClientGenerators)/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj"
                       OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all"/>
   </ItemGroup>
 </Project>

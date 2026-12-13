@@ -10,5 +10,13 @@
     <CeMcpSdkProjects Condition="!Exists('$(CeMcpSdkProjects)/CheatEngine.SDK.Engine/CheatEngine.SDK.Engine.csproj')">$(CeMcpSdkSourceRoot)/libs</CeMcpSdkProjects>
     <CeMcpClientHosting>$(CeMcpClientSourceRoot)/src/CheatEngine.Client.Hosting</CeMcpClientHosting>
     <CeMcpClientHosting Condition="!Exists('$(CeMcpClientHosting)/CheatEngine.Client.Hosting.csproj')">$(CeMcpClientSourceRoot)/libs/CheatEngine.Client.Hosting</CeMcpClientHosting>
+    <!-- Older pins already put runtime projects in src/ but keep compiler projects in separate folders.
+         Resolve each family from a project file so an empty directory left by Git cannot select a layout. -->
+    <CeMcpSdkAnalyzers>$(CeMcpSdkSourceRoot)/src</CeMcpSdkAnalyzers>
+    <CeMcpSdkAnalyzers Condition="!Exists('$(CeMcpSdkAnalyzers)/CheatEngine.SDK.Analyzers/CheatEngine.SDK.Analyzers.csproj')">$(CeMcpSdkSourceRoot)/analyzers</CeMcpSdkAnalyzers>
+    <CeMcpSdkGenerators>$(CeMcpSdkSourceRoot)/src</CeMcpSdkGenerators>
+    <CeMcpSdkGenerators Condition="!Exists('$(CeMcpSdkGenerators)/CheatEngine.SDK.SourceGenerators.LuaBindings/CheatEngine.SDK.SourceGenerators.LuaBindings.csproj')">$(CeMcpSdkSourceRoot)/source-generators</CeMcpSdkGenerators>
+    <CeMcpClientGenerators>$(CeMcpClientSourceRoot)/src</CeMcpClientGenerators>
+    <CeMcpClientGenerators Condition="!Exists('$(CeMcpClientGenerators)/CheatEngine.Client.SourceGenerators.Lua/CheatEngine.Client.SourceGenerators.Lua.csproj')">$(CeMcpClientSourceRoot)/source-generators</CeMcpClientGenerators>
   </PropertyGroup>
 </Project>
