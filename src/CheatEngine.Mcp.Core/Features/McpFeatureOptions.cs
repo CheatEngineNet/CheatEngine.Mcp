@@ -2,8 +2,7 @@ namespace CheatEngine.Mcp.Core.Features;
 
 /// <summary>
 ///     The server's exposure switches, bound once per activation from the flat keys of the <c>Mcp</c> section. Every
-///     switch
-///     defaults to enabled.
+///     switch defaults to enabled in the custom profile; the restricted profile disables all four switches.
 /// </summary>
 /// <remarks>
 ///     <para>
@@ -27,6 +26,30 @@ public sealed class McpFeatureOptions
 {
 	/// <summary>The configuration section that holds the switches as flat keys.</summary>
 	public const string SectionName = "Mcp";
+
+	internal const string CapabilityProfileKey = "CapabilityProfile";
+	internal const string CustomProfileName = "Custom";
+	internal const string RestrictedProfileName = "Restricted";
+
+	internal bool IsRestrictedProfile
+	{
+		get;
+		private init;
+	}
+
+	/// <summary>Creates the effective switches for the opt-in restricted profile.</summary>
+	/// <remarks>This is an exposure preset, not a read-only mode or sandbox.</remarks>
+	internal static McpFeatureOptions CreateRestrictedProfile()
+	{
+		return new McpFeatureOptions
+		{
+			IsRestrictedProfile = true,
+			EnableUnsafeLua = false,
+			EnableAutoAssembler = false,
+			EnableTargetCodeExecution = false,
+			EnableKernelAccess = false
+		};
+	}
 
 	/// <summary>
 	///     Whether callers may run their own Lua (<c>lua_execute</c>, through the Client's unsafe-Lua opt-in) and load
