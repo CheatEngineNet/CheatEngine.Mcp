@@ -75,13 +75,30 @@ internal static class CheatEngineMcpPluginBuilderExtensions
 		}
 	}
 
-	/// <summary>Binds the feature switches from the flat keys of the <c>Mcp</c> section; absent keys stay enabled.</summary>
+	/// <summary>Binds the activation's effective exposure switches, including the optional restricted profile.</summary>
 	/// <param name="configuration">The activation configuration.</param>
 	/// <returns>A new options instance.</returns>
 	internal static McpFeatureOptions ReadFeatureOptions(IConfiguration configuration)
 	{
 		ArgumentNullException.ThrowIfNull(configuration);
-		return configuration.GetSection(McpFeatureOptions.SectionName).Get<McpFeatureOptions>()
-			   ?? new McpFeatureOptions();
+		IConfigurationSection section = configuration.GetSection(McpFeatureOptions.SectionName);
+		McpFeatureOptions features = section.Get<McpFeatureOptions>() ?? new McpFeatureOptions();
+		IConfigurationSection profile = section.GetSection(McpFeatureOptions.CapabilityProfileKey);
+		if (!profile.GetChildren().Any())
+		{
+			if (profile.Value is null ||
+				string.Equals(profile.Value, McpFeatureOptions.CustomProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				return features;
+			}
+
+			if (string.Equals(profile.Value, McpFeatureOptions.RestrictedProfileName, StringComparison.OrdinalIgnoreCase))
+			{
+				// The restricted profile takes precedence over every individual feature switch, including bundled defaults.
+				return McpFeatureOptions.CreateRestrictedProfile();
+			}
+		}
+
+		throw new InvalidOperationException("Mcp:CapabilityProfile must be Custom or Restricted.");
 	}
 }
