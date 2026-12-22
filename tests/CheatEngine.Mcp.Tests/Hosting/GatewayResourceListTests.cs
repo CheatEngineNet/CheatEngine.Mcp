@@ -87,7 +87,7 @@ public sealed class GatewayResourceListTests
 			.. ConcretePaths.Select(path => $"cheatengine://instances/{first.Descriptor.InstanceId}/{path}"),
 			.. ConcretePaths.Select(path => $"cheatengine://instances/{second.Descriptor.InstanceId}/{path}")
 		], live.Select(static resource => resource.Uri));
-		Assert.Equal(live, result.Resources.Skip(1).Take(live.Length));
+		Assert.Equal(live, result.Resources.Skip(2).Take(live.Length));
 		foreach (FakeBackend backend in new[] { first, second })
 		{
 			string instance = $" (CE '{backend.Descriptor.Name}', pid {backend.Descriptor.ProcessId})";

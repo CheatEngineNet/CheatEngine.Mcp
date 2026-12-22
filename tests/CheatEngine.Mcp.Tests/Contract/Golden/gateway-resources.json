@@ -272,6 +272,14 @@
       "_meta": {
         "cheatengine/sourceTool": "instance_list"
       }
+    },
+    {
+      "name": "tool_navigation",
+      "title": "Tool navigation by domain",
+      "uri": "cheatengine://tools",
+      "description": "A compact index of every gateway tool by domain, generated from the current catalog. Use tools/list for full schemas and runtime information for availability.",
+      "mimeType": "text/markdown",
+      "size": 5265
     }
   ],
   "resourceTemplates": [

@@ -26,6 +26,9 @@ internal sealed class GatewayToolCatalog(GatewayPrimitiveCatalog primitives)
 	/// <summary>Every tool, <c>instance_list</c> first.</summary>
 	internal IReadOnlyList<Tool> Tools => _listing.Value.Tools;
 
+	/// <summary>A compact, deterministic index of the actual gateway tool names, grouped by domain.</summary>
+	internal string Navigation => _listing.Value.Navigation;
+
 	/// <summary>Whether a tool name is one of the routed backend tools.</summary>
 	/// <param name="name">The requested tool name.</param>
 	/// <returns><see langword="true" /> for a backend tool.</returns>
@@ -98,12 +101,41 @@ internal sealed class GatewayToolCatalog(GatewayPrimitiveCatalog primitives)
 		return node.Deserialize(typeInfo)!;
 	}
 
+	private static string CreateNavigation(IReadOnlyList<Tool> tools)
+	{
+		const string header = "# Cheat Engine tool navigation\n\n" +
+			"Every name is from the gateway's current tool catalog. This is a compact index, not a feature-availability check.\n" +
+			"Use tools/list for full descriptions and arguments, and cheatengine://docs/tool-map for workflow guidance.\n" +
+			"Check the selected instance's runtime capabilities and settings before invoking tools.\n\n";
+		return header + string.Join("\n", tools.Select(static tool => tool.Name)
+			.GroupBy(Domain, StringComparer.Ordinal)
+			.OrderBy(static group => group.Key, StringComparer.Ordinal)
+			.Select(static group => $"- **{group.Key}**: " +
+				string.Join(", ", group.Order(StringComparer.Ordinal).Select(static name => $"`{name}`")))) + "\n";
+	}
+
+	private static string Domain(string name)
+	{
+		if (string.Equals(name, InstanceListToolName, StringComparison.Ordinal))
+		{
+			return "gateway";
+		}
+
+		int separator = name.IndexOf('_', StringComparison.Ordinal);
+		return separator > 0 ? name[..separator] : "other";
+	}
+
 	private sealed class Listing(IReadOnlyList<Tool> tools)
 	{
 		internal IReadOnlyList<Tool> Tools
 		{
 			get;
 		} = tools;
+
+		internal string Navigation
+		{
+			get;
+		} = CreateNavigation(tools);
 
 		internal FrozenSet<string> Routed
 		{

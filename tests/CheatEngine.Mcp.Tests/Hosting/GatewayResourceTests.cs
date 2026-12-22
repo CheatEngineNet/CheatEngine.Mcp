@@ -50,10 +50,11 @@ public sealed class GatewayResourceTests
 		ListResourceTemplatesResult templates = await client.ListResourceTemplatesAsync(
 			new ListResourceTemplatesRequestParams(), TestContext.Current.CancellationToken);
 
-		// The gateway's own entry comes first; the SDK appends the Local documents in its collection order.
+		// The gateway's own entries come first; the SDK appends the Local documents in its collection order.
 		Assert.Equal(McpResourceUris.GatewayInstances, resources.Resources[0].Uri);
+		Assert.Equal(GatewayResourceCatalog.ToolNavigationUri, resources.Resources[1].Uri);
 		Assert.Equal(CheatEngineKnowledge.DocumentSlugs.Select(McpResourceUris.Doc).Order(StringComparer.Ordinal),
-			resources.Resources.Skip(1).Select(static resource => resource.Uri).Order(StringComparer.Ordinal));
+			resources.Resources.Skip(2).Select(static resource => resource.Uri).Order(StringComparer.Ordinal));
 		Assert.All(resources.Resources.Skip(1), static resource => Assert.True(resource.Size > 0));
 		Assert.Equal(
 		[
@@ -61,6 +62,37 @@ public sealed class GatewayResourceTests
 			.. LivePaths.Select(static path => "cheatengine://instances/{instanceId}/" + path)
 		], templates.ResourceTemplates.Select(static template => template.UriTemplate).Order(StringComparer.Ordinal));
 		Assert.Equal(TimeSpan.Zero, resources.TimeToLive);
+	}
+
+	[Fact]
+	public async Task ReadResource_ToolNavigation_ContainsEveryAdvertisedToolExactlyOnceWithoutInstances()
+	{
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync();
+		await using McpClient client = await gateway.ConnectAsync();
+		CancellationToken token = TestContext.Current.CancellationToken;
+
+		ReadResourceResult result = await client.ReadResourceAsync(GatewayResourceCatalog.ToolNavigationUri,
+			cancellationToken: token);
+		TextResourceContents contents = Assert.IsType<TextResourceContents>(Assert.Single(result.Contents));
+		IList<McpClientTool> tools = await client.ListToolsAsync(cancellationToken: token);
+		ListResourcesResult listed = await client.ListResourcesAsync(new ListResourcesRequestParams(), token);
+		Resource index = Assert.Single(listed.Resources,
+			static resource => resource.Uri == GatewayResourceCatalog.ToolNavigationUri);
+
+		Assert.Equal(GatewayResourceCatalog.ToolNavigationUri, contents.Uri);
+		Assert.Equal(McpResourceUris.MarkdownMimeType, contents.MimeType);
+		Assert.Equal((long?) System.Text.Encoding.UTF8.GetByteCount(contents.Text), index.Size);
+		Assert.Contains("not a feature-availability check", contents.Text, StringComparison.Ordinal);
+		Assert.Contains("- **gateway**: `instance_list`", contents.Text, StringComparison.Ordinal);
+		Assert.Contains("- **runtime**:", contents.Text, StringComparison.Ordinal);
+		string[] names =
+		[
+			.. contents.Text.Split('\n').Where(static line => line.StartsWith("- **", StringComparison.Ordinal))
+				.SelectMany(static line => line.Split('`').Where(static (_, index) => index % 2 == 1))
+		];
+		Assert.Equal(tools.Select(static tool => tool.ProtocolTool.Name).Order(StringComparer.Ordinal),
+			names.Order(StringComparer.Ordinal));
+		Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
 	}
 
 	[Fact]

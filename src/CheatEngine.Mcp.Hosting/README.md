@@ -193,6 +193,7 @@ They do not require a running Cheat Engine instance.
 
 GatewayResourceRouter adds:
 
+- `cheatengine://tools`, a compact Markdown index of every tool name grouped by domain, generated from the same gateway catalog as `tools/list`. It is available without a connected instance and is not a feature-availability report.
 - cheatengine://instances, a private zero-TTL resource that lists verified instances without endpoints or tokens.
 - A routed form of each live resource under cheatengine://instances/{instanceId}/.
 - Concrete live resources for confirmed active instances.
