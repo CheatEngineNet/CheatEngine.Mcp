@@ -226,6 +226,12 @@ A small optional user file looks like this:
 
 The four capability switches `EnableUnsafeLua`, `EnableAutoAssembler`, `EnableTargetCodeExecution`, and `EnableKernelAccess` are `true` by default.
 Set a switch to `false` to refuse its covered tools; `runtime_get_info.gates` reports the effective values.
+The optional `Mcp:CapabilityProfile` has two values: `Custom` (the default, preserving the individual switches) and
+`Restricted` (forces all four switches off, even if a lower-precedence settings file or an explicit switch says `true`).
+For example, set `{"Mcp":{"CapabilityProfile":"Restricted"}}` in the user settings file to opt in.
+Profile values are case-insensitive; a setting with any other value fails activation instead of falling back.
+Restricted is **not a read-only mode or a sandbox**; other tools and mutations remain available. Disable and re-enable the
+plugin to apply a profile change; review `runtime_get_info.gates` after re-enabling.
 The file and table allowed-root lists are empty by default, so host-file writes and table load/save need explicit local folders.
 Capability switches refuse covered operations when disabled; they are not a sandbox for enabled operations.
 See the [configuration reference](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/configuration.md) and [safety guide](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/safety.md) for every key and its effect.
