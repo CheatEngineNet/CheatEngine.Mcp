@@ -132,6 +132,7 @@ internal sealed partial class BackendConnectionPool : IAsyncDisposable, IDisposa
 	internal async Task<BackendLease> RentAsync(InstanceDescriptor instance, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(instance);
+		cancellationToken.ThrowIfCancellationRequested();
 		BackendConnectionKey key = BackendConnectionKey.From(instance);
 		BackendConnection connection;
 		lock (_gate)
@@ -169,6 +170,9 @@ internal sealed partial class BackendConnectionPool : IAsyncDisposable, IDisposa
 		try
 		{
 			McpClient client = await connection.Connected.WaitAsync(cancellationToken).ConfigureAwait(false);
+			// WaitAsync may return a completed handshake even when the caller's token was cancelled during rent.
+			// Do not hand a lease to the router in that case: the catch below releases it as not yet forwarded.
+			cancellationToken.ThrowIfCancellationRequested();
 			return new BackendLease(this, connection, client);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
