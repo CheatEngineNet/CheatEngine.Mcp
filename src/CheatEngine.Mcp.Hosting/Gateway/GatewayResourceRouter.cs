@@ -13,7 +13,8 @@ namespace CheatEngine.Mcp.Hosting.Gateway;
 
 /// <summary>
 ///     The gateway's resource handlers. The SDK serves the Local documents and appends them to these lists; these
-///     handlers add <c>cheatengine://instances</c>, the concrete live resources of every verified instance and the
+///     handlers add <c>cheatengine://instances</c>, the gateway's tool navigation index, the concrete live resources
+///     of every verified instance and the
 ///     routed <c>cheatengine://instances/{instanceId}/…</c> templates, and read a routed URI from exactly the instance
 ///     it names.
 /// </summary>
@@ -35,12 +36,13 @@ internal sealed partial class GatewayResourceRouter(
 	GatewayBackendConnector connector,
 	GatewayInstanceTool instances,
 	GatewayResourceCatalog catalog,
+	GatewayToolCatalog tools,
 	GatewayLiveInstances live,
 	TimeProvider time,
 	ILogger<GatewayResourceRouter> logger)
 {
 	/// <summary>
-	///     Lists <c>cheatengine://instances</c>, then the concrete live resources of each listed instance in their
+	///     Lists <c>cheatengine://instances</c>, the tool navigation index, then the concrete live resources of each listed instance in their
 	///     gateway form, such as <c>cheatengine://instances/{instanceId}/process</c>; the SDK appends the Local
 	///     documents.
 	/// </summary>
@@ -56,6 +58,7 @@ internal sealed partial class GatewayResourceRouter(
 			Resources =
 			[
 				GatewayResourceCatalog.CreateInstancesResource(),
+				GatewayResourceCatalog.CreateToolNavigationResource(tools.Navigation),
 				.. listed.SelectMany(catalog.CreateLiveResources)
 			],
 			TimeToLive = TimeSpan.Zero,
@@ -74,7 +77,7 @@ internal sealed partial class GatewayResourceRouter(
 		});
 	}
 
-	/// <summary>Reads a URI no Local resource matched: the instance list or a routed live resource.</summary>
+	/// <summary>Reads a URI no Local resource matched: the instance list, tool navigation or a routed live resource.</summary>
 	/// <param name="context">The request.</param>
 	/// <param name="cancellationToken">The request's cancellation.</param>
 	/// <returns>The contents, with backend URIs in their gateway form.</returns>
@@ -87,6 +90,24 @@ internal sealed partial class GatewayResourceRouter(
 		if (McpResourceUris.IsGatewayInstances(uri))
 		{
 			return await ReadInstancesAsync(cancellationToken).ConfigureAwait(false);
+		}
+
+		if (string.Equals(uri, GatewayResourceCatalog.ToolNavigationUri, StringComparison.OrdinalIgnoreCase))
+		{
+			return new ReadResourceResult
+			{
+				Contents =
+				[
+					new TextResourceContents
+					{
+						Uri = GatewayResourceCatalog.ToolNavigationUri,
+						MimeType = McpResourceUris.MarkdownMimeType,
+						Text = tools.Navigation
+					}
+				],
+				TimeToLive = GatewayRouter.CatalogTimeToLive,
+				CacheScope = CacheScope.Private
+			};
 		}
 
 		if (McpResourceUris.IsInstance(uri))
