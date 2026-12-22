@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text;
 using System.Text.Json.Nodes;
 
 using CheatEngine.Mcp.Core.Contract;
@@ -11,13 +12,17 @@ namespace CheatEngine.Mcp.Hosting.Gateway;
 
 /// <summary>
 ///     The resources the gateway itself adds to the Local ones every host serves: <c>cheatengine://instances</c>, the
-///     gateway form <c>cheatengine://instances/{instanceId}/…</c> of every backend live resource and template, and that
+///     gateway's tool navigation index, the gateway form <c>cheatengine://instances/{instanceId}/…</c> of every
+///     backend live resource and template, and that
 ///     form of each concrete live resource for one verified instance.
 /// </summary>
 internal sealed class GatewayResourceCatalog(GatewayPrimitiveCatalog primitives)
 {
 	/// <summary>The annotation priority of <c>cheatengine://instances</c>, above the live resources' 0.3.</summary>
 	internal const float InstancesPriority = 0.6f;
+
+	/// <summary>The gateway-local tool navigation resource, independent of any connected instance.</summary>
+	internal const string ToolNavigationUri = "cheatengine://tools";
 
 	private readonly Lazy<Routing> _routing = new(() => new Routing(primitives.Catalog.InstanceResources));
 
@@ -39,6 +44,21 @@ internal sealed class GatewayResourceCatalog(GatewayPrimitiveCatalog primitives)
 			MimeType = McpResourceUris.JsonMimeType,
 			Annotations = new Annotations { Audience = [Role.Assistant, Role.User], Priority = InstancesPriority },
 			Meta = new JsonObject { [McpSourceToolAttribute.MetaKey] = CheatEngineToolNames.InstanceList }
+		};
+	}
+
+	/// <summary>Lists the gateway-local tool index and its exact UTF-8 size.</summary>
+	internal static Resource CreateToolNavigationResource(string navigation)
+	{
+		return new Resource
+		{
+			Uri = ToolNavigationUri,
+			Name = "tool_navigation",
+			Title = "Tool navigation by domain",
+			Description = "A compact index of every gateway tool by domain, generated from the current catalog. " +
+						  "Use tools/list for full schemas and runtime information for availability.",
+			MimeType = McpResourceUris.MarkdownMimeType,
+			Size = Encoding.UTF8.GetByteCount(navigation)
 		};
 	}
 
