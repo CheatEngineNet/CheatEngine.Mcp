@@ -15,6 +15,7 @@ public sealed class McpFeatureGate
 	public const string RequiresMetaKey = "cheatengine/requires";
 
 	private readonly McpFeatureSummary _state;
+	private readonly bool _restrictedProfile;
 
 	/// <summary>Creates the gate over the activation's switches.</summary>
 	/// <param name="options">The switches; their value is read once.</param>
@@ -22,6 +23,7 @@ public sealed class McpFeatureGate
 	{
 		ArgumentNullException.ThrowIfNull(options);
 		McpFeatureOptions value = options.Value;
+		_restrictedProfile = value.IsRestrictedProfile;
 		_state = new McpFeatureSummary(value.EnableUnsafeLua, value.EnableAutoAssembler,
 			value.EnableTargetCodeExecution, value.EnableKernelAccess);
 	}
@@ -49,14 +51,16 @@ public sealed class McpFeatureGate
 	/// <param name="feature">The switch the call needs.</param>
 	/// <param name="toolName">The refused tool or operation, named in the error.</param>
 	/// <exception cref="CheatEngineToolException">
-	///     <c>capability_disabled</c> with <c>not_started</c>; its hint names the <c>Mcp:Enable…</c> setting.
+	///     <c>capability_disabled</c> with <c>not_started</c>; its hint names the disabling setting or profile.
 	/// </exception>
 	public void Require(McpFeature feature, string toolName)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(toolName);
 		if (!IsEnabled(feature))
 		{
-			throw CheatEngineToolException.CapabilityDisabled(SettingName(feature), toolName);
+			throw _restrictedProfile
+				? CheatEngineToolException.CapabilityDisabledByProfile(SettingName(feature), toolName)
+				: CheatEngineToolException.CapabilityDisabled(SettingName(feature), toolName);
 		}
 	}
 
