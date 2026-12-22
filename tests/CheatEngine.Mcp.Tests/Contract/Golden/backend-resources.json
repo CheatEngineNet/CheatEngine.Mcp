@@ -62,7 +62,7 @@
       "uri": "cheatengine://docs/configuration",
       "description": "Every plugin and gateway setting with its default and bounds: precedence, the capability gates and what each refuses, execution limits, file and table roots, environment variables and log files.",
       "mimeType": "text/markdown",
-      "size": 23023
+      "size": 23504
     },
     {
       "name": "doc_connection_troubleshooting",
