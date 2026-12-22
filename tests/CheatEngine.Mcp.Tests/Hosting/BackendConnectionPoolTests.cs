@@ -36,6 +36,46 @@ public sealed class BackendConnectionPoolTests : IAsyncDisposable
 	}
 
 	[Fact]
+	public async Task RentAsync_PreCancelledCaller_DoesNotOpenConnection()
+	{
+		await using FakeBackend backend = await FakeBackend.StartAsync(new InstanceRegistry(_directory), "cancelled");
+		await using BackendConnectionPool pool = CreatePool();
+		using CancellationTokenSource cancellation = new();
+		cancellation.Cancel();
+
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+			pool.RentAsync(backend.Descriptor, cancellation.Token));
+
+		Assert.Equal(0, pool.Count);
+		Assert.Equal(0, backend.InitializeCount);
+	}
+
+	[Fact]
+	public async Task RentAsync_CancellationDuringCachedRent_ReleasesLeaseWithoutEvictingConnection()
+	{
+		await using FakeBackend backend = await FakeBackend.StartAsync(new InstanceRegistry(_directory), "cached");
+		await using BackendConnectionPool pool = CreatePool();
+		await RentAndReturnAsync(pool, backend.Descriptor);
+		using CancellationTokenSource cancellation = new();
+		// Cancel synchronously inside RentAsync's clock read, after the initial token check but before its
+		// already-completed handshake is awaited. No wall-clock race or delayed HTTP response is needed.
+		_time.OnNextTimestamp(cancellation.Cancel);
+
+		await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+			pool.RentAsync(backend.Descriptor, cancellation.Token));
+		Assert.Equal(1, pool.Count);
+		Assert.Equal(1, backend.InitializeCount);
+
+		await RentAndReturnAsync(pool, backend.Descriptor);
+		Assert.Equal(1, backend.InitializeCount);
+		// An unreleased cancelled lease would prevent this idle eviction.
+		_time.Advance(BackendConnectionPool.DefaultIdleLifetime);
+		await RentAndReturnAsync(pool, backend.Descriptor);
+		Assert.Equal(2, backend.InitializeCount);
+		Assert.Equal(1, pool.Count);
+	}
+
+	[Fact]
 	public async Task RentAsync_IdleBeyondLifetime_ConnectsAgain()
 	{
 		await using FakeBackend backend = await FakeBackend.StartAsync(new InstanceRegistry(_directory), "idle");
@@ -143,12 +183,19 @@ public sealed class BackendConnectionPoolTests : IAsyncDisposable
 	private sealed class ManualTime : TimeProvider
 	{
 		private long _ticks = TimeSpan.TicksPerDay;
+		private Action? _onNextTimestamp;
 
 		public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
 		public override long GetTimestamp()
 		{
+			Interlocked.Exchange(ref _onNextTimestamp, null)?.Invoke();
 			return Interlocked.Read(ref _ticks);
+		}
+
+		internal void OnNextTimestamp(Action callback)
+		{
+			Interlocked.Exchange(ref _onNextTimestamp, callback);
 		}
 
 		internal void Advance(TimeSpan elapsed)
