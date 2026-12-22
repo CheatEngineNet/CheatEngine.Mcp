@@ -58,7 +58,12 @@ A user file that allows memory dumps and table files:
 
 ## Capability gates
 
-Four exposure switches under `Mcp`, all `true` by default. `runtime_get_info.gates` reports them as `autoAssembler`,
+`Mcp:CapabilityProfile` in appsettings.json is optional. `Custom` preserves the four individual switches and is the
+legacy/default behavior. `Restricted` forces all four exposure switches off regardless of their individual values.
+This preset is neither a sandbox nor read-only; ungated mutations remain available. An unrecognized profile fails
+activation. Disable and re-enable the plugin after changing the profile; individual switches cannot override `Restricted`.
+
+Four exposure switches under `Mcp`, all `true` by default in `Custom`. `runtime_get_info.gates` reports them as `autoAssembler`,
 `unsafeLua`, `targetCodeExecution` and `kernelAccess`. A tool publishes its fixed need in `_meta`
 `cheatengine/requires`, using the contract name given in brackets. A tool whose fixed need is off stays listed, but its
 call answers `capability_disabled` with `hostEffect` `not_started` before its arguments are bound. The "also" needs
