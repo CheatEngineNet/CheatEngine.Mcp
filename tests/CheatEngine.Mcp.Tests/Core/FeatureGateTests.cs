@@ -40,6 +40,24 @@ public sealed class FeatureGateTests
 	}
 
 	[Fact]
+	public async Task CallTool_RestrictedProfile_RefusesBeforeBindingAndDispatch()
+	{
+		McpFeatureOptions features = McpFeatureOptions.CreateRestrictedProfile();
+		McpFeatureGate gate = new(Options.Create(features));
+		Assert.Equal(new McpFeatureSummary(false, false, false, false), gate.Snapshot());
+		await using GatedActivation activation = await GatedActivation.StartAsync(features);
+
+		CallToolResult result = await activation.Pipeline.CallAsync(GatedProbeTool.Name, "{}");
+
+		ToolError error = TestMcpPipeline.AssertError(result, ToolErrorKind.CapabilityDisabled);
+		Assert.Equal(ToolHostEffect.NotStarted, error.HostEffect);
+		Assert.False(error.Retryable);
+		Assert.Contains("Mcp:CapabilityProfile", error.Message, StringComparison.Ordinal);
+		Assert.Contains("Individual switches cannot override Restricted", error.Hint, StringComparison.Ordinal);
+		Assert.Equal(0, activation.Dispatcher.Calls);
+	}
+
+	[Fact]
 	public async Task CallTool_EnabledFeatures_BindAndDispatchOnce()
 	{
 		await using GatedActivation activation = await GatedActivation.StartAsync(new McpFeatureOptions());
