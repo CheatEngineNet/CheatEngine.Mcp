@@ -19,12 +19,14 @@ namespace CheatEngine.Mcp.Tests.Plugin;
 public sealed class FeatureOptionsTests
 {
 	[Theory]
-	[InlineData(true, true, true, true)]
-	[InlineData(false, true, false, true)]
-	[InlineData(true, false, true, false)]
-	[InlineData(false, false, false, false)]
+	[InlineData(true, true, true, true, "Custom")]
+	[InlineData(false, true, false, true, "Custom")]
+	[InlineData(true, false, true, false, "Custom")]
+	[InlineData(false, false, false, false, "Custom")]
+	[InlineData(true, true, true, true, "Restricted")]
+	[InlineData(false, false, false, false, "restricted")]
 	public void ClientOptIns_FollowTheSameFeatureInstance(bool enableLua, bool enableAssembler,
-		bool enableCodeExecution, bool enableKernel)
+		bool enableCodeExecution, bool enableKernel, string profile)
 	{
 		string dataDirectory = Path.Combine(Path.GetTempPath(), $"CheatEngine.Mcp.Tests-{Guid.NewGuid():N}");
 		Directory.CreateDirectory(dataDirectory);
@@ -36,6 +38,7 @@ public sealed class FeatureOptionsTests
 				{
 					Mcp = new
 					{
+						CapabilityProfile = profile,
 						EnableUnsafeLua = enableLua,
 						EnableAutoAssembler = enableAssembler,
 						EnableTargetCodeExecution = enableCodeExecution,
@@ -53,7 +56,10 @@ public sealed class FeatureOptionsTests
 				Assert.IsAssignableFrom<IOptions<McpFeatureOptions>>(registration.ImplementationInstance).Value;
 			Assert.DoesNotContain(builder.Services, static descriptor =>
 				descriptor.ServiceType == typeof(IConfigureOptions<McpFeatureOptions>));
-			Assert.Equal((enableLua, enableAssembler, enableCodeExecution, enableKernel),
+			bool restricted = string.Equals(profile, "Restricted", StringComparison.OrdinalIgnoreCase);
+			Assert.Equal(restricted, features.IsRestrictedProfile);
+			Assert.Equal((!restricted && enableLua, !restricted && enableAssembler,
+					!restricted && enableCodeExecution, !restricted && enableKernel),
 				(features.EnableUnsafeLua, features.EnableAutoAssembler, features.EnableTargetCodeExecution,
 					features.EnableKernelAccess));
 			Assert.Equal(features.EnableUnsafeLua,
@@ -69,6 +75,31 @@ public sealed class FeatureOptionsTests
 		{
 			Directory.Delete(dataDirectory, true);
 		}
+	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData(" ")]
+	[InlineData("0")]
+	[InlineData("unsupported")]
+	public void ReadFeatureOptions_InvalidProfile_IsRejected(string profile)
+	{
+		using ConfigurationManager configuration = new();
+		configuration["Mcp:CapabilityProfile"] = profile;
+
+		InvalidOperationException failure = Assert.Throws<InvalidOperationException>(() =>
+			CheatEngineMcpPluginBuilderExtensions.ReadFeatureOptions(configuration));
+		Assert.Equal("Mcp:CapabilityProfile must be Custom or Restricted.", failure.Message);
+	}
+
+	[Fact]
+	public void ReadFeatureOptions_NonScalarProfile_IsRejected()
+	{
+		using ConfigurationManager configuration = new();
+		configuration["Mcp:CapabilityProfile:Nested"] = "Restricted";
+
+		Assert.Throws<InvalidOperationException>(() =>
+			CheatEngineMcpPluginBuilderExtensions.ReadFeatureOptions(configuration));
 	}
 
 	[Fact]
