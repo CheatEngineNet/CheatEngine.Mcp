@@ -105,6 +105,17 @@ public sealed class CheatEngineToolException : McpException
 			$"Set Mcp:{featureName} to true in appsettings.json, then disable and re-enable the plugin.");
 	}
 
+	/// <summary>The opt-in restricted profile disables this feature; nothing was attempted.</summary>
+	internal static CheatEngineToolException CapabilityDisabledByProfile(string featureName, string toolName)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(featureName);
+		ArgumentException.ThrowIfNullOrWhiteSpace(toolName);
+		return Create(ToolErrorKind.CapabilityDisabled,
+			$"{toolName} is disabled by the Mcp:CapabilityProfile Restricted preset (Mcp:{featureName}).",
+			null, ToolHostEffect.NotStarted,
+			"Ask the owner to review Mcp:CapabilityProfile in appsettings.json. Individual switches cannot override Restricted.");
+	}
+
 	/// <summary>This Cheat Engine build, target or runtime does not support the operation; nothing was attempted.</summary>
 	/// <param name="message">What is unsupported.</param>
 	/// <param name="operation">The unsupported operation, if known.</param>
