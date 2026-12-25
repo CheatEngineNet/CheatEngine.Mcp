@@ -244,7 +244,7 @@ TokenSafeLoggingTests and GatewayTokenLeakTests cover the logging floor and toke
 
 ## Disposable host smoke check
 
-On 2026-12-26 the private builds below passed the same check in an offline Windows Sandbox.
+On 2026-12-26 the private builds from the initial draft (0cf8fe6) below passed the same check in an offline Windows Sandbox.
 The x64 host and three vendor scripts matched [the smoke manifest](../../eng/CheatEngineSmokeHost.json)
 for CE 7.7.3.10978. For each profile a fresh CE process loaded the plugin, then its Native AOT
 gateway initialized over stdio, listed 213 tools, returned `cheatengine://tools`, discovered one
@@ -264,7 +264,7 @@ The [Hosting tests](../../tests/CheatEngine.Mcp.Tests/Hosting) cover backend sta
 
 The `ReadResource_ToolNavigation_UsesLessThanOneTenthOfTheFullCatalogPayload` loopback test measures the UTF-8 bytes of the two complete MCP result bodies.
 It compares `resources/read` for `cheatengine://tools` with `tools/list` under the same protocol and excludes JSON-RPC envelopes and transport headers.
-Run the portable command above with `--output detailed` to see the figures.
+Run the portable command below with `--output detailed` to see the figures.
 The measured result bodies were 7,555 bytes for the index and 569,154 bytes for the full listing.
 These measurements describe serialized size. Whether an AI client loads the entire catalog in addition to the index depends on that client.
 

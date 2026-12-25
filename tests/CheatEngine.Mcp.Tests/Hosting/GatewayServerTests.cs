@@ -271,6 +271,29 @@ public sealed class GatewayServerTests
 		Assert.Equal(1, backend.ForwardedCallCount);
 	}
 
+	[Fact]
+	public async Task VerifyAsync_ConcurrentRefreshOfRepublishedVersion_ConfirmsItAndWarnsOnce()
+	{
+		using LogCapture logs = new();
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(logs: logs);
+		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "republished",
+			typeof(BackendConnectionPool).Assembly.GetName().Version!.ToString());
+		InstanceIdentityVerifier verifier = gateway.Services.GetRequiredService<InstanceIdentityVerifier>();
+		CancellationToken token = TestContext.Current.CancellationToken;
+		await verifier.VerifyAsync(backend.Descriptor, token);
+		Assert.Empty(VersionWarnings(logs));
+
+		backend.ReportedIdentity = backend.Descriptor with
+		{
+			PluginVersion = "0.1.3"
+		};
+		await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => verifier.VerifyAsync(backend.ReportedIdentity, token)));
+
+		Assert.True(verifier.IsConfirmed(backend.ReportedIdentity));
+		Assert.False(verifier.IsConfirmed(backend.Descriptor));
+		Assert.Single(VersionWarnings(logs));
+	}
+
 	private static IEnumerable<CapturedLog> VersionWarnings(LogCapture logs) =>
 		logs.Entries.Where(static entry => entry.Level == LogLevel.Warning &&
 			entry.Category == typeof(InstanceIdentityVerifier).FullName);

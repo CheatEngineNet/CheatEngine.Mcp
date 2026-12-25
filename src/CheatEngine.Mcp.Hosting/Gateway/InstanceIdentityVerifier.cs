@@ -129,20 +129,40 @@ internal sealed partial class InstanceIdentityVerifier(TimeProvider time, ILogge
 		long verifiedAt = time.GetTimestamp();
 		_verified[instance.InstanceId] = verifiedAt;
 		Confirmation current = new(InstanceIdentity.From(instance), RecordFingerprint(instance), verifiedAt);
-		Confirmation previous = _confirmed.GetOrAdd(instance.InstanceId, current);
-		bool firstConfirmation = ReferenceEquals(current, previous);
-		if (!firstConfirmation)
-		{
-			// Do not resurrect a record that another verification invalidated concurrently.
-			_confirmed.TryUpdate(instance.InstanceId, current, previous);
-		}
-
+		bool versionChanged = Confirm(current);
 		PruneExpired(verifiedAt);
-		if (logger is not null && (firstConfirmation ||
-			!string.Equals(previous.Identity.PluginVersion, instance.PluginVersion, StringComparison.Ordinal)))
+		if (logger is not null && versionChanged)
 		{
 			CheckPluginVersion(logger, current.Identity);
 		}
+	}
+
+	// Only the writer that records a new version reports it. Do not overwrite a fresher confirmation
+	// or recreate an entry that a concurrent failed check or registry refresh just invalidated.
+	private bool Confirm(Confirmation current)
+	{
+		string id = current.Identity.InstanceId;
+		Confirmation previous = _confirmed.GetOrAdd(id, current);
+		if (ReferenceEquals(previous, current))
+		{
+			return true;
+		}
+
+		do
+		{
+			if (previous.ConfirmedAt > current.ConfirmedAt)
+			{
+				return false;
+			}
+
+			if (_confirmed.TryUpdate(id, current, previous))
+			{
+				return !string.Equals(previous.Identity.PluginVersion, current.Identity.PluginVersion,
+					StringComparison.Ordinal);
+			}
+		} while (_confirmed.TryGetValue(id, out previous!));
+
+		return false;
 	}
 
 	// Compatibility advice only. A matching version does not prove a capability, and a mismatch never
