@@ -133,6 +133,11 @@ Every routed tool call and resource read re-reads the registry and verifies the 
 The gateway retains only a one-way fingerprint of the endpoint and token after confirmation.
 A changed record, failed identity check, withdrawn record, or unreachable backend removes the corresponding cached confirmation.
 
+When a verified plugin and the gateway report different numeric versions, the gateway logs a warning on stderr.
+The warning names the instance ID and both versions. If the plugin version cannot be parsed, the warning omits its raw text.
+The instance remains available. To align versions, deploy the plugin and gateway from the same release, then reconnect and run `instance_list` to obtain the new instance ID.
+A version match alone does not confirm the features available in the selected host.
+
 The gateway output never includes an endpoint or access token.
 InstanceDescriptor also redacts its token from diagnostic string output.
 
@@ -185,6 +190,9 @@ The token itself is never retained in a readable key or log message.
 
 The pool evicts a client after a changed record, failed identity check, transport failure, call timeout, idle expiry, or least-recently-used pressure.
 An evicted client closes after its final lease returns.
+A request cancelled while waiting to enter the pool leaves healthy clients in place.
+If the deadline expires while a handshake is pending, the shared handshake can finish for a later request.
+The expired call returns `not_started` and is never replayed.
 
 ### Resources, prompts, and completions
 
@@ -234,9 +242,31 @@ Its stdout remains exclusively available for MCP JSON-RPC messages.
 
 TokenSafeLoggingTests and GatewayTokenLeakTests cover the logging floor and token-safe failure paths.
 
+## Disposable host smoke check
+
+On 2026-12-26 the private builds below passed the same check in an offline Windows Sandbox.
+The x64 host and three vendor scripts matched [the smoke manifest](../../eng/CheatEngineSmokeHost.json)
+for CE 7.7.3.10978. For each profile a fresh CE process loaded the plugin, then its Native AOT
+gateway initialized over stdio, listed 213 tools, returned `cheatengine://tools`, discovered one
+verified instance matching that CE process, and routed `runtime_get_overview` to it.
+
+| Loaded CLR | Plugin SHA-256 | Gateway SHA-256 |
+| --- | --- | --- |
+| 11.0.1 | `A05B16BD17C59F8AF59A13F7330F54E22ACA728DDF804B12817C80CC89C598E7` | `0FA744FA4CB50F264F41E126DA461EB0892192CA402F0A2AD373E1C0DA477AAA` |
+| 10.0.15 | `556B5BBE81509F8886403CE0241723CA7B6B4DE797F30350C76A1F4A39E34896` | `05D54DCBD4E791A373344FD7505B4F748DA17478A0C224C40C4E9C3F9F8EDF2E` |
+
+Both components reported 2.1.0.0. These were local builds with the existing release pins.
+The test did not attach to a process, qualify the full catalog, or exercise the minimum CE build.
+
 ## Verification
 
 The [Hosting tests](../../tests/CheatEngine.Mcp.Tests/Hosting) cover backend startup and shutdown, environment parsing, discovery publication and cleanup, identity verification, authentication, multi-instance routing, error behavior, connection pooling, resource routing, list-change notifications, completion forwarding, and token-safe logs.
+
+The `ReadResource_ToolNavigation_UsesLessThanOneTenthOfTheFullCatalogPayload` loopback test measures the UTF-8 bytes of the two complete MCP result bodies.
+It compares `resources/read` for `cheatengine://tools` with `tools/list` under the same protocol and excludes JSON-RPC envelopes and transport headers.
+Run the portable command above with `--output detailed` to see the figures.
+The measured result bodies were 7,555 bytes for the index and 569,154 bytes for the full listing.
+These measurements describe serialized size. Whether an AI client loads the entire catalog in addition to the index depends on that client.
 
 Contract and architecture tests additionally verify manifest parity, public schemas, generated JSON, and project boundaries.
 Run the standard portable suite from the repository root:

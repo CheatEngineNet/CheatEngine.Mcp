@@ -297,13 +297,14 @@ internal sealed class FakeBackend : IAsyncDisposable
 		return new Dictionary<string, object?> { ["instanceId"] = Descriptor.InstanceId };
 	}
 
-	internal static async Task<FakeBackend> StartAsync(InstanceRegistry registry, string name)
+	internal static async Task<FakeBackend> StartAsync(InstanceRegistry registry, string name,
+		string pluginVersion = "2.0.0")
 	{
 		using Process process = Process.GetCurrentProcess();
 		Guid activation = Guid.NewGuid();
 		InstanceDescriptor descriptor = new($"ce-{process.Id}-{activation:N}", name, activation, process.Id,
 			process.StartTime.ToUniversalTime().Ticks, "http://127.0.0.1:0/", RandomNumberGenerator.GetHexString(64),
-			"2.0.0");
+			pluginVersion);
 		WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = [] });
 		builder.Logging.ClearProviders();
 		FakeBackend? backend = null;

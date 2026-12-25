@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 using CheatEngine.Mcp.Core.Contract;
@@ -93,6 +94,25 @@ public sealed class GatewayResourceTests
 		Assert.Equal(tools.Select(static tool => tool.ProtocolTool.Name).Order(StringComparer.Ordinal),
 			names.Order(StringComparer.Ordinal));
 		Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
+	}
+
+	[Fact]
+	public async Task ReadResource_ToolNavigation_UsesLessThanOneTenthOfTheFullCatalogPayload()
+	{
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync();
+		await using McpClient client = await gateway.ConnectAsync();
+		CancellationToken token = TestContext.Current.CancellationToken;
+
+		ReadResourceResult navigation = await client.ReadResourceAsync(GatewayResourceCatalog.ToolNavigationUri,
+			cancellationToken: token);
+		ListToolsResult catalog = await client.ListToolsAsync(new ListToolsRequestParams(), token);
+
+		// Compare the two complete MCP result bodies, excluding transport headers and JSON-RPC request ids.
+		int fullBytes = JsonSerializer.SerializeToUtf8Bytes(catalog, McpJsonUtilities.DefaultOptions).Length;
+		int indexBytes = JsonSerializer.SerializeToUtf8Bytes(navigation, McpJsonUtilities.DefaultOptions).Length;
+		TestContext.Current.TestOutputHelper?.WriteLine(
+			$"Catalog of {catalog.Tools.Count} tools, UTF-8 bytes. tools/list {fullBytes}, navigation {indexBytes}.");
+		Assert.InRange(indexBytes, 1, (fullBytes - 1) / 10);
 	}
 
 	[Fact]

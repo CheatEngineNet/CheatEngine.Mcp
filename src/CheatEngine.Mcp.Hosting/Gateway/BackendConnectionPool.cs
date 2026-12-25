@@ -139,6 +139,9 @@ internal sealed partial class BackendConnectionPool : IAsyncDisposable, IDisposa
 		{
 			ObjectDisposedException.ThrowIf(_disposed, this);
 			long now = _time.GetTimestamp();
+			// A caller can expire while waiting for the pool lock. It must not open a new connection or
+			// evict a healthy client to make room for a request that will never be sent.
+			cancellationToken.ThrowIfCancellationRequested();
 			foreach (BackendConnection pooled in _connections.Values.ToArray())
 			{
 				if (pooled.Key != key && string.Equals(pooled.Key.InstanceId, key.InstanceId, StringComparison.Ordinal))

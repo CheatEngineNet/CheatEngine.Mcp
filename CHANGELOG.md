@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A request cancelled while waiting to enter the gateway pool now leaves healthy connections in place.
+- The gateway warns when a verified instance reports a different or unrecognized plugin version. Routing
+  remains available. Use a matching plugin and gateway from one release, then refresh `instance_list`.
+
 ## 2.1.0
 
 ### Upgrading from 2.0.0
