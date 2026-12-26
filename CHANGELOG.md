@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- For coordinated source upgrades, run [the pin check](CONTRIBUTING.md) to verify MCP and Client use
+  the reviewed SDK merge. Users installing a ZIP need no new settings.
+- A request cancelled while waiting to enter the gateway pool now leaves healthy connections in place.
+- Managed job polls return items and progress from one snapshot, so the final item stays visible on completion.
+  Cancelling before a stop leaves the job intact. After the stop signal, unfinished work remains retryable.
+- The gateway warns when a verified instance reports a different or unrecognized plugin version. Routing
+  remains available. Use a matching plugin and gateway from one release, then refresh `instance_list`.
+
 ## 2.1.0
 
 ### Upgrading from 2.0.0

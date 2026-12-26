@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 using CheatEngine.Mcp.Core.Contract;
@@ -93,6 +94,61 @@ public sealed class GatewayResourceTests
 		Assert.Equal(tools.Select(static tool => tool.ProtocolTool.Name).Order(StringComparer.Ordinal),
 			names.Order(StringComparer.Ordinal));
 		Assert.Equal(names.Length, names.Distinct(StringComparer.Ordinal).Count());
+	}
+
+	[Fact]
+	public async Task ReadResource_ToolNavigation_ReadOnlyWorkflowsMatchTheMapAndRequiredArguments()
+	{
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync();
+		await using McpClient client = await gateway.ConnectAsync();
+		CancellationToken token = TestContext.Current.CancellationToken;
+		ReadResourceResult index = await client.ReadResourceAsync(GatewayResourceCatalog.ToolNavigationUri,
+			cancellationToken: token);
+		ReadResourceResult map = await client.ReadResourceAsync(McpResourceUris.Doc("tool-map"), cancellationToken: token);
+		string[] groups = Assert.IsType<TextResourceContents>(Assert.Single(index.Contents)).Text.Split('\n');
+		string[] rows = Assert.IsType<TextResourceContents>(Assert.Single(map.Contents)).Text.Split('\n');
+		ListToolsResult catalog = await client.ListToolsAsync(new ListToolsRequestParams(), token);
+
+		// Follow the read-only paths documented in the Hosting guide without opening an instance.
+		Check("gateway", "instance_list");
+		Check("runtime", "runtime_get_overview", "instanceId");
+		Check("runtime", "runtime_list_jobs", "instanceId");
+		Check("scan", "scan_list_scanners", "instanceId");
+		Check("scan", "scan_list_results", "instanceId");
+		Check("table", "table_list_files", "instanceId");
+		Check("table", "table_list_records", "instanceId", "path");
+
+		void Check(string group, string name, params string[] required)
+		{
+			string section = Assert.Single(groups, line => line.StartsWith($"- **{group}**:", StringComparison.Ordinal));
+			Assert.Contains($"`{name}`", section, StringComparison.Ordinal);
+			Assert.Single(rows, row => row.StartsWith($"| `{name}` |", StringComparison.Ordinal));
+			Tool tool = Assert.Single(catalog.Tools, entry => entry.Name == name);
+			Assert.True(tool.Annotations?.ReadOnlyHint);
+			string?[] arguments = tool.InputSchema.TryGetProperty("required", out JsonElement keys)
+				? [.. keys.EnumerateArray().Select(static key => key.GetString())]
+				: [];
+			Assert.Equal(required.Order(StringComparer.Ordinal), arguments.Order(StringComparer.Ordinal));
+		}
+	}
+
+	[Fact]
+	public async Task ReadResource_ToolNavigation_UsesLessThanOneTenthOfTheFullCatalogPayload()
+	{
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync();
+		await using McpClient client = await gateway.ConnectAsync();
+		CancellationToken token = TestContext.Current.CancellationToken;
+
+		ReadResourceResult navigation = await client.ReadResourceAsync(GatewayResourceCatalog.ToolNavigationUri,
+			cancellationToken: token);
+		ListToolsResult catalog = await client.ListToolsAsync(new ListToolsRequestParams(), token);
+
+		// Compare the two complete MCP result bodies, excluding transport headers and JSON-RPC request ids.
+		int fullBytes = JsonSerializer.SerializeToUtf8Bytes(catalog, McpJsonUtilities.DefaultOptions).Length;
+		int indexBytes = JsonSerializer.SerializeToUtf8Bytes(navigation, McpJsonUtilities.DefaultOptions).Length;
+		TestContext.Current.TestOutputHelper?.WriteLine(
+			$"Catalog of {catalog.Tools.Count} tools, UTF-8 bytes. tools/list {fullBytes}, navigation {indexBytes}.");
+		Assert.InRange(indexBytes, 1, (fullBytes - 1) / 10);
 	}
 
 	[Fact]

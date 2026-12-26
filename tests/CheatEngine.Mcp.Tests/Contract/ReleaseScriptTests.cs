@@ -198,15 +198,16 @@ public sealed class ReleaseScriptTests
 	}
 
 	[Theory]
-	[InlineData(false, "clean checkout")]
-	[InlineData(true, "clean recorded submodules")]
-	public async Task Package_ReviewedPrebuildUpload_DirtySourceRefusesBeforeGitHubAccess(bool submodule,
+	[InlineData(" M src/changed.cs", "clean checkout")]
+	[InlineData("?? src/untracked.cs", "clean checkout")]
+	[InlineData(" M externals/CheatEngine.Client", "clean recorded submodules")]
+	public async Task Package_ReviewedPrebuildUpload_DirtySourceRefusesBeforeGitHubAccess(string status,
 		string expected)
 	{
 		await using DistributionFixture fixture = new();
 		await fixture.WriteReviewedManifestAsync();
 
-		RunResult run = await fixture.RunReviewedPrebuildUploadAsync(dirtySource: submodule ? " M externals/CheatEngine.Client" : " M src/changed.cs");
+		RunResult run = await fixture.RunReviewedPrebuildUploadAsync(dirtySource: status);
 
 		Assert.NotEqual(0, run.ExitCode);
 		Assert.Contains(expected, run.Output, StringComparison.Ordinal);
@@ -473,6 +474,8 @@ function git {
 	param([Parameter(ValueFromRemainingArguments = $true)][string[]] $Arguments)
 	$global:LASTEXITCODE = 0
 	if ($Arguments[0] -eq 'status') {
+		# Simulate status.showUntrackedFiles=no. Only an explicit override surfaces the untracked fixture.
+		if ('{{dirtyStatus}}'.StartsWith('??') -and $Arguments -notcontains '--untracked-files=all') { return }
 		$global:releaseTestStatusCalls += 1
 		if (${{driftAfterTagLookup.ToString().ToLowerInvariant()}} -and $global:releaseTestStatusCalls -gt 2) { ' M src/changed.cs'; return }
 		{{statusCommand}}

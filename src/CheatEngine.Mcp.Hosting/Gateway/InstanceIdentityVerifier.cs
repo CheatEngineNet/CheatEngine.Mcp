@@ -6,6 +6,8 @@ using System.Text.Json;
 
 using CheatEngine.Mcp.Hosting.Discovery;
 
+using Microsoft.Extensions.Logging;
+
 namespace CheatEngine.Mcp.Hosting.Gateway;
 
 /// <summary>
@@ -18,7 +20,8 @@ namespace CheatEngine.Mcp.Hosting.Gateway;
 ///     (<see cref="IsConfirmed" />, which the resource list uses). It never retains a raw registry record, endpoint or
 ///     token. A failed check forgets both.
 /// </remarks>
-internal sealed class InstanceIdentityVerifier(TimeProvider time) : IDisposable
+internal sealed partial class InstanceIdentityVerifier(TimeProvider time, ILogger<InstanceIdentityVerifier>? logger = null)
+	: IDisposable
 {
 	// An identity body is a few hundred bytes; a larger reply is not an identity.
 	private const int MaximumResponseBytes = 64 * 1024;
@@ -125,10 +128,69 @@ internal sealed class InstanceIdentityVerifier(TimeProvider time) : IDisposable
 
 		long verifiedAt = time.GetTimestamp();
 		_verified[instance.InstanceId] = verifiedAt;
-		_confirmed[instance.InstanceId] = new Confirmation(InstanceIdentity.From(instance), RecordFingerprint(instance),
-			verifiedAt);
+		Confirmation current = new(InstanceIdentity.From(instance), RecordFingerprint(instance), verifiedAt);
+		bool versionChanged = Confirm(current);
 		PruneExpired(verifiedAt);
+		if (logger is not null && versionChanged)
+		{
+			CheckPluginVersion(logger, current.Identity);
+		}
 	}
+
+	// Only the writer that records a new version reports it. Do not overwrite a fresher confirmation
+	// or recreate an entry that a concurrent failed check or registry refresh just invalidated.
+	private bool Confirm(Confirmation current)
+	{
+		string id = current.Identity.InstanceId;
+		Confirmation previous = _confirmed.GetOrAdd(id, current);
+		if (ReferenceEquals(previous, current))
+		{
+			return true;
+		}
+
+		do
+		{
+			if (previous.ConfirmedAt > current.ConfirmedAt)
+			{
+				return false;
+			}
+
+			if (_confirmed.TryUpdate(id, current, previous))
+			{
+				return !string.Equals(previous.Identity.PluginVersion, current.Identity.PluginVersion,
+					StringComparison.Ordinal);
+			}
+		} while (_confirmed.TryGetValue(id, out previous!));
+
+		return false;
+	}
+
+	// Compatibility advice only. A matching version does not prove a capability, and a mismatch never
+	// redirects the call. Only log parsed version numbers, never arbitrary text from a registry record.
+	private static void CheckPluginVersion(ILogger logger, InstanceIdentity identity)
+	{
+		Version gateway = HostingVersion.AssemblyVersion;
+		if (!Version.TryParse(identity.PluginVersion, out Version? plugin))
+		{
+			LogUnrecognizedVersion(logger, identity.InstanceId, gateway);
+		}
+		else if (plugin.Major != gateway.Major || plugin.Minor != gateway.Minor ||
+				 Math.Max(0, plugin.Build) != gateway.Build || Math.Max(0, plugin.Revision) != gateway.Revision)
+		{
+			LogVersionMismatch(logger, identity.InstanceId, plugin, gateway);
+		}
+	}
+
+	[LoggerMessage(Level = LogLevel.Warning,
+		Message = "Instance {InstanceId} reports plugin {PluginVersion} while the gateway runs {GatewayVersion}. " +
+				  "Use the plugin and gateway from the same release.")]
+	private static partial void LogVersionMismatch(ILogger logger, string instanceId, Version pluginVersion,
+		Version gatewayVersion);
+
+	[LoggerMessage(Level = LogLevel.Warning,
+		Message = "Instance {InstanceId} reports an unrecognized plugin version to gateway {GatewayVersion}. " +
+				  "Use the plugin and gateway from the same release.")]
+	private static partial void LogUnrecognizedVersion(ILogger logger, string instanceId, Version gatewayVersion);
 
 	/// <summary>
 	///     Creates a one-way binding of the credentials and endpoint that were used for a successful identity check. The

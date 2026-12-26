@@ -260,6 +260,88 @@ public sealed class JobRegistryTests
 			harness.Jobs.Stop(job.Id, Token).AlreadyReleased));
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task Stop_AlreadyCancelled_LeavesTheManagedJobUnchangedAndPollable(bool completed)
+	{
+		StateTestHarness harness = new(onMainThread: false);
+		TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		ManagedJob<long> job = harness.Jobs.StartManaged<long>("probe", TimeSpan.FromSeconds(60), 1,
+			async (writer, token) =>
+			{
+				writer.Add(7);
+				ready.SetResult();
+				if (!completed)
+				{
+					await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
+				}
+			});
+		try
+		{
+			await (completed ? job.Completion : ready.Task).WaitAsync(Wait, Token);
+			CancellationToken cancelled = new(true);
+			OperationCanceledException refusal = Assert.Throws<OperationCanceledException>(
+				() => harness.Jobs.Stop(job.Id, cancelled));
+
+			Assert.Equal(cancelled, refusal.CancellationToken);
+			Assert.Same(job, harness.Jobs.Get(job.Id));
+			Assert.Equal(completed ? JobState.Completed : JobState.Running, job.State);
+			Assert.Equal(7, Assert.Single(job.Poll(0, 1).Items));
+		}
+		finally
+		{
+			harness.Jobs.Dispose();
+			await job.Completion.WaitAsync(Wait, Token);
+		}
+	}
+
+	[Fact]
+	public async Task Stop_RequestCancelledAfterStopSignal_PreservesThePendingEffectUntilTheWorkerEnds()
+	{
+		StateTestHarness harness = new(onMainThread: false);
+		using CancellationTokenSource request = new();
+		TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		TaskCompletionSource signalled = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		TaskCompletionSource finish = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		ManagedJob<long> job = harness.Jobs.StartManaged<long>("probe", TimeSpan.FromSeconds(60), 1,
+			async (_, token) =>
+			{
+				ready.SetResult();
+				try
+				{
+					await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
+				}
+				finally
+				{
+					request.Cancel();
+					signalled.SetResult();
+					await finish.Task.WaitAsync(Wait, Token).ConfigureAwait(false);
+				}
+			});
+		try
+		{
+			await ready.Task.WaitAsync(Wait, Token);
+			ToolError pending = Refusal(() => harness.Jobs.Stop(job.Id, request.Token));
+			await signalled.Task.WaitAsync(Wait, Token);
+
+			Assert.True(request.IsCancellationRequested);
+			Assert.Equal((ToolErrorKind.PartialEffect, ToolHostEffect.Started, true),
+				(pending.Kind, pending.HostEffect, pending.Retryable));
+			Assert.Equal(JobState.Stopping, job.State);
+			Assert.Equal(1, harness.Resources.Count);
+		}
+		finally
+		{
+			finish.TrySetResult();
+			await job.Completion.WaitAsync(Wait, Token);
+		}
+
+		Assert.Equal(JobState.Stopped, job.State);
+		Assert.True(harness.Jobs.Stop(job.Id, Token).AlreadyReleased);
+		Assert.Equal(0, harness.Resources.Count);
+	}
+
 	[Fact]
 	public async Task Stop_OnCheatEngineMainThread_NeverWaitsAndReportsARetryableStop()
 	{
@@ -366,6 +448,40 @@ public sealed class JobRegistryTests
 
 		Assert.True(stopped.AlreadyReleased);
 		Assert.Equal(ToolErrorKind.NotFound, Refusal(() => job.Poll(0, 1)).Kind);
+	}
+
+	[Fact]
+	public async Task Poll_WorkerFinishesDuringClockRead_IncludesTheFinalItemAndMatchingProgress()
+	{
+		PollClock clock = new();
+		JobStart start = new("probe-0badf00d-1", "0badf00d", "probe", TimeSpan.FromSeconds(60), 1,
+			clock.GetUtcNow());
+		ManagedJob<long> job = new(start, clock);
+		TaskCompletionSource finish = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		using ManualResetEventSlim completed = new();
+		Assert.True(job.Run(async (writer, token) =>
+		{
+			writer.Add(1);
+			writer.Progress(1, 2);
+			await finish.Task.WaitAsync(Wait, token).ConfigureAwait(false);
+			writer.Add(2);
+			writer.Progress(2, 2);
+		}, _ => completed.Set(), Token));
+		// Previously the clock was read after copying the page but before sampling the status.
+		clock.OnRead = () =>
+		{
+			finish.SetResult();
+			Assert.True(completed.Wait(Wait, Token));
+		};
+
+		JobPoll<long> page = job.Poll(0, 1);
+		await job.Completion.WaitAsync(Wait, Token);
+
+		Assert.Equal(2, Assert.Single(page.Items));
+		Assert.Equal((2L, 2L, false, 1L), (page.FirstSequence, page.NextAfterSequence, page.More, page.Dropped));
+		Assert.Equal((JobState.Completed, 1L, 2L, page.Dropped),
+			(page.Job.State, page.Job.Buffered, page.Job.Total, page.Job.Dropped));
+		Assert.Equal((2L, 2L), (page.Job.ProgressDone, page.Job.ProgressTotal));
 	}
 
 	[Fact]
@@ -713,5 +829,20 @@ public sealed class JobRegistryTests
 	{
 		using JsonDocument document = JsonDocument.Parse(json);
 		return document.RootElement.Clone();
+	}
+
+	private sealed class PollClock : TimeProvider
+	{
+		internal Action? OnRead
+		{
+			get;
+			set;
+		}
+
+		public override DateTimeOffset GetUtcNow()
+		{
+			OnRead?.Invoke();
+			return DateTimeOffset.UnixEpoch;
+		}
 	}
 }

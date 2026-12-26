@@ -10,7 +10,6 @@ namespace CheatEngine.Mcp.Core.Jobs;
 /// <typeparam name="TItem">The item type.</typeparam>
 public sealed class JobWriter<TItem>
 {
-	private readonly Lock _lock = new();
 	private bool _closed;
 	private long _dropped;
 	private long _first = 1;
@@ -26,6 +25,12 @@ public sealed class JobWriter<TItem>
 		BufferLimit = bufferLimit;
 	}
 
+	/// <summary>Lets the owning job read a page and its status in a single critical section.</summary>
+	internal Lock SyncRoot
+	{
+		get;
+	} = new();
+
 	/// <summary>How many items are retained at most.</summary>
 	public int BufferLimit
 	{
@@ -37,7 +42,7 @@ public sealed class JobWriter<TItem>
 	/// <returns><see langword="true" /> when the item was added.</returns>
 	public bool Add(TItem item)
 	{
-		lock (_lock)
+		lock (SyncRoot)
 		{
 			if (_closed)
 			{
@@ -68,7 +73,7 @@ public sealed class JobWriter<TItem>
 			throw new ArgumentOutOfRangeException(nameof(total), total, "The total cannot be negative.");
 		}
 
-		lock (_lock)
+		lock (SyncRoot)
 		{
 			if (!_closed)
 			{
@@ -85,7 +90,7 @@ public sealed class JobWriter<TItem>
 	/// <exception cref="CheatEngineToolException">The cursor is past the last issued sequence.</exception>
 	internal JobWriterPage<TItem> Read(long afterSequence, int limit)
 	{
-		lock (_lock)
+		lock (SyncRoot)
 		{
 			if (afterSequence > _last)
 			{
@@ -111,7 +116,7 @@ public sealed class JobWriter<TItem>
 	/// <returns>Retained, produced and evicted items, and the progress.</returns>
 	internal (long Buffered, long Total, long Dropped, long? ProgressDone, long? ProgressTotal) Counters()
 	{
-		lock (_lock)
+		lock (SyncRoot)
 		{
 			return (_last - _first + 1, _last, _dropped, _progressDone, _progressTotal);
 		}
@@ -120,7 +125,7 @@ public sealed class JobWriter<TItem>
 	/// <summary>Ends the buffer: later items and progress are ignored.</summary>
 	internal void Close()
 	{
-		lock (_lock)
+		lock (SyncRoot)
 		{
 			_closed = true;
 		}
@@ -129,7 +134,7 @@ public sealed class JobWriter<TItem>
 	/// <summary>Ends the buffer and drops its items; the counters stay.</summary>
 	internal void Discard()
 	{
-		lock (_lock)
+		lock (SyncRoot)
 		{
 			_closed = true;
 			_first = _last + 1;

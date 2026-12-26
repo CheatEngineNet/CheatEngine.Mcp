@@ -6,6 +6,7 @@ using CheatEngine.Mcp.Hosting.Gateway;
 using CheatEngine.Mcp.Tests.Support;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using ModelContextProtocol;
 using ModelContextProtocol.Client;
@@ -214,6 +215,90 @@ public sealed class GatewayServerTests
 	}
 
 	[Fact]
+	public async Task CallTool_DiscoveryWithMixedVersions_LogsOnlyVerifiedMismatchesAndKeepsRouting()
+	{
+		using LogCapture logs = new();
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(logs: logs);
+		Version gatewayVersion = typeof(BackendConnectionPool).Assembly.GetName().Version!;
+		string compatible = gatewayVersion.Revision == 0 ? gatewayVersion.ToString(3) : gatewayVersion.ToString();
+		await using FakeBackend current = await FakeBackend.StartAsync(gateway.Registry, "current", compatible);
+		await using FakeBackend earlier = await FakeBackend.StartAsync(gateway.Registry, "earlier", "0.1.2");
+		await using FakeBackend stale = await FakeBackend.StartAsync(gateway.Registry, "stale", "0.1.3");
+		stale.ReportedIdentity = stale.Descriptor with
+		{
+			ActivationId = Guid.NewGuid()
+		};
+		await using McpClient client = await gateway.ConnectAsync();
+
+		JsonObject listed = await CallJsonAsync(client, GatewayToolCatalog.InstanceListToolName,
+			new Dictionary<string, object?>());
+		Assert.Equal([current.Descriptor.InstanceId, earlier.Descriptor.InstanceId],
+			listed["instances"]!.AsArray().Select(static item => item!["instanceId"]!.GetValue<string>()));
+		Assert.Equal(0, earlier.InitializeCount);
+		CapturedLog warning = Assert.Single(VersionWarnings(logs));
+		Assert.Contains(earlier.Descriptor.InstanceId, warning.Text, StringComparison.Ordinal);
+		Assert.Contains("0.1.2", warning.Text, StringComparison.Ordinal);
+		Assert.Contains(gatewayVersion.ToString(), warning.Text, StringComparison.Ordinal);
+		Assert.Contains("same release", warning.Text, StringComparison.Ordinal);
+		Assert.DoesNotContain(earlier.Descriptor.Endpoint, warning.Text, StringComparison.Ordinal);
+		Assert.DoesNotContain(earlier.Descriptor.AccessToken, warning.Text, StringComparison.Ordinal);
+
+		await CallJsonAsync(client, "runtime_get_info", earlier.RoutedArguments());
+		await CallJsonAsync(client, "runtime_get_info", earlier.RoutedArguments());
+		Assert.Single(VersionWarnings(logs));
+		Assert.Equal(2, earlier.ForwardedCallCount);
+		Assert.Equal(1, earlier.InitializeCount);
+		Assert.Equal(0, current.ForwardedCallCount);
+		Assert.Equal(0, stale.ForwardedCallCount);
+	}
+
+	[Fact]
+	public async Task CallTool_UnrecognizedVersion_LeavesInstanceAvailableWithoutLoggingUntrustedText()
+	{
+		using LogCapture logs = new();
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(logs: logs);
+		const string version = "private-build\r\nunknown revision";
+		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "custom", version);
+		await using McpClient client = await gateway.ConnectAsync();
+
+		await CallJsonAsync(client, "runtime_get_info", backend.RoutedArguments());
+
+		CapturedLog warning = Assert.Single(VersionWarnings(logs));
+		Assert.Contains(backend.Descriptor.InstanceId, warning.Text, StringComparison.Ordinal);
+		Assert.Contains("unrecognized", warning.Text, StringComparison.OrdinalIgnoreCase);
+		Assert.DoesNotContain("private-build", warning.Text, StringComparison.Ordinal);
+		Assert.DoesNotContain("unknown revision", warning.Text, StringComparison.Ordinal);
+		Assert.Equal(1, backend.ForwardedCallCount);
+	}
+
+	[Fact]
+	public async Task VerifyAsync_ConcurrentRefreshOfRepublishedVersion_ConfirmsItAndWarnsOnce()
+	{
+		using LogCapture logs = new();
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(logs: logs);
+		await using FakeBackend backend = await FakeBackend.StartAsync(gateway.Registry, "republished",
+			typeof(BackendConnectionPool).Assembly.GetName().Version!.ToString());
+		InstanceIdentityVerifier verifier = gateway.Services.GetRequiredService<InstanceIdentityVerifier>();
+		CancellationToken token = TestContext.Current.CancellationToken;
+		await verifier.VerifyAsync(backend.Descriptor, token);
+		Assert.Empty(VersionWarnings(logs));
+
+		backend.ReportedIdentity = backend.Descriptor with
+		{
+			PluginVersion = "0.1.3"
+		};
+		await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => verifier.VerifyAsync(backend.ReportedIdentity, token)));
+
+		Assert.True(verifier.IsConfirmed(backend.ReportedIdentity));
+		Assert.False(verifier.IsConfirmed(backend.Descriptor));
+		Assert.Single(VersionWarnings(logs));
+	}
+
+	private static IEnumerable<CapturedLog> VersionWarnings(LogCapture logs) =>
+		logs.Entries.Where(static entry => entry.Level == LogLevel.Warning &&
+			entry.Category == typeof(InstanceIdentityVerifier).FullName);
+
+	[Fact]
 	public async Task CallTool_TwoCallsSameInstance_ReuseOneBackendHandshake()
 	{
 		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync();
@@ -322,6 +407,42 @@ public sealed class GatewayServerTests
 
 		await CallJsonAsync(client, "runtime_get_info", backend.RoutedArguments());
 		Assert.Equal(1, backend.ForwardedCallCount);
+	}
+
+	[Fact]
+	public async Task CallTool_DeadlineDuringHandshake_ReusesTheConnectionWithoutReplayingExpiredWork()
+	{
+		ManualClock time = new();
+		TimeSpan budget = TimeSpan.FromSeconds(5);
+		await using GatewayTestHost gateway = await GatewayTestHost.StartAsync(budget, timeProvider: time);
+		await using FakeBackend first = await FakeBackend.StartAsync(gateway.Registry, "first");
+		await using FakeBackend second = await FakeBackend.StartAsync(gateway.Registry, "second");
+		await using McpClient client = await gateway.ConnectAsync();
+		CancellationToken token = TestContext.Current.CancellationToken;
+		first.BlockInitialize();
+		try
+		{
+			Task<CallToolResult> pending = client.CallToolAsync("runtime_get_info", first.RoutedArguments(),
+				cancellationToken: token).AsTask();
+			await first.InitializeRequested.WaitAsync(TimeSpan.FromSeconds(10), token);
+			time.Advance(budget);
+			CallToolResult expired = await pending.WaitAsync(TimeSpan.FromSeconds(10), token);
+			AssertEnvelope(expired, ToolErrorKind.Timeout, ToolHostEffect.NotStarted);
+			Assert.Equal(0, first.ForwardedCallCount);
+			Assert.Equal(0, second.ForwardedCallCount);
+			await CallJsonAsync(client, "runtime_get_info", second.RoutedArguments());
+		}
+		finally
+		{
+			first.ReleaseInitialize();
+		}
+
+		await CallJsonAsync(client, "runtime_list_jobs", first.RoutedArguments());
+		Assert.Equal(1, first.InitializeCount);
+		Assert.Equal(1, first.ForwardedCallCount);
+		Assert.Equal("runtime_list_jobs", first.LastToolName);
+		Assert.Equal(1, second.InitializeCount);
+		Assert.Equal(1, second.ForwardedCallCount);
 	}
 
 	[Fact]

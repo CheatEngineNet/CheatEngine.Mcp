@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Distribution.ps1')
 
 function Get-SourceSnapshot([string] $root) {
-    $status = @(git -C $root status --porcelain --ignore-submodules=none)
+    $status = @(git -C $root status --porcelain --untracked-files=all --ignore-submodules=none)
     $clean = $LASTEXITCODE -eq 0 -and $status.Count -eq 0
     return [ordered]@{
         clean = $clean

@@ -81,14 +81,20 @@ public sealed class ManagedJob<TItem> : McpJob
 	public JobPoll<TItem> Poll(long afterSequence, int limit)
 	{
 		JobRegistry.ValidatePoll(afterSequence, limit);
-		if (IsEnded)
+		DateTimeOffset now = _time.GetUtcNow();
+		// The worker closes the writer before publishing its terminal state. Keep the page and status
+		// together so a final append cannot fall between a page with More=false and a completed status.
+		lock (_writer.SyncRoot)
 		{
-			throw JobRegistry.UnknownJob(Id, State is JobState.Stopped);
-		}
+			if (IsEnded)
+			{
+				throw JobRegistry.UnknownJob(Id, State is JobState.Stopped);
+			}
 
-		JobWriterPage<TItem> page = _writer.Read(afterSequence, limit);
-		return new JobPoll<TItem>(GetStatus(), page.Items, page.FirstSequence, page.NextAfterSequence, page.More,
-			page.Dropped);
+			JobWriterPage<TItem> page = _writer.Read(afterSequence, limit);
+			return new JobPoll<TItem>(Describe(null, now), page.Items, page.FirstSequence, page.NextAfterSequence,
+				page.More, page.Dropped);
+		}
 	}
 
 	/// <summary>The job's status, with no Cheat Engine call.</summary>
@@ -127,13 +133,16 @@ public sealed class ManagedJob<TItem> : McpJob
 	/// <inheritdoc />
 	internal override JobStatus Describe(JobStatus? observed, DateTimeOffset now)
 	{
-		(long buffered, long total, long dropped, long? done, long? all) = _writer.Counters();
-		return Status(State, now, buffered, total, dropped) with
+		lock (_writer.SyncRoot)
 		{
-			ProgressDone = done,
-			ProgressTotal = all,
-			Error = Error
-		};
+			(long buffered, long total, long dropped, long? done, long? all) = _writer.Counters();
+			return Status(State, now, buffered, total, dropped) with
+			{
+				ProgressDone = done,
+				ProgressTotal = all,
+				Error = Error
+			};
+		}
 	}
 
 	/// <inheritdoc />
@@ -251,9 +260,14 @@ public sealed class ManagedJob<TItem> : McpJob
 			}
 		}
 
-		Volatile.Write(ref _error, error);
-		_writer.Close();
-		final = Finalize(final);
+		lock (_writer.SyncRoot)
+		{
+			Volatile.Write(ref _error, error);
+			_writer.Close();
+			Finalize(final);
+		}
+
+		// Registry cleanup can acquire other locks, so it must run outside the writer's critical section.
 		try
 		{
 			ended(this);

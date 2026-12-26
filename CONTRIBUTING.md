@@ -95,15 +95,27 @@ commit them in that repository first, then record the dependency revisions in MC
 Do not reset a dirty dependency to make the parent status clean. Local integration commits
 must be reviewed and available upstream before a release records them as dependencies.
 
-To prepare a dependency update:
+To prepare a coordinated dependency update, set `$sdkCommit` and `$clientCommit` to the full 40-character
+merge commits reported by the two upstream pull requests. Start from clean submodules.
 
 ```powershell
-git submodule update --remote externals/CheatEngine.Client externals/CheatEngine.SDK
+# For a coordinated update, use the two reviewed upstream main commits.
+git submodule update --init --recursive
+git -C externals/CheatEngine.SDK fetch origin main
+git -C externals/CheatEngine.Client fetch origin main
+git -C externals/CheatEngine.SDK switch --detach $sdkCommit
+git -C externals/CheatEngine.Client switch --detach $clientCommit
+git -C externals/CheatEngine.Client submodule update --init --recursive
 pwsh -File eng/Update-NuGetLocks.ps1
 ```
 
 Review the upstream changes, regenerated lock files, and updated source revisions in `THIRD-PARTY-NOTICES.md`.
 Run the build, tests and distribution checks above, then commit the two Git pointers with the MCP changes.
+After committing, run `pwsh -File eng/Test-SourcePins.ps1 -SdkCommit $sdkCommit -ClientCommit $clientCommit`.
+This read-only check compares all three recorded Git links and clean working checkouts against the
+reviewed upstream revisions, including the SDK inside Client. A branch tip can advance after a merge.
+Use the same revisions when checking the release manifest.
+
 Normal restores and CI use `git submodule update --init --recursive`, which reproduces the recorded revisions.
 The SDK Git revision at the MCP root is used by both the plugin and Client's source projects. Client's separate
 SDK NuGet pin applies to Client package releases. An SDK API can be used in MCP after its source commit has been
