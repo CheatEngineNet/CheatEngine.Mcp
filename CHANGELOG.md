@@ -14,7 +14,8 @@ For a .NET 10 host, use the [compatibility build](docs/setup.md#build-from-sourc
 - Read `cheatengine://tools` for a compact index of all 213 tools by domain, even while Cheat Engine is closed.
   Use `tools/list` for argument schemas and `runtime_get_info` for the selected instance's capabilities.
 - The gateway warns if a verified plugin reports a different or unrecognized version.
-  Routing remains available. Check the client launch path and plugin DLL against the same ZIP.
+  Routing remains available.
+  Check the client launch path and plugin DLL against the same ZIP.
 - Cancelling a request while it waits for a shared connection preserves healthy connections, including in a full pool.
 - Managed job polls now return items, progress and completion state from one snapshot.
   If a stop request is cancelled before the worker gets the signal, the job remains available.
@@ -26,7 +27,8 @@ For a .NET 10 host, use the [compatibility build](docs/setup.md#build-from-sourc
 The plugin bundles CheatEngine.SDK 3.1.0 and CheatEngine.Client 2.1.0 from pinned source revisions.
 After pulling, run `git submodule update --init --recursive` and restore with `--locked-mode`.
 Maintainers updating the pins can [check all three Git references](CONTRIBUTING.md#updating-client-and-sdk-sources)
-with `eng/Test-SourcePins.ps1`. ZIP users need no separate SDK or Client packages.
+with `eng/Test-SourcePins.ps1`.
+ZIP users need no separate SDK or Client packages.
 
 The [native qualification checklist](TODO.md) separates earlier host checks from release-specific verification.
 The minimum CE 7.7.0.10621 host and full tool catalog remain unverified for this release.

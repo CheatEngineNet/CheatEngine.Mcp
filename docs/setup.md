@@ -80,7 +80,8 @@ The host supplies the runtime configuration.
 
 Use **Cheat Engine 7.7 x64** on Windows.
 The SDK lists 7.7.0.10621 as the minimum host and 7.7.3.10978 as the newest observed reference.
-See [verification](#verification) for the exact builds tested. Treat other builds as unverified.
+See [verification](#verification) for the exact builds tested.
+Treat other builds as unverified.
 The managed plugin runs inside Cheat Engine.
 Match all three **x64** runtimes to the DLL you choose.
 Run `dotnet --list-runtimes` and look for `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` and `Microsoft.WindowsDesktop.App`.
@@ -260,7 +261,8 @@ For example, an initialized MCP client can send the following request without an
 {"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"cheatengine://tools"}}
 ```
 
-Use `tools/list` for complete argument schemas. After selecting an instance, check `runtime_get_info` for its active settings.
+Use `tools/list` for complete argument schemas.
+After selecting an instance, check `runtime_get_info` for its active settings.
 The index alone cannot tell you whether an operation is available on that host.
 
 The gateway serves project knowledge as `cheatengine://docs/{slug}` resources and guided prompts even without a running plugin.
@@ -282,8 +284,8 @@ The [session workflows](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/wor
 | Cheat Engine cannot load the plugin | Check Cheat Engine 7.7 x64, `CheatEngine.Mcp.dll`, all three x64 .NET 11 runtimes for the release DLL, and CE's `ce.runtimeconfig.json`. |
 | One of several instances fails to start | Leave the port at `0`, or give each process a distinct fixed port. |
 | A previously working ID is unavailable | Refresh `instance_list`; restart and re-enable create new IDs. Do not redirect a failed call to another instance. |
-| The gateway warns about a different or unknown plugin version | Check the plugin DLL and the executable path in your MCP client. Replace both from one ZIP, reconnect, then refresh `instance_list`. The warning leaves routing available. |
-| A managed job stop reports `stop_pending` | The job is still stopping. Wait briefly, then repeat `runtime_stop_job` with the same job ID if the response is retryable. |
+| The gateway warns about a different or unknown plugin version | Routing remains available, but check the configured paths, replace the plugin and gateway from one ZIP, reconnect and refresh `instance_list`. |
+| A managed job stop reports `stop_pending` | If the response is retryable, wait briefly for cleanup and repeat `runtime_stop_job` with the same job ID. |
 | A tool reports no target | Select the intended target in Cheat Engine or attach through the chosen instance's process tools. |
 | Attaching after opening a file is refused | Select the process in Cheat Engine or restart Cheat Engine before attaching again. The refusal preserves the open file. |
 | A setting prevents enable | Correct the named `Mcp` key or `MCP_*` variable, then re-enable the plugin. |
