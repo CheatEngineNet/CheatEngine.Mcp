@@ -1,14 +1,35 @@
 # Changelog
 
-## Unreleased
+## 2.2.0
 
-- For coordinated source upgrades, run [the pin check](CONTRIBUTING.md) to verify MCP and Client use
-  the reviewed SDK merge. Users installing a ZIP need no new settings.
-- A request cancelled while waiting to enter the gateway pool now leaves healthy connections in place.
-- Managed job polls return items and progress from one snapshot, so the final item stays visible on completion.
-  Cancelling before a stop leaves the job intact. After the stop signal, unfinished work remains retryable.
-- The gateway warns when a verified instance reports a different or unrecognized plugin version. Routing
-  remains available. Use a matching plugin and gateway from one release, then refresh `instance_list`.
+### Upgrading from 2.1.0
+
+Replace `CheatEngine.Mcp.dll` and `CheatEngine.Mcp.Gateway.exe` together from the Windows x64 ZIP.
+Reconnect your MCP client and refresh `instance_list` to get the current instance IDs.
+Existing tool names, arguments, capability defaults and .NET 11 host settings stay the same.
+For a .NET 10 host, use the [compatibility build](docs/setup.md#build-from-source).
+
+### Discovery and job recovery
+
+- Read `cheatengine://tools` for a compact index of all 213 tools by domain, even while Cheat Engine is closed.
+  Use `tools/list` for argument schemas and `runtime_get_info` for the selected instance's capabilities.
+- The gateway warns if a verified plugin reports a different or unrecognized version.
+  Routing remains available. Check the client launch path and plugin DLL against the same ZIP.
+- Cancelling a request while it waits for a shared connection preserves healthy connections, including in a full pool.
+- Managed job polls now return items, progress and completion state from one snapshot.
+  If a stop request is cancelled before the worker gets the signal, the job remains available.
+  After the signal, a retryable `partial_effect` with `stop_pending` means cleanup is still in progress.
+  Retry `runtime_stop_job` with the same job ID.
+
+### Source builds
+
+The plugin bundles CheatEngine.SDK 3.1.0 and CheatEngine.Client 2.1.0 from pinned source revisions.
+After pulling, run `git submodule update --init --recursive` and restore with `--locked-mode`.
+Maintainers updating the pins can [check all three Git references](CONTRIBUTING.md#updating-client-and-sdk-sources)
+with `eng/Test-SourcePins.ps1`. ZIP users need no separate SDK or Client packages.
+
+The [native qualification checklist](TODO.md) separates earlier host checks from release-specific verification.
+The minimum CE 7.7.0.10621 host and full tool catalog remain unverified for this release.
 
 ## 2.1.0
 

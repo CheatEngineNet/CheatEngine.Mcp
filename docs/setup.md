@@ -2,12 +2,12 @@
 
 [Project overview](../README.md) | [Installation](#install-and-connect) | [First use](#first-use) | [Configuration](#configuration) | [Troubleshooting](#troubleshooting) | [Development](#build-from-source)
 
-Use this guide with CheatEngine.Mcp 2.1.0.
+Use this guide with CheatEngine.Mcp 2.2.0.
 For a release download, start with the README in the ZIP and use the runtime requirements for that version.
 
 ## Capabilities
 
-CheatEngine.Mcp 2.1.0 exposes **213 tools**, including 212 Cheat Engine tools and the gateway's `instance_list`.
+CheatEngine.Mcp 2.2.0 exposes **213 tools**, including 212 Cheat Engine tools and the gateway's `instance_list`.
 
 | Area | Supported workflows |
 | --- | --- |
@@ -51,14 +51,15 @@ Run the gateway and Cheat Engine under the same Windows user account.
 
 ### 1. Get the deployment files
 
-Download [CheatEngine.Mcp 2.1.0 for Windows x64](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.1.0).
-The release contains `CheatEngine.Mcp-2.1.0-win-x64.zip` and `SHA256SUMS.txt`.
+Download [CheatEngine.Mcp 2.2.0 for Windows x64](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.2.0).
+The release contains `CheatEngine.Mcp-2.2.0-win-x64.zip` and `SHA256SUMS.txt`.
 The plugin in this ZIP requires **.NET 11 x64**.
-The previous [v2.0.0 ZIP](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.0.0) used .NET 10.
-For the 2.1.0 tools on a .NET 10 host, use the [compatibility build](#build-from-source).
+If your v2.1.0 plugin already uses .NET 11, keep the same host configuration.
+The older [v2.0.0 ZIP](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.0.0) used .NET 10.
+For 2.2.0 on a .NET 10 host, use the [compatibility build](#build-from-source).
 
 1. Compare the ZIP's SHA-256 hash with its entry in `SHA256SUMS.txt`.
-   In PowerShell, run `Get-FileHash -Algorithm SHA256 .\CheatEngine.Mcp-2.1.0-win-x64.zip` from the download folder.
+   In PowerShell, run `Get-FileHash -Algorithm SHA256 .\CheatEngine.Mcp-2.2.0-win-x64.zip` from the download folder.
 2. If you are upgrading, disable the plugin, close Cheat Engine and stop the gateway.
 3. Extract the ZIP to a stable location, such as `C:\Tools\CheatEngine.Mcp`.
    Keep the plugin and gateway together from the same build.
@@ -77,16 +78,16 @@ The host supplies the runtime configuration.
 
 ### 2. Prepare Cheat Engine's .NET host
 
-Use **Cheat Engine 7.7 x64 or later**.
-Live qualification records the exact installed host.
-The two reference versions are 7.7.0.10621 and 7.7.3.10978.
+Use **Cheat Engine 7.7 x64** on Windows.
+The SDK lists 7.7.0.10621 as the minimum host and 7.7.3.10978 as the newest observed reference.
+See [verification](#verification) for the exact builds tested. Treat other builds as unverified.
 The managed plugin runs inside Cheat Engine.
 Match all three **x64** runtimes to the DLL you choose.
 Run `dotnet --list-runtimes` and look for `Microsoft.NETCore.App`, `Microsoft.AspNetCore.App` and `Microsoft.WindowsDesktop.App`.
 
 | Plugin build | Host TFM | Version for each framework | Installed runtimes |
 |---|---|---|---|
-| v2.1.0 ZIP or default source build | `net11.0` | `11.0.0` | 11.0.1 or later 11.0.x |
+| v2.2.0 ZIP or default source build | `net11.0` | `11.0.0` | 11.0.1 or later 11.0.x |
 | v2.0.0 ZIP or .NET 10 build in `artifacts/dist/sdk10` | `net10.0` | `10.0.0` | 10.0.x |
 
 The gateway executable is self-contained and does not use Cheat Engine's runtime configuration.
@@ -251,6 +252,17 @@ The default registry is `%LOCALAPPDATA%\CheatEngine.Mcp\instances`; its records 
 Tools return structured results, including operation-specific failures and partial outcomes.
 Some operations change Cheat Engine or target state; consult each tool's annotations, capability requirements, result, and cleanup guidance.
 
+For a quick list of tool names, ask the client to read `cheatengine://tools`.
+The gateway builds this Markdown index from its catalog and can serve it before a plugin connects.
+For example, an initialized MCP client can send the following request without an `instanceId`.
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"resources/read","params":{"uri":"cheatengine://tools"}}
+```
+
+Use `tools/list` for complete argument schemas. After selecting an instance, check `runtime_get_info` for its active settings.
+The index alone cannot tell you whether an operation is available on that host.
+
 The gateway serves project knowledge as `cheatengine://docs/{slug}` resources and guided prompts even without a running plugin.
 Examples include [getting started](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/getting-started.md), [workflows](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/workflows.md), and [errors and recovery](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/errors-and-recovery.md).
 With an instance selected, live resources expose read-only snapshots under `cheatengine://instances/{instanceId}/...`.
@@ -270,6 +282,8 @@ The [session workflows](../src/CheatEngine.Mcp.Resources/Knowledge/Documents/wor
 | Cheat Engine cannot load the plugin | Check Cheat Engine 7.7 x64, `CheatEngine.Mcp.dll`, all three x64 .NET 11 runtimes for the release DLL, and CE's `ce.runtimeconfig.json`. |
 | One of several instances fails to start | Leave the port at `0`, or give each process a distinct fixed port. |
 | A previously working ID is unavailable | Refresh `instance_list`; restart and re-enable create new IDs. Do not redirect a failed call to another instance. |
+| The gateway warns about a different or unknown plugin version | Check the plugin DLL and the executable path in your MCP client. Replace both from one ZIP, reconnect, then refresh `instance_list`. The warning leaves routing available. |
+| A managed job stop reports `stop_pending` | The job is still stopping. Wait briefly, then repeat `runtime_stop_job` with the same job ID if the response is retryable. |
 | A tool reports no target | Select the intended target in Cheat Engine or attach through the chosen instance's process tools. |
 | Attaching after opening a file is refused | Select the process in Cheat Engine or restart Cheat Engine before attaching again. The refusal preserves the open file. |
 | A setting prevents enable | Correct the named `Mcp` key or `MCP_*` variable, then re-enable the plugin. |
@@ -285,7 +299,7 @@ Its [support report checklist](../src/CheatEngine.Mcp.Resources/Knowledge/Docume
 1. Finish task cleanup, disable the plugin, close Cheat Engine and stop the client's MCP connection.
 2. Before editing `ce.runtimeconfig.json`, keep a copy outside the installation folder so you can restore any custom runtime settings.
    [Prepare Cheat Engine's .NET host](#2-prepare-cheat-engines-net-host) for the new DLL.
-   When upgrading from the 2.0.0 ZIP to the 2.1.0 ZIP, install all three x64 .NET 11 runtimes and select .NET 11 in `ce.runtimeconfig.json`.
+   When upgrading from the 2.0.0 ZIP to the 2.2.0 ZIP, install all three x64 .NET 11 runtimes and select .NET 11 in `ce.runtimeconfig.json`.
    This setting affects every managed plugin in the installation.
 3. Replace the plugin DLL and gateway together from one build.
 4. Restart Cheat Engine, enable the plugin and reconnect the client to refresh its tool list.
@@ -320,10 +334,11 @@ pwsh -NoProfile -File eng/Publish.ps1 -Configuration Release
 For a .NET 10 host, install [SDK 10.0.405](../eng/dotnet10/global.json) and run `pwsh -NoProfile -File eng/dotnet10/Verify.ps1` from the repository root.
 The script restores locked dependencies, builds and tests Debug and Release, then checks the plugin and Native AOT gateway in `artifacts/dist/sdk10`.
 Keep both files from this local compatibility build together.
-Only the .NET 11 distribution ships on GitHub for 2.1.0.
+Only the .NET 11 distribution ships on GitHub for 2.2.0.
 Run a fresh locked restore with the root SDK when switching back to development.
 
-Client and SDK build from the Git submodules in [`externals/`](../.gitmodules), with exact commits recorded by this repository.
+MCP 2.2.0 builds CheatEngine.SDK 3.1.0 and CheatEngine.Client 2.1.0 from the Git submodules in [`externals/`](../.gitmodules).
+The [source notices](../THIRD-PARTY-NOTICES.md#source-dependencies) list the exact commits for this build.
 Normal builds use the recorded commits.
 Update both submodules together so the plugin and Client share one SDK revision.
 Other NuGet dependencies are centrally versioned in [`Directory.Packages.props`](../Directory.Packages.props) and locked per project.
@@ -342,6 +357,10 @@ For GitHub upload, that prebuilt distribution must also supply its sibling `arti
 GitHub upload is explicit; see [Releases](../CONTRIBUTING.md#releases).
 
 ## Verification
+
+The [qualification checklist](../TODO.md) tracks outstanding evidence for this release.
+The [disposable host checks](../src/CheatEngine.Mcp.Hosting/README.md#disposable-host-smoke-check) used earlier binaries.
+They covered the tool index and a routed overview on CE 7.7.3.10978 x64, with separate .NET 11 and .NET 10 sessions.
 
 Before the source layout change, both the .NET 10 and .NET 11 builds passed the isolated smoke test on Cheat Engine **7.7.3.10978 x64**.
 The .NET 11 smoke test at [`a098e7c`](https://github.com/CheatEngineNet/CheatEngine.Mcp/commit/a098e7ccce2dd6a2daf16dccc18fcb026403f962) also confirmed discovery of all 213 tools on that host.
