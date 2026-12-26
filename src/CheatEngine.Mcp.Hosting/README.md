@@ -242,9 +242,58 @@ Its stdout remains exclusively available for MCP JSON-RPC messages.
 
 TokenSafeLoggingTests and GatewayTokenLeakTests cover the logging floor and token-safe failure paths.
 
+## Choose a read-only tool
+
+Start with `cheatengine://tools` for names and `cheatengine://docs/tool-map` for task descriptions.
+Check arguments in `tools/list` and use the exact instance ID returned by the gateway.
+
+| Task | Group | Tool | Required arguments |
+| --- | --- | --- | --- |
+| Find verified instances | gateway | `instance_list` | None |
+| Check host and capabilities | runtime | `runtime_get_overview` | `instanceId` |
+| Check progress after reconnecting | runtime | `runtime_list_jobs` | `instanceId` |
+| Find a retained scanner | scan | `scan_list_scanners` | `instanceId` |
+| Page through existing results | scan | `scan_list_results` | `instanceId` |
+| List allowed table files | table | `table_list_files` | `instanceId` |
+| Browse records in a saved table | table | `table_list_records` | `instanceId`, `path` |
+
+For named scanners, pass the selected `scannerName` from the list. A retained job belongs to its instance.
+Read its final page before stopping it. If a response was lost, inspect the job before resubmitting work.
+The navigation tests compare all seven choices with the index, workflow map, read-only hints and required
+arguments. They verify the guide and schema. An AI client's selection accuracy depends on the client and model.
+
+## Private transport comparison
+
+Keep the existing authenticated loopback transport. In a private Windows x64 benchmark on December 26,
+2026, typed gRPC used less time and allocated fewer bytes per synthetic request. The comparison did
+not include CE dispatch, the full tool catalog, multi-instance failover, Native AOT or translation to
+external MCP. Shipping a second backend would require those paths and equivalent lifecycle tests.
+The experiment added no product dependencies or endpoints.
+
+Both listeners returned the same eight-counter overview, normalized to 367 bytes. Each measured request
+included a separate identity check. The MCP side used the gateway pool and verifier with a stateless
+MCP 2.4.1 HTTP/1.1 handler. The private fixture used generated unary identity and overview calls over
+HTTP/2 with gRPC 2.85.0 and Protobuf 3.37.1. All 32 invalid credential checks were refused.
+
+| Transport | Concurrent requests | Median | p95 | Requests/s | Managed bytes/request |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MCP | 1 | 541 μs | 696 μs | 1,787 | 58,902 |
+| gRPC | 1 | 331 μs | 478 μs | 2,935 | 19,324 |
+| MCP | 4 | 496 μs | 694 μs | 7,665 | 59,051 |
+| gRPC | 4 | 320 μs | 449 μs | 11,653 | 20,021 |
+
+The median time to the first verified result was 218 ms for MCP and 139 ms for gRPC, excluding
+process startup. Listener startup took 51 and 57 ms respectively. Shutdown took 19 and 3 ms.
+
+These are medians across eight pairs of fresh Release processes on .NET 11.0.1 with server GC.
+The runs alternated order. Each variant warmed up with 1,024 requests, then measured 1,000 serial
+requests and 2,000 at concurrency four. All 48,000 verified calls and 48,000 direct controls completed.
+The table reports each batch's nearest-rank p95 before taking the median across runs. Allocation counts
+include client, server and background work in the same process. Treat these numbers as local observations.
+
 ## Disposable host smoke check
 
-On 2026-12-26 the private builds from the initial draft (0cf8fe6) below passed the same check in an offline Windows Sandbox.
+The following measurements come from a private build of commit `0cf8fe6` on 2026-12-26 in an offline Windows Sandbox.
 The x64 host and three vendor scripts matched [the smoke manifest](../../eng/CheatEngineSmokeHost.json)
 for CE 7.7.3.10978. For each profile a fresh CE process loaded the plugin, then its Native AOT
 gateway initialized over stdio, listed 213 tools, returned `cheatengine://tools`, discovered one
@@ -255,7 +304,8 @@ verified instance matching that CE process, and routed `runtime_get_overview` to
 | 11.0.1 | `A05B16BD17C59F8AF59A13F7330F54E22ACA728DDF804B12817C80CC89C598E7` | `0FA744FA4CB50F264F41E126DA461EB0892192CA402F0A2AD373E1C0DA477AAA` |
 | 10.0.15 | `556B5BBE81509F8886403CE0241723CA7B6B4DE797F30350C76A1F4A39E34896` | `05D54DCBD4E791A373344FD7505B4F748DA17478A0C224C40C4E9C3F9F8EDF2E` |
 
-Both components reported 2.1.0.0. These were local builds with the existing release pins.
+Both components reported 2.1.0.0. These measurements predate the dependency update in [#74](https://github.com/CheatEngineNet/CheatEngine.Mcp/pull/74).
+Check the PR for evidence from the updated pins.
 The test did not attach to a process, qualify the full catalog, or exercise the minimum CE build.
 
 ## Verification

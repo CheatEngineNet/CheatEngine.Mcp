@@ -352,6 +352,7 @@ public sealed class JobRegistry : IDisposable
 	/// <param name="cancellationToken">The MCP request's token.</param>
 	/// <param name="parameter">The parameter name reported in an error.</param>
 	/// <returns>What the stop did.</returns>
+	/// <exception cref="OperationCanceledException">The caller cancelled before the stop was requested.</exception>
 	/// <exception cref="CheatEngineToolException">
 	///     <c>invalid_argument</c> or <c>not_found</c> with <c>not_started</c>; <c>partial_effect</c> when the stop did not
 	///     complete: retryable while a managed job's work is still ending, manual recovery when a Lua cleanup failed.
@@ -364,6 +365,7 @@ public sealed class JobRegistry : IDisposable
 			return stopped ? new JobStopResult(jobId, true, true) : throw UnknownJob(jobId, false);
 		}
 
+		cancellationToken.ThrowIfCancellationRequested();
 		ResourceReleaseOutcome outcome = job is ILuaStateBacked
 			? _dispatch.Run("job_stop", token => job.Release(token), cancellationToken)
 			: job.Release(cancellationToken);
@@ -371,7 +373,7 @@ public sealed class JobRegistry : IDisposable
 		bool alreadyReleased = outcome.Kind is ResourceReleaseKind.AlreadyReleased
 			or ResourceReleaseKind.ExternallyRemoved;
 		if (outcome.Kind is ResourceReleaseKind.StopPending && !_dispatch.Client.Dispatcher.IsMainThread &&
-			job.Completion.Wait(StopGracePeriod))
+			WaitForStop(job.Completion, cancellationToken))
 		{
 			outcome = job.Release(cancellationToken);
 			if (outcome.Kind is ResourceReleaseKind.AlreadyReleased)
@@ -400,6 +402,20 @@ public sealed class JobRegistry : IDisposable
 		}
 
 		return new JobStopResult(jobId, true, alreadyReleased);
+	}
+
+	private static bool WaitForStop(Task completion, CancellationToken cancellationToken)
+	{
+		try
+		{
+			return completion.Wait(StopGracePeriod, cancellationToken);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			// The worker has already received the stop signal. Cancellation only ends the grace wait.
+			// Keep reporting a retryable partial effect until the worker has actually finished.
+			return completion.IsCompletedSuccessfully;
+		}
 	}
 
 	/// <summary>

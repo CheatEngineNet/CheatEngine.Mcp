@@ -1,28 +1,27 @@
-# CheatEngine.Mcp Roadmap
+# CheatEngine.Mcp roadmap
 
-**Updated December 26, 2026.** Published baseline: MCP 2.1.0, with Client 2.0.0 and SDK 3.0.0. Outcome-based plan, not a delivery-date commitment. Read [setup](docs/setup.md), [qualification](docs/qualification/all-tools/README.md) and [contributing gates](CONTRIBUTING.md#gates) for release evidence.
+MCP 2.1.0 is the published baseline. Follow [setup](docs/setup.md) for the plugin and gateway,
+[contributing](CONTRIBUTING.md) for source builds and the [release checklist](TODO.md) for outstanding
+native evidence. Build with .NET 11 by default. Keep the .NET 10 compatibility checks.
 
-## Compatibility and release policy
+## Implemented in source
 
-Package semantic versions are independent of CE host file versions. SDK owns host-version references and native capability observations; Client consumes the released containing SDK artifact, and MCP consumes the exact reviewed SDK/Client pair. Do not copy separate version tables into runtime layers. Distinguish the declared minimum (7.7.0.10621 x64), latest recorded host reference (7.7.3.10978 x64), and the upstream release (the [official Patreon posted 7.7.3 on November 23](https://www.patreon.com/cheatengine/posts/cheat-engine-7-7-176197582)). A version match alone does not establish an executable hash, native ABI, .NET host runtime or feature qualification. Report unknown/newer builds as unverified. Keep .NET 11 default and the existing .NET 10 compatibility profile unless separately reviewed.
+| Area | Behavior and maintenance |
+| --- | --- |
+| Connection pool | [#72](https://github.com/CheatEngineNet/CheatEngine.Mcp/pull/72) and [#74](https://github.com/CheatEngineNet/CheatEngine.Mcp/pull/74) cover cancellation while renting a connection, including a full pool. Check cancellation before eviction and keep instance identities separate. |
+| Operator diagnostics | A verified instance with a different or unknown plugin version produces a warning. Keep selection explicit and use the plugin and gateway from one ZIP. See [troubleshooting](docs/setup.md#troubleshooting). |
+| Tool discovery | [Read-only workflows](src/CheatEngine.Mcp.Hosting/README.md#choose-a-read-only-tool) connect the compact index, task map and full schemas. The [loopback checks](src/CheatEngine.Mcp.Hosting/README.md#verification) compare serialized sizes and verify coverage of the catalog. Availability depends on the selected instance. |
+| Jobs | A poll reads results, counters, progress and terminal state together. Cancellation before a stop preserves the job. Cancellation after the signal can leave a retryable partial effect. See [regression tests](tests/CheatEngine.Mcp.Tests/Core/JobRegistryTests.cs). |
+| Build provenance | SDK owns CE integration. Client owns plugin workflows. MCP owns routing and transport. Follow the [pin and lock procedure](CONTRIBUTING.md) and check `eng/Test-SourcePins.ps1` against the upstream merges. Verify the five-file distribution and manifest on each build. |
+| Transport comparison | [Private loopback measurements](src/CheatEngine.Mcp.Hosting/README.md#private-transport-comparison) found lower cost for a typed synthetic RPC. Keep the current authenticated backend and public MCP stdio protocol. The trial did not cover end-to-end CE workload or feature parity. |
 
-**Release qualification:** maintain evidence of exact host build, executable/script hashes, architecture, .NET runtime, package versions/hashes, test scenario and actual outcome. Verify the declared minimum and newest official builds separately, plus relevant intermediate builds when genuinely available; do not infer every build in the range from endpoint tests. Use fresh disposable Windows Sandbox/VM sessions and disposable development targets, not the owner's installed CE. Do not redistribute restricted CE binaries or automatically trust changed hashes. Driver/hypervisor-specific cases may require a separate suitable environment. Portable CI/fixtures, exact packaged-consumer tests, and live host qualification are separate gates; report skipped and unknown results truthfully.
+## Qualification boundary
 
-The gateway currently advertises 213 tools and routes standard MCP stdio to authenticated local backends. Discovery is not native proof of each tool. Existing 7.7.3.10978 two-instance smoke evidence does not establish that the minimum 7.7.0.10621 endpoint passes or that every individual operation is qualified. Preserve the existing capability options and defaults; do not add a restricted profile. Existing target identity, authentication, lifetime and cleanup checks remain essential.
+The [offline smoke checks](src/CheatEngine.Mcp.Hosting/README.md#disposable-host-smoke-check) on CE
+7.7.3.10978 x64 cover plugin loading, instance discovery, the index and a routed overview. CE
+7.7.0.10621 remains **unverified for these changes**. Check exact host, script and distribution hashes.
+Do not infer native qualification from a matching version or from listing 213 tools.
 
-## Prioritized work
-
-| Priority | Work | Evidence / exit criteria |
-|---|---|---|
-| P0 | Gateway reliability | [Merged #72](https://github.com/CheatEngineNet/CheatEngine.Mcp/pull/72) addresses cancellation during pooled backend rent. [#73](https://github.com/CheatEngineNet/CheatEngine.Mcp/issues/73) covers cancellation while entering a full pool, verified version mismatches, timeout and multi-instance isolation. |
-| P0 | Host and package compatibility | Reuse the [opt-in live qualification runner](CONTRIBUTING.md#live-qualification), private CE copies and reviewed candidate identity. The [draft smoke check](src/CheatEngine.Mcp.Hosting/README.md#disposable-host-smoke-check) covers 7.7.3.10978 on both runtimes. Test release artifacts on minimum, latest and accessible intermediate hosts and record tool-level native results separately from discovery, refusal and routing checks. |
-| P1 | Developer and operator experience | Clear startup diagnostics for host/runtime mismatch, plugin discovery, instance versions, client/gateway mismatch, configuration and common failures. Consume SDK's authoritative version diagnostics after a compatible artifact is released; avoid duplicate hardcoded tables. Distinguish success, refusal, cancellation, timeout and unknown outcomes. |
-| P1 | AI tool discoverability | Merged #72 adds the gateway-local `cheatengine://tools` domain index generated from the actual catalog, without removing tools or changing their schemas. Isolated .NET 11 renderer verification found all 213 names exactly once in 24 groups and confirmed deterministic ordering. The new [loopback measurement](src/CheatEngine.Mcp.Hosting/README.md#verification) checks serialized cost. Inspecting the index alone does not establish tool availability. Continue improving descriptions, structured outputs, guided workflows and capability evidence, without extra restrictions; measure tool choice correctness and context overhead against authorized local development tasks. |
-| P1 | Long-running work | Improve bounded progress, cancellation and reconnection around existing job lifecycle. Keep protocol compatibility and negotiate supported MCP extensions; no duplicate work after dropped responses, no false success on timeout. Exercise multi-instance isolation and cleanup. |
-| P2 | Interactive inspection | Evaluate [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview) for optional inspection dashboards and live job summaries with text fallback. Verify host support, sandboxed rendering and existing brokered tool semantics. |
-| P2 | Internal transport benchmarks | Compare authenticated loopback MCP with a private typed gRPC/Protobuf fixture for throughput, latency, allocation and lifecycle complexity. Adopt only if measurable value outweighs maintaining a second protocol; external MCP/JSON-RPC stdio unchanged. |
-| P2 | Coordinated releases | Automate checks of actual SDK → Client → MCP artifacts, locked dependencies and manifest/checksums. Publish in dependency order after review and required native/AOT/packaging gates. Keep supported package ranges and exact build provenance explicit. |
-
-## Implementation order
-
-Review current cancellation fix and SDK/Client diagnostics, then prove disposable host compatibility. Improve developer experience and schema/discovery before pursuing extra transport or UI layers. The optional gRPC experiment is not a rewrite, and no new hosted service is required. Each slice must add real code/tests, document observed limitations and remain a draft until reviewed; close issues only for verified fixes.
+[Release evidence](TODO.md) is tracked separately. A release needs its own candidate and review.
+Preserve existing gates, default capability settings and retained-resource cleanup. Visual dashboards
+and CE interface customization are outside the functional scope.
