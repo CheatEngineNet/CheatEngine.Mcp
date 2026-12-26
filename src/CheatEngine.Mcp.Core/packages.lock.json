@@ -67,8 +67,8 @@
       "cheatengine.client": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Fluent": "[2.0.0, )",
-          "CheatEngine.Client.Hosting": "[2.0.0, )"
+          "CheatEngine.Client.Fluent": "[2.1.0, )",
+          "CheatEngine.Client.Hosting": "[2.1.0, )"
         }
       },
       "cheatengine.client.abstractions": {
@@ -81,7 +81,7 @@
       "cheatengine.client.core": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Abstractions": "[2.0.0, )",
+          "CheatEngine.Client.Abstractions": "[2.1.0, )",
           "CheatEngine.SDK.Engine": "[1.0.0, )",
           "CheatEngine.SDK.Hosting": "[1.0.0, )"
         }
@@ -89,8 +89,8 @@
       "cheatengine.client.extensions.dependencyinjection": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Abstractions": "[2.0.0, )",
-          "CheatEngine.Client.Core": "[2.0.0, )",
+          "CheatEngine.Client.Abstractions": "[2.1.0, )",
+          "CheatEngine.Client.Core": "[2.1.0, )",
           "Microsoft.Extensions.DependencyInjection": "[11.0.1, )",
           "Microsoft.Extensions.Logging": "[11.0.1, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[11.0.1, )",
@@ -100,13 +100,13 @@
       "cheatengine.client.fluent": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Abstractions": "[2.0.0, )"
+          "CheatEngine.Client.Abstractions": "[2.1.0, )"
         }
       },
       "cheatengine.client.hosting": {
         "type": "Project",
         "dependencies": {
-          "CheatEngine.Client.Extensions.DependencyInjection": "[2.0.0, )",
+          "CheatEngine.Client.Extensions.DependencyInjection": "[2.1.0, )",
           "CheatEngine.SDK.Engine": "[1.0.0, )",
           "CheatEngine.SDK.Hosting": "[1.0.0, )",
           "Microsoft.Extensions.DependencyInjection": "[11.0.1, )",

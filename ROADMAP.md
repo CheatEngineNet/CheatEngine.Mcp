@@ -1,6 +1,7 @@
 # CheatEngine.Mcp roadmap
 
-MCP 2.1.0 is the published baseline. Follow [setup](docs/setup.md) for the plugin and gateway,
+MCP 2.2.0 pairs CheatEngine.SDK 3.1.0 with CheatEngine.Client 2.1.0.
+Follow [setup](docs/setup.md) for the plugin and gateway,
 [contributing](CONTRIBUTING.md) for source builds and the [release checklist](TODO.md) for outstanding
 native evidence. Build with .NET 11 by default. Keep the .NET 10 compatibility checks.
 

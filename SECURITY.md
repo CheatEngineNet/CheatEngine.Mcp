@@ -9,7 +9,7 @@ What each capability gate and file policy covers is in the [safety document](src
 
 | Version | Supported |
 |---|---|
-| Current release (2.1.0) and latest `main` | Yes |
+| [Current release](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/latest) and latest `main` | Yes |
 | Older releases | Update to the current release for fixes. |
 
 Fixes land on `main`; there are no maintained release branches.

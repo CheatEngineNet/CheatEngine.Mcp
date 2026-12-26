@@ -28,7 +28,8 @@ The four optional capability switches default to enabled.
 
 Use a matching gateway and plugin build.
 Reconnect your MCP client after an upgrade to refresh its tool list.
-The gateway advertises 213 tools automatically, including `instance_list`.
+The gateway advertises 213 tools, including `instance_list`.
+Read `cheatengine://tools` for a compact index by domain, then use `tools/list` for the argument schemas.
 Discovery starts no scans, callbacks or debugger sessions.
 
 - Ask which table is loaded or whether an attachment is present with `table_get_status`.
@@ -43,13 +44,13 @@ Discovery starts no scans, callbacks or debugger sessions.
 
 <a id="1-get-the-deployment-files"></a>
 
-Download [CheatEngine.Mcp 2.1.0 for Windows x64](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.1.0) and extract `CheatEngine.Mcp-2.1.0-win-x64.zip`.
+Download [CheatEngine.Mcp 2.2.0 for Windows x64](https://github.com/CheatEngineNet/CheatEngine.Mcp/releases/tag/v2.2.0) and extract `CheatEngine.Mcp-2.2.0-win-x64.zip`.
 Use the plugin and gateway from the same build.
 
 | Build | Cheat Engine host | Where to start |
 | --- | --- | --- |
-| 2.1.0 ZIP or default source build | .NET 11 x64 | Follow the steps below. |
-| 2.1.0 compatibility build | .NET 10 x64 | [Build from source](docs/setup.md#build-from-source) with SDK 10.0.405. |
+| 2.2.0 ZIP or default source build | .NET 11 x64 | Follow the steps below. |
+| 2.2.0 compatibility build | .NET 10 x64 | [Build from source](docs/setup.md#build-from-source) with SDK 10.0.405. |
 
 If you are upgrading from the .NET 10 release (v2.0.0), check the host configuration before loading the new DLL.
 All managed plugins in that installation share the selected runtime.
@@ -104,7 +105,7 @@ If the list is empty, check **MCP: Enabled** and confirm the gateway and Cheat E
 ## Build from source
 
 Use [SDK 11.0.101](global.json), PowerShell 7 and the Windows C++ build tools for Native AOT.
-The source build uses the pinned CheatEngine.SDK 3 and CheatEngine.Client 2 projects.
+The source build uses the pinned CheatEngine.SDK 3.1.0 and CheatEngine.Client 2.1.0 projects.
 No local NuGet feed is required.
 Update the submodules before building so the plugin and Client share one SDK revision.
 Run from the repository root.
