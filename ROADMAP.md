@@ -20,7 +20,11 @@ native evidence. Build with .NET 11 by default. Keep the .NET 10 compatibility c
 The [offline smoke checks](src/CheatEngine.Mcp.Hosting/README.md#disposable-host-smoke-check) on CE
 7.7.3.10978 x64 cover plugin loading, instance discovery, the index and a routed overview. CE
 7.7.0.10621 remains **unverified for these changes**. Check exact host, script and distribution hashes.
-Do not infer native qualification from a matching version or from listing 213 tools.
+For a release, verify the declared minimum and newest official builds separately. Include relevant
+intermediate builds whenever available. Use a fresh disposable Windows Sandbox or VM and a disposable
+development target for each session. Leave the maintainer's installation untouched and keep CE binaries
+and vendor scripts private. Do not infer native qualification from a matching version, a tested range's
+endpoints or a list of 213 tools.
 
 [Release evidence](TODO.md) is tracked separately. A release needs its own candidate and review.
 Preserve existing gates, default capability settings and retained-resource cleanup. Visual dashboards

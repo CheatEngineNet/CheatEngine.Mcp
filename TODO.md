@@ -13,7 +13,10 @@ discovery and routing. They cannot establish native success for all 213 operatio
 - [ ] Freeze one clean plugin, Native AOT gateway and matching source pair. Verify the SDK and Client
   revisions, lock files, release manifest and distribution hashes. Keep private test feeds separate.
 - [ ] Obtain fresh receipts for the exact candidate, host executable, vendor scripts, CLR and architecture.
-  Test success, restart and cleanup. Record refusals, skipped cases and failed sessions separately.
+  Use the [disposable host matrix](ROADMAP.md#qualification-boundary). Every required native success,
+  restart and cleanup case must pass on the frozen candidate before claiming qualification. Only the six
+  explicitly deferred kernel operations below were exempt for 2.0. The independent
+  `symbol_enable_sources` case remains required. Keep refusals, skipped cases and failures separate.
   CE 7.7.0.10621 remains unverified for this change. Preserve Client's `Unknown/NotExecuted` results.
 - [ ] Regenerate the per-tool report from one candidate. Keep `nativeQualificationComplete=false`
   while any native case is unverified, including deferred operations.

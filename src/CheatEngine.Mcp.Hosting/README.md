@@ -257,6 +257,11 @@ Check arguments in `tools/list` and use the exact instance ID returned by the ga
 | List allowed table files | table | `table_list_files` | `instanceId` |
 | Browse records in a saved table | table | `table_list_records` | `instanceId`, `path` |
 
+The default `Mcp:Execution:MaxConcurrentDispatches` is four per activation. A burst can return `busy`.
+For a read-only overview, wait for the other requests to finish and retry once only if the error reports
+`retryable: true` and `hostEffect: not_started`. Match responses by request ID. Never assume that a lost
+response means a mutation did not run.
+
 For named scanners, pass the selected `scannerName` from the list. A retained job belongs to its instance.
 Read its final page before stopping it. If a response was lost, inspect the job before resubmitting work.
 The navigation tests compare all seven choices with the index, workflow map, read-only hints and required

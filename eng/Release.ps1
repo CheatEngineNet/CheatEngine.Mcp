@@ -94,7 +94,7 @@ function Assert-CosturaResourceInventory([string] $Path) {
 }
 
 function Assert-CleanSourceTree {
-    $status = @(git status --porcelain --ignore-submodules=none)
+    $status = @(git status --porcelain --untracked-files=all --ignore-submodules=none)
     if ($LASTEXITCODE -ne 0) { throw 'git status failed; cannot confirm a clean checkout.' }
     if ($status.Count) { throw 'A GitHub release requires a clean checkout and clean recorded submodules.' }
 }

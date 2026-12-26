@@ -21,7 +21,7 @@ function Assert-SourcePin([string] $Parent, [string] $Name, [string] $Expected) 
         (Get-GitCommit $checkout) -ne $Expected) {
         throw "Initialize $checkout at $Expected with git submodule update --init --recursive."
     }
-    $status = @(git -C $checkout status --porcelain --ignore-submodules=none)
+    $status = @(git -C $checkout status --porcelain --untracked-files=all --ignore-submodules=none)
     if ($LASTEXITCODE -ne 0 -or $status.Count -ne 0) {
         throw "The dependency checkout at $checkout must be clean."
     }
